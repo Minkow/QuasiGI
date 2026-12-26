@@ -1,0 +1,74 @@
+import Supplement.SmallRank.Four
+import Supplement.FullDegree.Scalar
+import Supplement.FixedPair.Combine
+
+/-!
+# Commuting roots on a split orthogonal four-space
+
+When no nonzero long translation is permitted, two short roots
+at one singular point commute. Every mixed root on two planes
+shares such a point with either a positive or a negative root.
+-/
+noncomputable section
+set_option autoImplicit false
+open scoped Classical
+namespace QIso.Supplement.FixedPair
+open LowPolar Hyperbolic Parabolic
+universe v
+variable {K : Type v} [Field K] {s : Shape K} {a z : K}
+
+open Isometry LowPolar PolarPair SmallRank
+open _root_.Matrix (SpecialLinearGroup)
+open Polar hiding step
+variable {V : Type v} [AddCommGroup V] [Module K V] {O : Model K V}
+  {n : ℕ} {C : Chart O n} {i j : Fin n} {t : Kˣ}
+  {H : Subgroup (V ≃ₗ[K] V)} {g : V ≃ₗ[K] V}
+open Module Recognition Trim Subgroup
+variable {c b d : K} {u v w : V} {f : V ≃ₗ[K] V}
+  {T : Type v} [Group T]
+
+def NoLong (O : Model K V) : Prop := ∀ a, PolarPair.Admits O a → a = 0
+
+theorem at_point (z : NoLong O) (s : Singular O u) (n : u ≠ 0)
+    (p : O.B u v = 0) (q : O.B u w = 0) (a : PolarPair.Short O u v g)
+    (b : PolarPair.Short O u w f) (x : g ∈ fullGroup O) (y : f ∈ fullGroup O) :
+    g*f = f*g := by
+  have d := FullDegree.scalar_formula s p q a.slide b.slide rfl rfl
+  have m := commutator_mem_commutator x y
+  have e := z _ (d.admits s n (Recognition.inside O m))
+  rw [e] at d
+  exact commutatorElement_eq_one_iff_mul_comm.mp
+    ((show HasLong ⊥ O u 0 from ⟨1,one_mem _,zero_long _ _⟩).mem d)
+
+theorem either_point {x : V} {r : Fin 2 → V} {i j k : Fin 2}
+    (z : NoLong O) (s : Singular O (r k)) (n : r k ≠ 0)
+    (p : O.B (r k) x = 0) (q : ∀ i, O.B (r k) (r i) = 0)
+    (a : PolarPair.Short O (r k) x g)
+    (ij : i ≠ j) (b : PolarPair.Short O (r i) (c • r j) f)
+    (u : g ∈ fullGroup O) (v : f ∈ fullGroup O) : g*f = f*g := by
+  by_cases e : i = k
+  · subst i
+    exact at_point z s n p (by rw [O.B.scale,q,mul_zero]) a b u v
+  have e : j = k := by omega
+  subst j
+  exact at_point z s n p (by rw [O.B.scale,O.B.scale,q,mul_zero,mul_zero]) a b.swap.scale u v
+
+theorem commutes (C : Chart O 2) (z : NoLong O) {i j : Fin 2} (ij : i ≠ j)
+    (b : PolarPair.Short O (E C i) (c • E C j) f ∨
+      PolarPair.Short O (F C i) (c • F C j) f)
+    (v : f ∈ fullGroup O) (A : SpecialLinearGroup (Fin 2) K) :
+    linear C A * f = f * linear C A := by
+  have h : (centralizer {f}).comap (linear C) = ⊤ := by
+    apply BlockTest.generated
+    intro k l t a
+    apply mem_centralizer_singleton_iff.mpr
+    have u := elementary_step C t a
+    rcases b with b|b
+    · apply either_point z (singE C k) (nzE C k) _ (EE C k) u.swap.scale ij b (linear_iso _ _) v
+      rw [O.B.scale,O.B.scale,EF,if_neg t,mul_zero,mul_zero]
+    apply either_point z (singF C l) (nzF C l) _ (FF C l) u ij b (linear_iso _ _) v
+    rw [O.B.scale,FE,if_neg t.symm,mul_zero]
+  exact mem_centralizer_singleton_iff.mp ((show A ∈ (centralizer {f}).comap (linear C) by
+    rw [h]; trivial))
+
+end QIso.Supplement.FixedPair

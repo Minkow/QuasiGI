@@ -2,7 +2,7 @@ import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Linear
 import Supplement.PolarPair.Generators
-import Supplement.FixedPair.Conclusion
+import Supplement.FixedPair.Second
 import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
 
@@ -47,18 +47,22 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 7 G) : Is
 def SmallPolar (G : Type v) [Group G] : Prop :=
   ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
     (_ : Module K V) (_ : Finite V) (O : Polar.Model K V),
-    Classical K V (fullGroup O) ∧ 5 ≤ finrank K V ∧ finrank K V ≤ 6 ∧
+    Classical K V (fullGroup O) ∧
+      ((5 ≤ finrank K V ∧ finrank K V ≤ 6) ∨
+        (finrank K V = 4 ∧ Nonempty (Polar.Chart O 2))) ∧
       FixedPair.Enough O.s ∧ Nonempty (G ≃* Projectivization (fullGroup O))
 
 theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : ClassicalFrom 0 G := by
-  obtain ⟨K,V,_,_,_,_,_,O,c,_,_,_,e⟩ := p
+  obtain ⟨K,V,_,_,_,_,_,O,c,_,_,e⟩ := p
   exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,_,c,
     Nat.zero_le _,e⟩
 
 theorem SmallPolar.pair {G : Type v} [Group G] [IsSimpleGroup G] (p : SmallPolar G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
-  obtain ⟨K,V,_,_,_,_,_,O,_,lo,hi,r,⟨e⟩⟩ := p
-  exact FixedPair.pair lo hi r e
+  obtain ⟨K,V,_,_,_,_,_,O,_,d,r,⟨e⟩⟩ := p
+  rcases d with ⟨lo,hi⟩|⟨dim,⟨C⟩⟩
+  · exact FixedPair.pair lo hi r e
+  exact FixedPair.four C dim r e
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →

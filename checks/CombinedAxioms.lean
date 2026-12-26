@@ -535,7 +535,14 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Classical.derived_pair true classicalPairs pairFree
   inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
-  let fixedPairs := [`QIso.Supplement.FixedPair.pair, `QIso.Supplement.FixedPair.combine,
+  let fixedPairs := [
+    `QIso.Supplement.FixedPair.four, `QIso.Supplement.FixedPair.no_long,
+    `QIso.Supplement.FixedPair.edges, `QIso.Supplement.FixedPair.commutes,
+    `QIso.Supplement.FixedPair.at_point, `QIso.Supplement.SmallRank.cover,
+    `QIso.Supplement.FixedPair.with_long, `QIso.Supplement.FixedPair.recover,
+    `QIso.Supplement.FixedPair.solid, `QIso.Supplement.FixedPair.grows_tilt,
+    `QIso.Supplement.FixedPair.tilt, `QIso.Supplement.FixedPair.seed_at,
+    `QIso.Supplement.PolarPair.seed_of_nonzero, `QIso.Supplement.FixedPair.pair, `QIso.Supplement.FixedPair.combine,
     `QIso.Supplement.FixedPair.two, `QIso.Supplement.FixedPair.three,
     `QIso.Supplement.FixedPair.extract, `QIso.Supplement.FixedPair.ray,
     `QIso.Supplement.FixedPair.Ray.triangle, `QIso.Supplement.FixedPair.Ray.both,
@@ -855,7 +862,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS two generators on one reserved hyperbolic pair, primitive law from one nonclassical order hypothesis, projective law without hypotheses, all classical order comparisons, polar generation, faithful actions, outer groups, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS split dimension four and fixed-field generation, residual hypotheses, primitive and projective laws, search, verification and color ranks, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

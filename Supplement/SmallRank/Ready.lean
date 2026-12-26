@@ -79,28 +79,23 @@ theorem reaches [Finite V] (a : Ready H O) (r : Room O) (h : H ≤ Recognition.D
     (Subgroup.mem_center_iff.mp (z n) ⟨g,h m⟩)
   exact k (e.symm.trans (congrArg g (u.fixes v.sing)))
 
-theorem generates [Finite V] [IsSimpleGroup T] (r : Room O)
-    (e : T ≃* Projectivization (fullGroup O)) (L : List (Recognition.Derived O))
-    (u : ∀ H : Subgroup (V ≃ₗ[K] V), H ≤ Recognition.Derived O →
-      (∀ g ∈ L, g.val ∈ H) → Ready H O) :
-    Generated T L.length := by
+theorem cover [Finite V] [IsSimpleGroup T] (r : Room O)
+    (e : T ≃* Projectivization (fullGroup O)) (P : Subgroup T)
+    (u : Ready ((P.comap (e.symm.toMonoidHom.comp
+      (QuotientGroup.mk' (center (Recognition.Derived O))))).map (Recognition.Derived O).subtype) O) :
+    P = ⊤ := by
   let D := Recognition.Derived O
   let π := e.symm.toMonoidHom.comp (QuotientGroup.mk' (center D))
   have onto : Function.Surjective π := e.symm.surjective.comp (QuotientGroup.mk'_surjective _)
-  let P := Short.groupOf (L.map π)
   let J := P.comap π
   let H := J.map D.subtype
   have s : H ≤ D := map_subtype_le _
-  have a : Ready H O := by
-    apply u H s
-    intro g m
-    exact ⟨g,Subgroup.subset_closure (show π g ∈ {x | x ∈ L.map π} from List.mem_map_of_mem m),rfl⟩
-  obtain ⟨k,n⟩ := reaches a r s
+  obtain ⟨k,n⟩ := reaches (H := H) u r s
   have b : (roots O).map π ≤ P := by
     apply Subgroup.map_le_iff_le_comap.mpr
     intro g m
     exact (Subgroup.mem_map_iff_mem D.subtype_injective).mp (k m)
-  refine ⟨L.map π,by rw [List.length_map],top_unique ?_⟩
+  apply top_unique
   have j := (normal O).map π onto
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal _ j with z|z
   · apply False.elim
@@ -110,5 +105,18 @@ theorem generates [Finite V] [IsSimpleGroup T] (r : Room O)
     apply (QuotientGroup.eq_one_iff _).mp
     exact e.symm.injective (h.trans (map_one _).symm)
   rwa [z] at b
+
+theorem generates [Finite V] [IsSimpleGroup T] (r : Room O)
+    (e : T ≃* Projectivization (fullGroup O)) (L : List (Recognition.Derived O))
+    (u : ∀ H : Subgroup (V ≃ₗ[K] V), H ≤ Recognition.Derived O →
+      (∀ g ∈ L, g.val ∈ H) → Ready H O) :
+    Generated T L.length := by
+  let D := Recognition.Derived O
+  let π := e.symm.toMonoidHom.comp (QuotientGroup.mk' (center D))
+  let P := Short.groupOf (L.map π)
+  refine ⟨L.map π,by rw [List.length_map],cover r e P ?_⟩
+  apply u _ (map_subtype_le _)
+  intro g m
+  exact ⟨g,Subgroup.subset_closure (show π g ∈ {x | x ∈ L.map π} from List.mem_map_of_mem m),rfl⟩
 
 end QIso.Supplement.SmallRank

@@ -39,15 +39,20 @@ theorem extract (b : SL.Signed A σ f) (y : O.s.σ t = (t : K)) (m : D C i t ∈
   convert divided C e z q using 2
   ring
 
-theorem ray [Finite K] (b : SL.Signed A σ f) (r : Enough O.s)
-    (m : Axes (planePair C i) H) (h : X C e a * linear C A ∈ H) :
-    Ray O.s (H.comap (linear C)) e a := by
-  obtain ⟨x,s⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := fixedUnits O.s)
+theorem square_unit [Finite K] (r : Enough s) :
+    ∃ x : fixedUnits s, (x.val : K)^2 ≠ 1 := by
+  obtain ⟨x,p⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := fixedUnits s)
   have n : (x.val : K)^2 ≠ 1 := by
     intro z
     have u : x^2 = 1 := Subtype.ext (Units.ext (by
       rw [Subgroup.coe_pow,Units.val_pow_eq_pow_val,z]; rfl))
-    exact r.not_ge (s.ge.trans (orderOf_le_of_pow_eq_one (by decide) u))
+    exact r.not_ge (p.ge.trans (orderOf_le_of_pow_eq_one (by decide) u))
+  exact ⟨x,n⟩
+
+theorem ray [Finite K] (b : SL.Signed A σ f) (r : Enough O.s)
+    (m : Axes (planePair C i) H) (h : X C e a * linear C A ∈ H) :
+    Ray O.s (H.comap (linear C)) e a := by
+  obtain ⟨x,n⟩ := square_unit r
   let t := x.val^2
   let d := ((t : K)-1)*(1-(t : K)⁻¹)
   have f : O.s.σ t = (t : K) := by rw [show t = x.val ^ 2 from rfl,Units.val_pow_eq_pow_val,map_pow,unit_fixed]

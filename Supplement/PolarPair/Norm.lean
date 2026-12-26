@@ -51,12 +51,8 @@ structure Seed (O : Model K V) (d : K) : Prop where
   covers : ∀ t, Admits O t → ∃ a b c,
     t = d*a*O.s.σ a - d*b*O.s.σ b - d*c*O.s.σ c
 
-theorem seed [Finite K] (O : Model K V) : ∃ d, Seed O d := by
-  by_cases e : ∀ t, Admits O t → t = 0
-  · exact ⟨0,admissible_zero O,fun t m => ⟨0,0,0,by simp [e t m]⟩⟩
-  push Not at e
-  obtain ⟨d,b,n⟩ := e
-  refine ⟨d,b,fun t u => ?_⟩
+theorem seed_of_nonzero [Finite K] (b : Admits O d) (n : d ≠ 0) : Seed O d := by
+  refine ⟨b,fun t u => ?_⟩
   have r : O.s.σ (t / d) = t / d := by
     have nz : O.s.η ≠ 0 := fun z => by
       have v := O.s.norm
@@ -68,5 +64,12 @@ theorem seed [Finite K] (O : Model K V) : ∃ d, Seed O d := by
   have y := (div_eq_iff n).mp z
   rw [y]
   ring
+
+theorem seed [Finite K] (O : Model K V) : ∃ d, Seed O d := by
+  by_cases e : ∀ t, Admits O t → t = 0
+  · exact ⟨0,admissible_zero O,fun t m => ⟨0,0,0,by simp [e t m]⟩⟩
+  push Not at e
+  obtain ⟨d,b,n⟩ := e
+  exact ⟨d,seed_of_nonzero b n⟩
 
 end QIso.Supplement.PolarPair

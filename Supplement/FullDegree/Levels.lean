@@ -98,17 +98,20 @@ theorem cover [Finite V] [Finite K] (s : Totally O U) (x : V) :
   exact slice s x le_top {y | y ≠ 0 ∧ O.B y y = O.B x x ∧ O.q y = O.q x}
     (fun _ _ n b q => ⟨fun e => n (e ▸ Submodule.zero_mem _),b,q⟩)
 
-theorem wide [Finite V] [Finite K] (s : Totally O U) (w : 16 ≤ Nat.card K ^ finrank K U)
+theorem wide [Finite V] [Finite K] (s : Totally O U) {c : ℕ} (w : c + 1 ≤ Nat.card K ^ finrank K U)
     (d : 1 ≤ finrank K V) (x : V) :
-    15 * Nat.card K ^ (finrank K V - 1) ≤ 16 * Nat.card (Level O x) := by
+    c * Nat.card K ^ (finrank K V - 1) ≤ (c+1) * Nat.card (Level O x) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have h := cover s x
   have e := codimension O.B U
-  have m : 16 * Nat.card (perp O.B U) ≤ Nat.card V := by
+  have m : (c+1) * Nat.card (perp O.B U) ≤ Nat.card V := by
     rw [Module.natCard_eq_pow_finrank (K := K) (V := perp O.B U),
       Module.natCard_eq_pow_finrank (K := K) (V := V),← e,pow_add]
     exact Nat.mul_le_mul_right _ w
-  have b : 15 * Nat.card V ≤ 16 * (Nat.card (Level O x) * Nat.card K) := by omega
+  have b : c * Nat.card V ≤ (c+1) * (Nat.card (Level O x) * Nat.card K) := by
+    have t := Nat.mul_le_mul_left (c+1) h
+    rw [Nat.left_distrib,Nat.add_mul _ 1,one_mul] at t
+    omega
   rw [Module.natCard_eq_pow_finrank (K := K) (V := V),
     show finrank K V = finrank K V - 1 + 1 by omega,pow_succ,←mul_assoc,←mul_assoc] at b
   exact Nat.le_of_mul_le_mul_right b Nat.card_pos

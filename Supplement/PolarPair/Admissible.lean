@@ -59,8 +59,8 @@ theorem Long.admits (a : Long O x t g) (s : Singular O x) (n : x ≠ 0)
   change O.q (z+_) = _
   rw [←a,m.2]
 
-theorem Admits.realize [Finite V] (a : Admits O t) (s : Singular O x) :
-    ∃ g ∈ fullGroup O, Long O x t g := by
+theorem Long.form [Finite V] (a : O.s.σ t = t * O.s.η) (s : Singular O x) :
+    ∃ g ∈ O.B.iso, Long O x t g := by
   let f : V →ₗ[K] V := {
     toFun := shift O x t
     map_add' v w := by rw [shift,shift,shift,O.B.add,mul_add,add_smul]; abel
@@ -69,7 +69,7 @@ theorem Admits.realize [Finite V] (a : Admits O t) (s : Singular O x) :
       rw [mul_left_comm] }
   have iso (v w : V) : O.B (f v) (f w) = O.B v w := by
     change O.B (shift O x t v) (shift O x t w) = _
-    rw [expansion s,a.equation,sub_self,zero_mul,zero_mul,add_zero]
+    rw [expansion s,a,sub_self,zero_mul,zero_mul,add_zero]
   have i : Function.Injective f := by
     intro v w e
     apply sub_eq_zero.mp
@@ -77,12 +77,15 @@ theorem Admits.realize [Finite V] (a : Admits O t) (s : Singular O x) :
     intro y
     rw [O.B.sub_left,←iso v y,←iso w y,e,sub_self]
   let g := LinearEquiv.ofBijective f ⟨i,Finite.surjective_of_injective i⟩
-  refine ⟨g,⟨iso,?_⟩,fun _ => rfl⟩
+  exact ⟨g,iso,fun _ => rfl⟩
+
+theorem Admits.realize [Finite V] (a : Admits O t) (s : Singular O x) :
+    ∃ g ∈ fullGroup O, Long O x t g := by
+  obtain ⟨g,h,e⟩ := Long.form a.equation s
+  refine ⟨g,⟨h,?_⟩,e⟩
   intro v
   cases m : O.marked with
   | false => rw [(O.plain m).1]; rfl
-  | true =>
-    change O.q (shift O x t v) = _
-    rw [a.marked m,shift,zero_mul,zero_smul,add_zero]
+  | true => rw [e,a.marked m,zero_mul,zero_smul,add_zero]
 
 end QIso.Supplement.PolarPair

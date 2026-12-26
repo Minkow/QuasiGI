@@ -52,11 +52,7 @@ theorem count_chart {n : ℕ} (m : 3 ≤ n) (C : Chart O n) {X : Type w} [Finite
   let T := Recognition.Derived O
   let π := QuotientGroup.mk' (center T)
   letI := MulAction.compHom X (ρ.comp π)
-  have c : (MulAction.toPermHom T X).ker ≤ center T := by
-    intro g t
-    have p : ρ (π g) = 1 := Equiv.Perm.ext fun x => DFunLike.congr_fun
-      (MonoidHom.mem_ker.mp t) x
-    exact (QuotientGroup.eq_one_iff g).mp (k (p.trans (map_one _).symm))
+  have c : (MulAction.toPermHom T X).ker ≤ center T := faithful_quotient ρ k
   let i := Classical.arbitrary (ExceptAt a)
   have u := visible (D.paired hi) i (D.nonidentity hi false i) c
   have l := Root.degree (D.laws hi) (D.central hi) (D.paired hi) u

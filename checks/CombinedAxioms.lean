@@ -69,7 +69,12 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
     15 * Nat.card K ^ (Module.finrank K V - 3) ≤ 16 * Nat.card X :=
   FullDegree.gain hi ρ k
-example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 9 T)
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {O : Polar.Model K V} (hi : 7 ≤ Module.finrank K V) (q : 3 ≤ Nat.card K) {X : Type u} [Finite X]
+    (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
+    8 * Nat.card K ^ (Module.finrank K V - 3) ≤ 9 * Nat.card X :=
+  FullDegree.nonbinary hi q ρ k
+example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 7 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
@@ -111,7 +116,7 @@ example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finit
     Nat.card T ≤ Overlap.leastIndex T ^ 20 := PolarIndex.medium h d e
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {O : Polar.Model K V}
-    (h : 9 ≤ Module.finrank K V) (d : Module.finrank K V ≤ 72)
+    (h : 7 ≤ Module.finrank K V) (d : Module.finrank K V ≤ 72)
     (e : T ≃* Projectivization (fullGroup O)) :
     Nat.card (MulAut T) ≤ Overlap.leastIndex T ^ 40 := PolarIndex.direct h d e
 example {T X : Type v} [Group T] [IsSimpleGroup T] [Finite X]
@@ -132,7 +137,7 @@ example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
     ¬ ClassicalFrom 7 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → Primitive.ComponentCost B.index (Factors.bits J) := a T
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
@@ -668,6 +673,22 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Index.similitudes, `QIso.Supplement.Index.graph_cost,
     `QIso.Supplement.Index.field_units, `QIso.Supplement.Index.polar_units,
     `QIso.Supplement.Index.ten_log, `QIso.Supplement.Index.ten_order,
+    `QIso.Supplement.Index.nonbinary_bound, `QIso.Supplement.Index.mixed_log,
+    `QIso.Supplement.Index.seven_log, `QIso.Supplement.Index.compare_powers,
+    `QIso.Supplement.SmallDegree.seven_three, `QIso.Supplement.SmallDegree.narrow,
+    `QIso.Supplement.SmallDegree.counting, `QIso.Supplement.SmallDegree.restrict,
+    `QIso.Supplement.FullDegree.nonbinary, `QIso.Supplement.SmallDegree.binary,
+    `QIso.Supplement.Index.faithful_quotient, `QIso.Supplement.Index.moved,
+    `QIso.Supplement.Index.short_orbits, `QIso.Supplement.Index.Root.support_size,
+    `QIso.Supplement.FullDegree.shell_support, `QIso.Supplement.FullDegree.move_support,
+    `QIso.Supplement.SmallDegree.unique, `QIso.Supplement.SmallDegree.scalar,
+    `QIso.Supplement.SmallDegree.index_bound, `QIso.Supplement.SmallDegree.included,
+    `QIso.Supplement.SmallDegree.saturated, `QIso.Supplement.SmallDegree.capacity,
+    `QIso.Supplement.SmallDegree.six, `QIso.Supplement.SmallDegree.three_space,
+    `QIso.Supplement.SmallDegree.marked_large, `QIso.Supplement.SmallDegree.marked,
+    `QIso.Supplement.SmallDegree.roots, `QIso.Supplement.SmallDegree.flat_large,
+    `QIso.Supplement.SmallDegree.flat, `QIso.Supplement.SmallDegree.change,
+    `QIso.Supplement.SmallDegree.refinements, `QIso.Supplement.SmallDegree.eight_marked,
     `QIso.Supplement.Index.last_plane, `QIso.Supplement.Index.triangular_until,
     `QIso.Supplement.Index.model_bound, `QIso.Supplement.Outer.realizations,
     `QIso.Supplement.Outer.Implements.multiplier]
@@ -736,14 +757,19 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.RankOne.det_one, `QIso.Supplement.RankOne.width_bound]
   inspect `QIso.Supplement.LowPolar.low true lowPolar.tail
     (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair, `QIso.Supplement.Index.aut_two])
-  let polarOrders := lowPolar ++ [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
-    `QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin,
+  inspect `QIso.Supplement.PolarIndex.medium true
+    [`QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin] (retired ++ external)
+  inspect `QIso.Supplement.FullDegree.nonbinary true
+    [`QIso.Supplement.FullDegree.orbit, `QIso.Supplement.FullDegree.wide_shell,
+     `QIso.Supplement.Index.Isometric.count_chart] (retired ++ external)
+  let polarOrders := lowPolar ++ [`QIso.Supplement.Faces.index, `QIso.Supplement.PolarIndex.direct,
+    `QIso.Supplement.Index.semi_bound, `QIso.Supplement.Index.from_seven,
     `QIso.Supplement.PolarIndex.aut_margin, `QIso.Supplement.Index.polar_order,
     `QIso.Supplement.Index.least, `QIso.Supplement.PolarIndex.minimum,
     `QIso.Supplement.Index.Isometric.lower, `QIso.Supplement.PolarIndex.null,
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
-    `QIso.Supplement.Threshold.Square.of_bound]
-  inspect `QIso.Supplement.ClassicalFrom.split true (polarOrders ++ polarPairs) (retired ++ external)
+    `QIso.Supplement.Index.similitudes]
+  inspect `QIso.Supplement.ClassicalFrom.split true polarOrders (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
   let current := descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
     `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.Threshold.bounds, `QIso.Supplement.Threshold.repeated,
@@ -890,7 +916,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS pointwise subspace transport, outer groups from dimension seven, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS permutation bounds from dimension seven, binary refinements, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do

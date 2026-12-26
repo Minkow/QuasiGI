@@ -46,16 +46,23 @@ theorem Paired.cross (h : Paired R) (b : Bool) :
   exact funext fun k => funext fun s => t.single (p _ _ (Or.inl d) (Or.inl d) s)
 
 attribute [local instance] finiteHom
-theorem degree [Finite K] [Finite G] [Finite X] [Nontrivial I] [Finite I]
+theorem support_size [Finite K] [Finite G] [Finite X] [Nontrivial I] [Finite I]
     (l : Laws R) (z : Central R) (p : Paired R) (m : Moves R X) :
-    ((Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K + 1) * Nat.card K ^ (Nat.card I-1) ≤ Nat.card X := by
+    ∃ (Z : Type u) (_ : CommGroup Z) (_ : Finite Z), PrimeLine Z ∧
+    ((Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K + 1) * Nat.card K ^ (Nat.card I-1) ≤ Nat.card (Space R X Z) := by
   obtain ⟨Z,_,_,c,b,s⟩ := supported R z m
   have a : Active (label R false (X := X) (Z := Z)) := by
     cases b with
     | false => exact s
     | true => exact (p.cross true).active s
-  exact (double_bound p.columns (p.cross false) (additive R l false) a).trans
-    (space_bound R X c)
+  exact ⟨Z,inferInstance,inferInstance,c,double_bound p.columns (p.cross false)
+    (additive R l false) a⟩
+
+theorem degree [Finite K] [Finite G] [Finite X] [Nontrivial I] [Finite I]
+    (l : Laws R) (z : Central R) (p : Paired R) (m : Moves R X) :
+    ((Nat.card K ^ (Nat.card I-1) - 1) * Nat.card K + 1) * Nat.card K ^ (Nat.card I-1) ≤ Nat.card X := by
+  obtain ⟨Z,_,_,c,b⟩ := support_size l z p m
+  exact b.trans (space_bound R X c)
 
 end Root
 end QIso.Supplement.Index

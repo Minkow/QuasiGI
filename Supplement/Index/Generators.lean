@@ -14,6 +14,30 @@ open Subgroup MulAction
 universe u v w
 variable {G : Type u} [Group G] {Z : Type v} [CommGroup Z] {X : Type w} [MulAction G X]
 
+theorem faithful_quotient {T : Type u} [Group T] {Y : Type w}
+    (ρ : T ⧸ center T →* Equiv.Perm Y) (k : Function.Injective ρ) :
+    letI := MulAction.compHom Y (ρ.comp (QuotientGroup.mk' (center T)))
+    (MulAction.toPermHom T Y).ker ≤ center T := by
+  let π := QuotientGroup.mk' (center T)
+  letI := MulAction.compHom Y (ρ.comp π)
+  intro g t
+  have p : ρ (π g) = 1 := Equiv.Perm.ext fun y => DFunLike.congr_fun
+    (MonoidHom.mem_ker.mp t) y
+  exact (QuotientGroup.eq_one_iff g).mp (k (p.trans (map_one _).symm))
+
+theorem moved {H : Subgroup G} (h : ∃ g : H, g.val ∉ center G)
+    (k : (toPermHom G X).ker ≤ center G) :
+    ∃ x : X, stabilizer H x ≠ ⊤ := by
+  obtain ⟨g,n⟩ := h
+  by_contra b
+  refine n (k (MonoidHom.mem_ker.mpr (Equiv.Perm.ext ?_)))
+  intro x
+  have p : stabilizer H x = ⊤ := by
+    by_contra l
+    exact b ⟨x,l⟩
+  have a : g ∈ stabilizer H x := p.ge (Subgroup.mem_top g)
+  exact MulAction.mem_stabilizer_iff.mp a
+
 variable {S : Set G}
 
 theorem two_of_set (h : ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, Commute c ⁅a,b⁆) : Two (closure S) := by

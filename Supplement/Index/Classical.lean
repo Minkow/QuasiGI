@@ -3,9 +3,10 @@ import Supplement.FullDegree.Conclusion
 import Supplement.Index.MatrixOrder
 import Supplement.Index.LogBounds
 import Supplement.Residual
+import Supplement.SmallDegree.Conclusion
 
 /-!
-# The almost simple estimate in all high-dimensional classical rows
+# The almost simple estimate from dimension seven
 
 Any faithful permutation action of the projective quotient suffices,
 whether or not the action extends to its full automorphism group.
@@ -44,7 +45,40 @@ theorem ordinary_bound (hi : 4 < finrank K V)
     (show 25 ≤ 3^4 by decide).trans (Nat.pow_le_pow_right (by decide) (by omega))
   exact ⟨lo.trans ((Nat.pow_le_pow_left t _).trans d),linear_log hi t d c Nat.card_pos⟩
 
-theorem model_bound (r : Classical K V J) (hi : 9 ≤ finrank K V)
+theorem nonbinary_bound (O : Polar.Model K V) (hi : 7 ≤ finrank K V) (p : 3 ≤ Nat.card K)
+    (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
+    25 ≤ Nat.card X ∧ bits (MulAut (Projectivization (fullGroup O))) ≤ budget (Nat.card X) := by
+  letI := Implementer.finiteLinear K V
+  have a := FullDegree.nonbinary hi p ρ k
+  have lower : 81 ≤ Nat.card K ^ (finrank K V - 3) := (show 81 ≤ 3^4 by decide).trans
+    ((Nat.pow_le_pow_left p 4).trans (Nat.pow_le_pow_right Nat.card_pos (by omega)))
+  refine ⟨by omega,?_⟩
+  by_cases m : 9 ≤ finrank K V
+  · exact polar_log m (by omega) (Or.inr p) (FullDegree.gain m ρ k)
+      (polar_order O hi) Nat.card_pos
+  by_cases b : finrank K V = 7 ∧ Nat.card K = 3
+  · exact seven_log (by omega) (SmallDegree.seven_three O b.1 b.2) Nat.card_pos
+  exact mixed_log p (by omega) a (polar_order O hi) Nat.card_pos
+
+theorem high_binary (O : Polar.Model K V) (r : Classical K V (fullGroup O))
+    (hi : 9 ≤ finrank K V) (two : Nat.card K = 2)
+    (ev : Even (finrank K V)) (ρ : Projectivization (fullGroup O) →* Equiv.Perm X)
+    (k : Function.Injective ρ) :
+    25 ≤ Nat.card X ∧ bits (MulAut (Projectivization (fullGroup O))) ≤ budget (Nat.card X) := by
+  letI := Implementer.finiteLinear K V
+  have d := FullDegree.gain hi ρ k
+  have lower : 64 ≤ Nat.card K ^ (finrank K V - 3) := by
+    rw [two]
+    exact (show 64 ≤ 2^6 by decide).trans (Nat.pow_le_pow_right (by decide) (by omega))
+  refine ⟨by omega,?_⟩
+  by_cases a : 11 ≤ finrank K V
+  · exact polar_log hi two.ge (Or.inl a) d (polar_order O (by omega)) Nat.card_pos
+  obtain ⟨l,h⟩ := ev
+  have t : finrank K V = 10 := by omega
+  rw [t,two] at d
+  exact ten_log (by omega) (ten_order O r t two) Nat.card_pos
+
+theorem model_bound (r : Classical K V J) (hi : 7 ≤ finrank K V)
     (ρ : Projectivization J →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut (Projectivization J)) ≤ budget (Nat.card X) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -55,19 +89,14 @@ theorem model_bound (r : Classical K V J) (hi : 9 ≤ finrank K V)
   · subst J
     exact ordinary_bound (by omega : 4 < finrank K V) ρ k
   subst J
-  have d := FullDegree.gain hi ρ k
-  have lower : 64 ≤ Nat.card K ^ (finrank K V - 3) := (show 64 ≤ 2^6 by decide).trans
-    ((Nat.pow_le_pow_left q 6).trans (Nat.pow_le_pow_right Nat.card_pos (by omega)))
-  refine ⟨by omega,?_⟩
-  by_cases a : 11 ≤ finrank K V ∨ 3 ≤ Nat.card K
-  · exact polar_log hi q a d (polar_order O hi r) Nat.card_pos
-  push Not at a
+  by_cases p : 3 ≤ Nat.card K
+  · exact nonbinary_bound O (by omega) p ρ k
   have two : Nat.card K = 2 := by omega
-  obtain ⟨l,h⟩ := FullDegree.binary_even O two
-  have t : finrank K V = 10 := by omega
-  rw [t,two] at d
-  exact ten_log (by omega) (ten_order O r t two) Nat.card_pos
-
+  have h := FullDegree.binary_even O two
+  by_cases high : 9 ≤ finrank K V
+  · exact high_binary O r high two h ρ k
+  obtain ⟨l,t⟩ := h
+  exact SmallDegree.binary O (by omega) two ρ k
 end QIso.Supplement.Index
 
 namespace QIso.Supplement
@@ -85,7 +114,7 @@ theorem LinearImage.order {T X : Type u} [Group T] [IsSimpleGroup T] [Finite X]
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
   exact b
 
-theorem ClassicalFrom.order {T X : Type u} [Group T] [Finite X] (h : ClassicalFrom 9 T)
+theorem ClassicalFrom.order {T X : Type u} [Group T] [Finite X] (h : ClassicalFrom 7 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ bits (MulAut T) ≤ budget (Nat.card X) := by
   obtain ⟨K,V,_,_,_,_,_,J,r,m,⟨e⟩⟩ := h

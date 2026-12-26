@@ -67,14 +67,19 @@ theorem meet (O : Model K V) (q : Nat.card K = 2) (d : 2 * finrank K U < finrank
 
 abbrev Shell (O : Model K V) (x : V) := {y : V // O.B y y = O.B x x ∧ O.q y = O.q x}
 
-theorem binary_shell (x : V) (q : Nat.card K = 2) (d : finrank K V = 8)
-    (s : Totally O U) (r : finrank K U = 3) :
-    120 ≤ Nat.card (Shell O x) := by
+theorem binary_shell (x : V) (q : Nat.card K = 2)
+    (s : Totally O U) (r : 2 * finrank K U < finrank K V ∨ O.q x = 0) :
+    2 ^ finrank K V + 2 * 2 ^ finrank K U ≤
+      2 ^ (finrank K V - finrank K U) + 2 * Nat.card (Shell O x) := by
   let Y : Set V := {y | y ∉ perp O.B U ∧ O.B y y = O.B x x ∧ O.q y = O.q x}
   have h : Nat.card V ≤ Nat.card (perp O.B U) + Nat.card Y * Nat.card K := by
     rw [← Nat.card_congr (Submodule.topEquiv (R := K) (M := V)).toEquiv]
     exact slice s x le_top Y (fun _ _ n b e => ⟨n,b,e⟩)
-  obtain ⟨v,m,a⟩ := meet O q (U := U) (by omega) x
+  have b : ∃ v ∈ perp O.B U, O.q v = O.q x := by
+    rcases r with k|k
+    · exact meet O q k x
+    exact ⟨0,Submodule.zero_mem _,(q_origin O).trans k.symm⟩
+  obtain ⟨v,m,a⟩ := b
   have e (u : U) : O.q (v + u.val) = O.q x := by
     cases t : O.marked
     · rw [(O.plain t).1]; rfl
@@ -94,25 +99,28 @@ theorem binary_shell (x : V) (q : Nat.card K = 2) (d : finrank K V = 8)
     have h : v+u.val = v+w.val := congrArg Subtype.val t
     exact congrArg Sum.inr (Subtype.ext (add_left_cancel h))
   have b := Nat.card_le_card_of_injective f inj
-  have p : finrank K (perp O.B U) = 5 := by
+  have p : finrank K (perp O.B U) = finrank K V - finrank K U := by
     have := codimension O.B U
     omega
   rw [Module.natCard_eq_pow_finrank (K := K) (V := V),
-    Module.natCard_eq_pow_finrank (K := K) (V := perp O.B U),q,d,p] at h
-  rw [Nat.card_sum,Module.natCard_eq_pow_finrank (K := K) (V := U),q,r] at b
+    Module.natCard_eq_pow_finrank (K := K) (V := perp O.B U),q,p] at h
+  rw [Nat.card_sum,Module.natCard_eq_pow_finrank (K := K) (V := U),q] at b
   omega
+
+theorem wide_shell (s : Totally O U) {c : ℕ} (w : c+1 ≤ Nat.card K ^ finrank K U)
+    (d : 1 ≤ finrank K V) (x : V) :
+    c * Nat.card K ^ (finrank K V - 1) ≤ (c+1) * Nat.card (Shell O x) := by
+  let f : Level O x → Shell O x := fun y => ⟨y.val,y.property.2⟩
+  have i : Function.Injective f := by
+    intro y z h
+    have e : y.val = z.val := congrArg (fun z : Shell O x => z.val) h
+    exact Subtype.ext e
+  exact (wide s w d x).trans (Nat.mul_le_mul_left _ (Nat.card_le_card_of_injective f i))
 
 theorem lower (O : Model K V) (d : 7 ≤ finrank K V) (x : V) :
     15 * Nat.card K ^ (finrank K V - 1) ≤ 16 * Nat.card (Shell O x) := by
-  have w (U : Submodule K V) (s : Totally O U) (u : 16 ≤ Nat.card K ^ finrank K U) :
-      15 * Nat.card K ^ (finrank K V - 1) ≤ 16 * Nat.card (Shell O x) := by
-    let f : Level O x → Shell O x := fun y => ⟨y.val,y.property.2⟩
-    have i : Function.Injective f := by
-      intro y z h
-      have e : y.val = z.val := congrArg (fun z : Shell O x => z.val) h
-      exact Subtype.ext e
-    exact (wide s u (by omega) x).trans (Nat.mul_le_mul_left _
-      (Nat.card_le_card_of_injective f i))
+  have w (U : Submodule K V) (s : Totally O U) (u : 16 ≤ Nat.card K ^ finrank K U) :=
+    wide_shell s (c := 15) u (by omega) x
   by_cases b : 9 ≤ finrank K V
   · obtain ⟨U,r,t,p⟩ := room O 4 (by omega)
     exact w U ⟨t,p⟩ ((show 16 ≤ 2^4 by decide).trans
@@ -126,7 +134,9 @@ theorem lower (O : Model K V) (d : 7 ≤ finrank K V) (x : V) :
   · obtain ⟨k,h⟩ := binary_even O a.symm
     have e : finrank K V = 8 := by omega
     rw [←a,e]
-    exact Nat.mul_le_mul_left 16 (binary_shell x a.symm e (U := U) ⟨t,p⟩ (by omega))
+    have h := binary_shell x a.symm (U := U) ⟨t,p⟩ (Or.inl (by omega))
+    rw [e,show finrank K U = 3 by omega] at h
+    omega
   exact w U ⟨t,p⟩ ((show 16 ≤ 3^3 by decide).trans
     ((Nat.pow_le_pow_left a 3).trans (Nat.pow_le_pow_right Nat.card_pos r)))
 

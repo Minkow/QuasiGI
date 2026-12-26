@@ -21,7 +21,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
 include hi
 
 theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derived O) := by
@@ -30,7 +30,7 @@ theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derive
   obtain ⟨v,n⟩ := exists_ne (0 : R)
   obtain ⟨g,c,s⟩ := exists_param P hi v
   refine ⟨g,fun z => n ?_⟩
-  obtain ⟨a,e⟩ := ((separated O (by omega)).center_iff_scalar g.val).mp z
+  obtain ⟨a,e⟩ := ((separated O hi).center_iff_scalar g.val).mp z
   have p := s.fixes P.uu (O.B.flip_zero (left P v))
   have u : a = 1 := smul_left_injective K (nz_u P)
     ((e P.u).symm.trans (p.trans (one_smul K _).symm))
@@ -44,22 +44,13 @@ theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derive
 
 theorem nonflat (h : ¬ Flat O) {X : Type w} [Finite X]
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
-    15 * Nat.card K ^ (finrank K V - 3) ≤ 16 * Nat.card X := by
+    ∃ P : Pair O, ∃ y : P.part.rest, y ≠ 0 ∧ Nat.card (Shell P.residual y) ≤ Nat.card X := by
   obtain ⟨P⟩ := PolarIndex.pair O (by omega)
   letI := Implementer.finiteLinear K V
   let π := QuotientGroup.mk' (Subgroup.center (Recognition.Derived O))
   letI := MulAction.compHom X (ρ.comp π)
-  obtain ⟨g,n⟩ := visible P hi
-  have b : ∃ x : X, MulAction.stabilizer (group P) x ≠ ⊤ := by
-    by_contra! t
-    apply n
-    apply (QuotientGroup.eq_one_iff g.val).mp
-    apply k
-    rw [map_one]
-    exact Equiv.Perm.ext (fun x => show g ∈ MulAction.stabilizer (group P) x by
-      rw [t]; trivial)
-  obtain ⟨x,s⟩ := b
+  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P hi) (Index.faithful_quotient ρ k)
   obtain ⟨Z,_,_,c,χ,a⟩ := Index.find (class_two P) x s
-  exact orbit P hi h c χ a
+  exact ⟨P,level P hi c χ (constant P hi h _) a⟩
 
 end QIso.Supplement.FullDegree

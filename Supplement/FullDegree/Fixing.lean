@@ -34,18 +34,17 @@ theorem off {z : R} (n : z ≠ 0) : z.val ∉ plane K P.u P.v := by
   change (0 : K) • P.u + (0 : K) • P.v = 0
   rw [zero_smul,zero_smul,zero_add]
 
-theorem stay {g : Derived O} (a : g.val P.u = P.u) (b : g.val P.v = P.v) (v : R) :
-    g.val v.val ∈ P.part.rest := by
+theorem stay {g : V ≃ₗ[K] V} (e : g ∈ fullGroup O) (a : g P.u = P.u) (b : g P.v = P.v) (v : R) :
+    g v.val ∈ P.part.rest := by
   apply (P.part.orth _).mpr
   intro d
-  have e := inside O g.property
-  have l : O.B P.u (g.val v.val) = 0 := by rw [←a,e.1,left P]
-  have k : O.B P.v (g.val v.val) = 0 := by rw [←b,e.1,right P]
-  change O.B (d.1 • P.u + d.2 • P.v) (g.val v.val) = 0
+  have l : O.B P.u (g v.val) = 0 := by rw [←a,e.1,left P]
+  have k : O.B P.v (g v.val) = 0 := by rw [←b,e.1,right P]
+  change O.B (d.1 • P.u + d.2 • P.v) (g v.val) = 0
   rw [O.B.add_left,O.B.scale_left,O.B.scale_left,l,k,mul_zero,mul_zero,zero_add]
 
 theorem conjugate {g k : Derived O} (a : g.val P.u = P.u) (b : g.val P.v = P.v)
-    {z : R} (m : Param P k z) : Param P (g*k*g⁻¹) ⟨g.val z.val,stay P a b z⟩ := by
+    {z : R} (m : Param P k z) : Param P (g*k*g⁻¹) ⟨g.val z.val,stay P (inside O g.property) a b z⟩ := by
   obtain ⟨c,s⟩ := m
   have e := s.conj (inside O g.property)
   rw [a] at e

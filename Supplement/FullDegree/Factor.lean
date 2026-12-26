@@ -20,8 +20,11 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V) (h : ¬ Flat O)
+variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V) (h : ¬ Flat O)
   {Z : Type u} [CommGroup Z] (χ : group P →* Z)
+def Constant (χ : group P →* Z) : Prop :=
+  ∀ {g k : group P} {z : R}, Param P g.val z → Param P k.val z → χ g = χ k
+
 include hi h
 
 theorem long_kernel {g : group P} {t : K} (s : Long O P.u t g.val.val) : χ g = 1 := by
@@ -31,21 +34,22 @@ theorem long_kernel {g : group P} {t : K} (s : Long O P.u t g.val.val) : χ g = 
     Subtype.ext (Subtype.ext (LinearEquiv.ext fun v => (s v).trans (r v).symm))
   rw [e,map_commutatorElement,commutatorElement_eq_one_iff_mul_comm,mul_comm]
 
-theorem constant {g k : group P} {z : R} (a : Param P g.val z) (b : Param P k.val z) :
-    χ g = χ k := by
+theorem constant : Constant P χ := by
+  intro g k z a b
   obtain ⟨t,s⟩ := a
   obtain ⟨u,r⟩ := b
   have f := long_kernel P hi h χ (g := g*k⁻¹)
     (s.difference r (singular_u P) (left P z))
   rwa [map_mul,map_inv,mul_inv_eq_one] at f
 
-theorem vector [Finite Z] (c : Index.PrimeLine Z) (n : χ ≠ 1) :
+omit h in
+theorem vector (p : Constant P χ) [Finite Z] (c : Index.PrimeLine Z) (n : χ ≠ 1) :
     ∃ f : K → Z, Index.AdditiveLabel f ∧ (∃ a, f a ≠ 1) ∧
       ∃ y : R, y ≠ 0 ∧ ∀ (g : group P) (w : R), Param P g.val w → χ g = f (O.B y.val w.val) := by
   choose j r using exists_param P hi
   let ψ (v : R) := χ (j v)
   have e (g : group P) (v : R) (a : Param P g.val v) : χ g = ψ v :=
-    constant P hi h χ a (r v)
+    p a (r v)
   have s (v w : R) : ψ (v+w) = ψ v * ψ w :=
     (e (j v * j w) (v+w) (product P (r v) (r w))).symm.trans (map_mul χ _ _)
   have b : ∃ v, ψ v ≠ 1 := by

@@ -27,9 +27,9 @@ structure Axes (O : Model K V) (I : Type) where
   dual : ∀ b i, O.B (v (!b) i) (v b i) ≠ 0
   zero : ∀ b i c j, (c ≠ !b ∨ j ≠ i) → O.B (v b i) (v c j) = 0
 
-theorem axes {n : ℕ} (C : Chart O n) (a : Fin n) : Nonempty (Axes O (ExceptAt a)) := by
+def frame {n : ℕ} (C : Chart O n) (a : Fin n) : Axes O (ExceptAt a) := by
   let v (b : Bool) (i : ExceptAt a) := if b then F C i.val else E C i.val
-  refine ⟨⟨F C a,nzF C a,singF C a,v,?_,?_,?_,?_⟩⟩
+  refine ⟨F C a,nzF C a,singF C a,v,?_,?_,?_,?_⟩
   · intro b i
     cases b
     · exact singE _ _
@@ -41,6 +41,9 @@ theorem axes {n : ℕ} (C : Chart O n) (a : Fin n) : Nonempty (Axes O (ExceptAt 
   · intro b i c j p
     have s : c ≠ !b ∨ i.val ≠ j.val := p.imp_right fun k e => k (Subtype.ext e.symm)
     cases b <;> cases c <;> simp [v,FE,EF,FF,EE,eta_ne] at s ⊢ <;> exact s
+
+theorem axes {n : ℕ} (C : Chart O n) (a : Fin n) : Nonempty (Axes O (ExceptAt a)) :=
+  ⟨frame C a⟩
 
 namespace Axes
 variable (D : Axes O I) [Finite K] [Finite V] (hi : 7 ≤ finrank K V)

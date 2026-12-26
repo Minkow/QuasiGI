@@ -14,19 +14,60 @@ namespace QIso.Supplement.Index
 open Primitive
 variable {a d n q : ℕ}
 
-theorem ten_log (e : 120 ≤ d) (c : a ≤ 3 * 2^53) (v : 0 < a) :
+theorem compare_powers {r k s t : ℕ} (hr : 0 < r) (hs : 0 < s)
+    (e : 2^k ≤ d^r) (c : a^s ≤ 2^t) (h : t*r*r ≤ s*(r+k)*k) (v : 0 < a) :
     lg a ≤ budget d := by
-  have r := monotone v c
-  have s := monotone (a := 3^32) (b := 2^51) (by decide) (by decide)
-  have t := floor_bits (n := 120^32) (k := 221) (by decide)
-  have u := monotone (by decide) e
-  rw [lg_mul (by decide) (by positivity),lg_pow,show lg 2 = 1 by simp [lg]] at r
-  rw [lg_pow,lg_pow,show lg 2 = 1 by simp [lg]] at s
-  rw [lg_pow] at t
-  push_cast at r s t
-  have l : (221:ℝ) ≤ 32*lg d := by linarith
+  have m := floor_bits e
+  have n := monotone (pow_pos v _) c
+  rw [lg_pow] at m
+  rw [lg_pow,lg_pow,show lg 2 = 1 by simp [lg],mul_one] at n
+  have b : (t:ℝ)*r*r ≤ s*(r+k)*k := by exact_mod_cast h
+  have x : (0:ℝ) < r := by exact_mod_cast hr
+  have y : (0:ℝ) < s := by exact_mod_cast hs
+  have w := mul_le_mul (add_le_add_right m (r:ℝ)) m
+    (by positivity) (by linarith [show (0:ℝ) ≤ k by positivity])
+  apply le_of_mul_le_mul_left _ (show (0:ℝ) < s*r*r by positivity)
   unfold budget
-  linarith [mul_self_le_mul_self (by norm_num) l]
+  linarith [mul_le_mul_of_nonneg_right n (show 0 ≤ (r:ℝ)*r by positivity),
+    mul_le_mul_of_nonneg_left w y.le]
+
+theorem ten_log (e : 120 ≤ d) (c : a ≤ 3 * 2^53) (v : 0 < a) :
+    lg a ≤ budget d :=
+  compare_powers (r := 32) (s := 32) (k := 221) (t := 1747) (by decide) (by decide)
+    (le_trans (by decide : 2^221 ≤ 120^32) (Nat.pow_le_pow_left e _))
+    ((Nat.pow_le_pow_left c _).trans (by
+      rw [mul_pow,←pow_mul,show 1747 = 51+53*32 from rfl,pow_add]
+      exact Nat.mul_le_mul_right _ (by decide))) (by decide) v
+
+theorem seven_log (e : 72 ≤ d) (c : a^2 ≤ 2^87) (v : 0 < a) : lg a ≤ budget d :=
+  compare_powers (r := 8) (k := 49) (by decide) (by decide)
+    (le_trans (by decide : 2^49 ≤ 72^8) (Nat.pow_le_pow_left e _)) c (by decide) v
+
+theorem mixed_log (p : 3 ≤ q) (h : n = 8 ∨ (n = 7 ∧ 4 ≤ q))
+    (u : 8*q^(n-3) ≤ 9*d) (c : a^2 ≤ q^(n*(n+1)+4)) (v : 0 < a) :
+    lg a ≤ budget d := by
+  have r := monotone (pow_pos v _) c
+  have pos : 0 < 8*q^(n-3) := by positivity
+  have dp : 0 < d := by omega
+  have b := monotone pos u
+  have e := monotone (by decide : 0 < 9^4) (by decide : 9^4 ≤ 2^13)
+  rw [lg_pow,lg_pow,show lg 2 = 1 by simp [lg]] at e
+  rw [lg_pow,lg_pow] at r
+  rw [lg_mul (by decide) (by positivity),lg_mul (by decide) dp,lg_pow,
+    show lg 8 = 3 by rw [show 8 = (2:ℕ)^3 by decide,lg_pow,show lg 2 = 1 by simp [lg]]; norm_num] at b
+  push_cast at e
+  unfold budget
+  rcases h with rfl|⟨rfl,h⟩
+  · have t := floor_bits (n := q^2) (k := 3)
+      ((show 2^3 ≤ 3^2 by decide).trans (Nat.pow_le_pow_left p _))
+    rw [lg_pow] at t
+    norm_num at r b t
+    have m : (29:ℝ)/4 ≤ lg d := by linarith
+    linarith [mul_le_mul_of_nonneg_right m (show 0 ≤ lg d by linarith)]
+  have t := floor_bits (n := q) (k := 2) h
+  norm_num at r b t
+  have m : (31:ℝ)/4 ≤ lg d := by linarith
+  linarith [mul_le_mul_of_nonneg_right m (show 0 ≤ lg d by linarith)]
 
 theorem polar_log (h : 9 ≤ n) (p : 2 ≤ q) (room : 11 ≤ n ∨ 3 ≤ q) (u : 15*q^(n-3) ≤ 16*d)
     (c : a^2 ≤ q^(n*(n+1)+4)) (v : 0 < a) : lg a ≤ budget d := by

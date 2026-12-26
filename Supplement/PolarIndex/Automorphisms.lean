@@ -28,14 +28,13 @@ theorem aut_margin {n : ℕ} (lo : 7 ≤ n) (hi : n ≤ 72) :
   conv_lhs => rw [a]
   nlinarith [Nat.mul_le_mul_left (n-7) c]
 
-theorem direct [Finite T] [IsSimpleGroup T] (lo : 9 ≤ finrank K V) (hi : finrank K V ≤ 72)
+theorem direct [Finite T] [IsSimpleGroup T] (lo : 7 ≤ finrank K V) (hi : finrank K V ≤ 72)
     (e : T ≃* Projectivization (fullGroup O)) :
     Nat.card (MulAut T) ≤ leastIndex T ^ 40 := by
-  have h : 7 ≤ finrank K V := by omega
   have k : Nat.card K ^ (finrank K V-6) ≤ leastIndex T :=
-    (Nat.pow_le_pow_right Nat.card_pos (le_max_right _ _)).trans (minimum h e)
-  have a := (Index.polar_order O lo (Forms.classify O)).trans
-    (Nat.pow_le_pow_right Nat.card_pos (aut_margin h hi))
+    (Nat.pow_le_pow_right Nat.card_pos (le_max_right _ _)).trans (minimum lo e)
+  have a := (Index.polar_order O lo).trans
+    (Nat.pow_le_pow_right Nat.card_pos (aut_margin lo hi))
   rw [pow_mul] at a
   have b := a.trans (Nat.pow_le_pow_left k 80)
   rw [←Nat.card_congr (MulAut.congr e).toEquiv] at b

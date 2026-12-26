@@ -43,10 +43,6 @@ theorem ClassicalFrom.split (c : ClassicalFrom 0 T)
   subst J
   right; right
   have l : leastIndex T ≤ Threshold.height (1 : T) := le_trans (le_max_left _ _) (le_max_right _ _)
-  by_cases d : 9 ≤ finrank K V
-  · exact ⟨1,(PolarIndex.direct d (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
-  have b := Index.aut_pair (pair_transport e.symm (PolarPair.pair (O := O) h))
-  apply Threshold.Square.of_bound _ b
-  exact ⟨1,(PolarIndex.medium h (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
+  exact ⟨1,(PolarIndex.direct h (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
 
 end QIso.Supplement

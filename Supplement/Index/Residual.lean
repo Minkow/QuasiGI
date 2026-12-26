@@ -4,9 +4,8 @@ import Supplement.Primitive.Compatibility
 /-!
 # Restricting the order hypothesis
 
-The estimates for projective linear groups and high-dimensional
-classical groups apply to the restriction
-of the faithful coset action to the inner automorphism group.
+For projective linear groups and classical models from dimension
+seven, restrict the faithful coset action to the inner group.
 In the small linear cases keep the order of the acting subgroup.
 -/
 noncomputable section
@@ -17,7 +16,7 @@ universe u
 
 def OrderInput : Prop :=
   ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
+    (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
       ∀ (J : Subgroup (MulAut T)) (h : ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → ComponentCost B.index (bits J)
 
@@ -28,7 +27,7 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
   by_cases l : SLImage T
   · rw [B.index_eq_card]
     exact l.order na J h f inj
-  by_cases c : ClassicalFrom 9 T
+  by_cases c : ClassicalFrom 7 T
   · have b := c.order (f.comp (Primitive.inside h)) (inj.comp (inside_injective h na))
     rw [←B.index_eq_card] at b
     exact ⟨fun _ => (monotone Nat.card_pos J.card_le_card_group).trans b.2,

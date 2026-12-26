@@ -1,4 +1,5 @@
 import Supplement.SmallDegree.Marked
+import Supplement.SmallDegree.BeyondTwo
 import Supplement.SmallDegree.Flat
 import Supplement.SmallDegree.Refinements
 import Supplement.Index.LogBounds

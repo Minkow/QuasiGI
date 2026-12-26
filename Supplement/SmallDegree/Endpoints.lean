@@ -32,16 +32,23 @@ def both (P : Pair O) : Subgroup (V ≃ₗ[K] V) :=
 variable [Finite V] [Finite K]
 
 theorem counting (P : Pair O) :
-    Nat.card (fullGroup O) ≤ Nat.card K ^ finrank K V *
+    Nat.card (fullGroup O) ≤ (Nat.card (Shell O 0)-1) *
       (Nat.card K ^ (finrank K V - 2) * width O * Nat.card (both P)) := by
   letI := Implementer.finiteLinear K V
-  letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : FiniteDimensional K (Rest P) := Module.Finite.of_finite
-  have p : Nat.card (fullGroup O) ≤ Nat.card V * Nat.card (point O P.u) := by
-    apply Index.label_count _ Subtype.val Subtype.val_injective (fun g : fullGroup O => g.val P.u)
+  let z : Shell O 0 := ⟨0,rfl,rfl⟩
+  have p : Nat.card (fullGroup O) ≤ Nat.card {y : Shell O 0 // y ≠ z} * Nat.card (point O P.u) := by
+    let f (g : fullGroup O) : {y : Shell O 0 // y ≠ z} :=
+      ⟨⟨g.val P.u,(g.property.1 _ _).trans (P.uu.trans (O.B.zero_right 0).symm),
+        (g.property.2 _).trans (P.qu.trans (q_origin O).symm)⟩,
+        fun e => (pair_nz P).1 (g.val.injective ((congrArg (fun v : Shell O 0 => v.val) e).trans
+          (map_zero g.val).symm))⟩
+    apply Index.label_count _ Subtype.val Subtype.val_injective f
     intro x y h
     exact ⟨(fullGroup O).mul_mem ((fullGroup O).inv_mem y.property)
-      x.property,y.val.symm_apply_eq.mpr h⟩
+      x.property,y.val.symm_apply_eq.mpr
+        (congrArg (fun v : {y : Shell O 0 // y ≠ z} => v.val.val) h)⟩
+  rw [Index.except_one] at p
   let f (g : point O P.u) : UnitVectors O P.u :=
     ⟨g.val P.v,(show Singular O P.v from ⟨P.vv,P.qv⟩).image g.property.1,
       by simpa only [g.property.2] using (g.property.1.1 P.v P.u).trans P.vu⟩
@@ -50,7 +57,6 @@ theorem counting (P : Pair O) :
     intro x y h
     have k := (point O P.u).mul_mem ((point O P.u).inv_mem y.property) x.property
     exact ⟨k,k.1,y.val.symm_apply_eq.mpr (congrArg Subtype.val h)⟩
-  rw [Module.natCard_eq_pow_finrank (K := K) (V := V)] at p
   rw [unit_count,Module.natCard_eq_pow_finrank (K := K) (V := Rest P),rest_rank] at b
   exact p.trans (Nat.mul_le_mul_left _ b)
 
@@ -81,11 +87,24 @@ theorem restrict (P : Pair O) :
   rw [←t,map_add,map_add,map_add,map_add,map_smul,map_smul,map_smul,map_smul,
     g.property.1.2,g.property.2.2,h.property.1.2,h.property.2.2,a]
 
+theorem peel_nonzero (P : Pair O) :
+    Nat.card (fullGroup O) ≤ (Nat.card (Shell O 0)-1) *
+      (Nat.card K ^ (finrank K V - 2) * width O * Nat.card (fullGroup P.residual)) :=
+  (counting P).trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (restrict P)))
+
+theorem peel_level (P : Pair O) (h : width O = 1) :
+    Nat.card (fullGroup O) ≤ Nat.card (Shell O 0) *
+      (Nat.card K ^ (finrank K V - 2) * Nat.card (fullGroup P.residual)) := by
+  have a := peel_nonzero P
+  rw [h,mul_one] at a
+  exact a.trans (Nat.mul_le_mul_right _ (Nat.sub_le _ _))
+
 theorem peel (P : Pair O) (h : width O = 1) :
     Nat.card (fullGroup O) ≤ Nat.card K ^ finrank K V *
       (Nat.card K ^ (finrank K V - 2) * Nat.card (fullGroup P.residual)) := by
-  have a := counting P
-  rw [h,mul_one] at a
-  exact a.trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (restrict P)))
+  have a : Nat.card (Shell O 0) ≤ Nat.card V :=
+    Nat.card_le_card_of_injective _ Subtype.val_injective
+  rw [Module.natCard_eq_pow_finrank (K := K) (V := V)] at a
+  exact (peel_level P h).trans (Nat.mul_le_mul_right _ a)
 
 end QIso.Supplement.SmallDegree

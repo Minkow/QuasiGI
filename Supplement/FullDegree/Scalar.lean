@@ -4,8 +4,8 @@ import Supplement.FullDegree.Parameters
 # The scalar in the commutator
 
 With a quadratic marking a long translation is trivial. Otherwise
-the trace produces its coefficient unless every vector is singular.
-The latter case will be counted in hyperbolic coordinates.
+the trace produces its coefficient unless every vector is singular
+in characteristic two. In that case we can count in hyperbolic coordinates.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -19,7 +19,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 def Flat (O : Model K V) := ∀ x, Singular O x
 
-theorem coefficient {t : K} (m : Admits O t) (h : ¬ Flat O) :
+theorem coefficient {t : K} (m : Admits O t) (h : ¬ Flat O ∨ (2 : K) ≠ 0) :
     ∃ a : K, twist O * a + O.s.σ a = t := by
   by_cases n : t = 0
   · exact ⟨0,by rw [map_zero,mul_zero,add_zero,n]⟩
@@ -30,6 +30,8 @@ theorem coefficient {t : K} (m : Admits O t) (h : ¬ Flat O) :
       (m.equation.symm.trans ((r t).trans (mul_one t).symm))
     have p : O.marked = false := Bool.eq_false_iff.mpr (fun e => n (m.marked e))
     obtain ⟨q,b⟩ := O.plain p
+    rcases h with h|h
+    case inr => exact h (by simpa only [map_one,one_add_one_eq_two] using d 1)
     apply h
     intro x
     obtain ⟨a,v⟩ := b x
@@ -61,10 +63,10 @@ theorem scalar_formula {x y z : V} {c d t a : K} {g j : V ≃ₗ[K] V}
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
 include hi
 
-theorem central_commutator (h : ¬ Flat O) {t : K} (m : Admits O t) :
+theorem central_commutator (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
     ∃ g j : group P, Long O P.u t (⁅g,j⁆.val.val) := by
   obtain ⟨a,r⟩ := coefficient m h
   letI : FiniteDimensional K R := Module.Finite.of_finite

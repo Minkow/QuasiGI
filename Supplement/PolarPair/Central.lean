@@ -54,7 +54,7 @@ theorem stored_at [Finite V] (B : Packet C i) (h : B.matrix ∈ H)
 theorem central_at (ne : j ≠ i) (l : ContainsLinear C H)
     (p : E C i ∈ growth H (singE C j)) (b : ¬ FullDegree.Flat O) {t : K}
     (m : Admits O t) : HasLong H O (E C j) t := by
-  obtain ⟨a,r⟩ := FullDegree.coefficient m b
+  obtain ⟨a,r⟩ := FullDegree.coefficient m (Or.inl b)
   have f := l.positive ne 1
   rw [one_smul] at f
   obtain ⟨g,mg,k⟩ := f

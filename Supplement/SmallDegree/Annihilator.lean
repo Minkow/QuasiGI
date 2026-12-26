@@ -1,10 +1,11 @@
 import Supplement.SmallDegree.Projection
 import Supplement.FullDegree.Binary
+import Supplement.SmallDegree.Prime
 
 /-!
-# Annihilators of binary stabilizers
+# Annihilators over prime fields
 
-A subgroup projects to a subspace over the binary field. Its
+A subgroup projects to a subspace over the prime field. Its
 annihilator has at least the subgroup index divided by the width,
 even when the scalar subgroup acts on the points.
 -/
@@ -23,9 +24,11 @@ variable (P : Pair O)
 local notation "R" => P.part.rest
 variable [Finite V]
 
-variable (q : Nat.card K = 2) (A : Subgroup (group P))
+theorem binary_prime {a : ℕ} (e : a = 2) : a.Prime := by rw [e]; decide
 
-def image (q : Nat.card K = 2) (A : Subgroup (group P)) : Submodule K R where
+variable (q : (Nat.card K).Prime) (A : Subgroup (group P))
+
+def image (q : (Nat.card K).Prime) (A : Subgroup (group P)) : Submodule K R where
   carrier := {z | ∃ g : A, param P g.val = z}
   zero_mem' := ⟨1,param_zero P⟩
   add_mem' := by
@@ -33,13 +36,15 @@ def image (q : Nat.card K = 2) (A : Subgroup (group P)) : Submodule K R where
     exact ⟨g*h,param_add P _ _⟩
   smul_mem' := by
     rintro c _ ⟨g,rfl⟩
-    by_cases h : c = 0
-    · rw [h,zero_smul]
-      exact ⟨1,param_zero P⟩
-    rw [binary_one q h,one_smul]
-    exact ⟨g,rfl⟩
+    obtain ⟨n,rfl⟩ := prime_cast q c
+    refine ⟨g^n,?_⟩
+    rw [Nat.cast_smul_eq_nsmul]
+    change param P (g.val^n) = n • param P g.val
+    induction n with
+    | zero => rw [pow_zero,param_zero,zero_smul]
+    | succ n ih => rw [pow_succ,param_add,ih,succ_nsmul]
 
-def annihilator (q : Nat.card K = 2) (A : Subgroup (group P)) : Submodule K R :=
+def annihilator (q : (Nat.card K).Prime) (A : Subgroup (group P)) : Submodule K R :=
   perp P.residual.B (image P q A)
 
 theorem index_bound [Finite K] :

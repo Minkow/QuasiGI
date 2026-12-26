@@ -6,8 +6,8 @@ import Supplement.Index.Isometries
 
 Comparing two representatives with the same field twist gives
 a linear representative of the ratio. For a linear row there
-are at most two possible orientations. In the polar case every
-automorphism can be represented directly.
+are at most two possible orientations. For a polar row we count
+the semilinear subgroup before accounting for its index.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -36,18 +36,13 @@ theorem graph_cost [FiniteDimensional K V] (h : ∀ a, Realizes T.subtype a) :
 
 variable [Finite K]
 
-theorem field_units : Nat.card (Straight T) ≤ Nat.card Kˣ * Nat.card (Matrices T) := by
+omit [Finite K] in
+theorem field_labels {L : Type*} [Finite L] (p : (K ≃+* K) → L)
+    (i : Function.Injective p) : Nat.card (Straight T) ≤ Nat.card L * Nat.card (Matrices T) := by
   choose A h using fun a : Straight T => a.property
-  obtain ⟨u,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
-  let l (a : Straight T) := Units.map (A a).field.toMonoidHom u
+  let l (a : Straight T) := p (A a).field
   have ratio (a b : Straight T) (t : l a = l b) : By T ⊤ (b.val⁻¹ * a.val) := by
-    have r (c : K) : (A a).field c = (A b).field c := by
-      by_cases k : c = 0
-      · rw [k,map_zero,map_zero]
-      obtain ⟨n,v⟩ := (Submonoid.mem_powers_iff _ _).mp (gen (Units.mk0 c k))
-      have m : c = u.val^n := by rw [←Units.val_pow_eq_pow_val,v]; rfl
-      have e : (A a).field u.val = (A b).field u.val := congrArg Units.val t
-      rw [m,map_pow,map_pow,e]
+    have r : (A a).field = (A b).field := i t
     let f := (A a).e.trans (A b).e.symm
     have lin (c : K) (x : V) : f (c • x) = c • f x := by
       change (A b).e.symm ((A a).e (c • x)) = c • (A b).e.symm ((A a).e x)
@@ -58,6 +53,19 @@ theorem field_units : Nat.card (Straight T) ≤ Nat.card Kˣ * Nat.card (Matrice
     have v : Implements b.val (A b).e := h b
     exact ⟨g,mem_top _,v.inv.mul u⟩
   exact difference_count Subtype.val Subtype.val_injective l (By T ⊤) ratio
+
+theorem field_units : Nat.card (Straight T) ≤ Nat.card Kˣ * Nat.card (Matrices T) := by
+  obtain ⟨u,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
+  apply field_labels T (fun σ => Units.map σ.toMonoidHom u)
+  intro a b t
+  apply RingEquiv.ext
+  intro c
+  by_cases k : c = 0
+  · rw [k,map_zero,map_zero]
+  obtain ⟨n,v⟩ := (Submonoid.mem_powers_iff _ _).mp (gen (Units.mk0 c k))
+  have m : c = u.val^n := by rw [←Units.val_pow_eq_pow_val,v]; rfl
+  have e : a u.val = b u.val := congrArg Units.val t
+  rw [m,map_pow,map_pow,e]
 
 omit [Finite T] [Finite K] in
 theorem unique_action {a b : MulAut (T ⧸ center T)} {f : V ≃+ V}

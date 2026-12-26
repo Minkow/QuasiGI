@@ -70,12 +70,15 @@ theorem chart_shift (P : Pair O) (z : Rest P) {c : K} (s : Singular O (chart P z
   rw [e]
   exact admissible_iff ⟨P.uu,P.qu⟩ s (chart_unit P (rest_u P z) c) a
 
-theorem unit_count (P : Pair O) :
-    Nat.card (UnitVectors O P.u) = Nat.card (Rest P) * width O := by
-  choose c hc using fun z : Rest P => chart_exists P (rest_u P z) (rest_v P z)
-  let j (x : Rest P × Parameters O) : UnitVectors O P.u :=
+theorem chart_count (P : Pair O) (S : V → Prop)
+    (has : ∀ z : Rest P, ∃ c : K, S (chart P z.val c))
+    (shift : ∀ (z : Rest P) {c : K}, S (chart P z.val c) →
+      ∀ a : K, S (chart P z.val (c+a)) ↔ Admissible O a) :
+    Nat.card {v : V // S v ∧ O.B v P.u = 1} = Nat.card (Rest P) * width O := by
+  choose c hc using has
+  let j (x : Rest P × Parameters O) : {v : V // S v ∧ O.B v P.u = 1} :=
     ⟨chart P x.1.val (c x.1 + x.2.val),
-      (chart_shift P x.1 (hc x.1) _).mpr x.2.property,chart_unit P (rest_u P x.1) _⟩
+      (shift x.1 (hc x.1) _).mpr x.2.property,chart_unit P (rest_u P x.1) _⟩
   have i : Function.Injective j := by
     rintro ⟨z,a⟩ ⟨w,b⟩ h
     obtain ⟨l,k⟩ := chart_unique P (rest_v P z) (rest_v P w)
@@ -86,12 +89,16 @@ theorem unit_count (P : Pair O) :
   have s : Function.Surjective j := by
     rintro ⟨v,q,e⟩
     obtain ⟨z,a,rfl⟩ := chart_decompose P e
-    have t : Admissible O (a - c z) := (chart_shift P z (hc z) _).mp (by rwa [add_sub_cancel])
+    have t : Admissible O (a - c z) := (shift z (hc z) _).mp (by rwa [add_sub_cancel])
     refine ⟨(z,⟨_,t⟩),Subtype.ext ?_⟩
     change chart P z.val (c z + (a - c z)) = _
     rw [add_sub_cancel]
   rw [width,←Nat.card_prod]
   exact (Nat.card_congr (Equiv.ofBijective j ⟨i,s⟩)).symm
+
+theorem unit_count (P : Pair O) :
+    Nat.card (UnitVectors O P.u) = Nat.card (Rest P) * width O :=
+  chart_count P (Singular O) (fun z => chart_exists P (rest_u P z) (rest_v P z)) (chart_shift P)
 
 theorem rest_rank [Finite V] [Finite K] (P : Pair O) :
     finrank K (Rest P) = finrank K V - 2 := by

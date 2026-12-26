@@ -36,10 +36,9 @@ theorem visible {G : Type u} [Group G] [Nontrivial I]
   rw [mem_center_iff.mp (k m) g,mul_inv_cancel_right,one_mul] at e
   exact v (mul_left_cancel (e.symm.trans (mul_one _).symm))
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
-include hi
+variable [Finite K] [Finite V]
 
-theorem count_chart {n : ℕ} (m : 3 ≤ n) (C : Chart O n) {X : Type w} [Finite X]
+theorem count_chart (hi : 5 ≤ finrank K V) {n : ℕ} (m : 3 ≤ n) (C : Chart O n) {X : Type w} [Finite X]
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
     let l := n-2
     let q := Nat.card K
@@ -59,13 +58,16 @@ theorem count_chart {n : ℕ} (m : 3 ≤ n) (C : Chart O n) {X : Type w} [Finite
   rw [d,Nat.sub_sub] at l
   exact l
 
+variable (hi : 7 ≤ finrank K V)
+include hi
+
 theorem count {X : Type w} [Finite X]
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :
     let l := (finrank K V-1)/2 - 2
     let q := Nat.card K
     (q^l-1)*q*q^l ≤ Nat.card X := by
   obtain ⟨C⟩ := PolarIndex.chart O ((finrank K V-1)/2) (by omega)
-  exact (Nat.mul_le_mul_right _ (Nat.le_succ _)).trans (count_chart hi (by omega) C ρ k)
+  exact (Nat.mul_le_mul_right _ (Nat.le_succ _)).trans (count_chart (by omega) (by omega) C ρ k)
 
 theorem lower {X : Type w} [Finite X]
     (ρ : Projectivization (fullGroup O) →* Equiv.Perm X) (k : Function.Injective ρ) :

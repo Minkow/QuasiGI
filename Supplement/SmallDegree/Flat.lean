@@ -37,7 +37,7 @@ theorem smaller {G : Type u} [Group G] {X : Type w} [MulAction G X]
 
 variable [Finite K] [Finite V]
 
-theorem roots {n : ℕ} (C : Chart O n) (a : Fin n) (hi : 7 ≤ finrank K V) :
+theorem roots {n : ℕ} (C : Chart O n) (a : Fin n) (hi : 5 ≤ finrank K V) :
     let D := Isometric.frame C a
     let P := SmallRank.reverse (SmallRank.planePair C a)
     Root.group (D.root hi) ≤ group P := by
@@ -70,16 +70,16 @@ include d q
 theorem flat_large (h : Flat O) (x : X) (b : 2 < (stabilizer (group P) x).index) :
     64 ≤ Nat.card X := by
   let A := stabilizer (group P) x
-  let L := annihilator P q A
+  let L := annihilator P (binary_prime q) A
   have w : width O ≤ 2 := by
     rw [←q]
     exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
   have a : 2 < Nat.card L * 2 :=
-    (b.trans_le (index_bound P q A)).trans_le (Nat.mul_le_mul_left _ w)
+    (b.trans_le (index_bound P (binary_prime q) A)).trans_le (Nat.mul_le_mul_left _ w)
   letI : Nontrivial L := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨z,n⟩ := exists_ne (0 : L)
   have hi : 7 ≤ finrank K V := by omega
-  have l := saturated P X hi (included P q X x z.property) (fun e => n (Subtype.ext e))
+  have l := saturated P X (by omega) (included P (binary_prime q) X x z.property) (fun e => n (Subtype.ext e))
   have all (u : P.part.rest) : u ∈ seen P X :=
     l ⟨u,((h u.val).1.trans (h z.val.val).1.symm),((h u.val).2.trans (h z.val.val).2.symm)⟩
   have f : Nat.card P.part.rest ≤ Nat.card (seen P X) :=
@@ -87,14 +87,14 @@ theorem flat_large (h : Flat O) (x : X) (b : 2 < (stabilizer (group P) x).index)
   have k := P.rank
   rw [Module.natCard_eq_pow_finrank (K := K) (V := P.part.rest),q,
     show finrank K P.part.rest = 6 by omega] at f
-  exact f.trans (capacity P X hi q)
+  exact f.trans (capacity P X (by omega) (binary_prime q))
 
 theorem flat (h : Flat O)
     (k : (toPermHom (Recognition.Derived O) X).ker ≤ Subgroup.center (Recognition.Derived O)) :
     54 ≤ Nat.card X := by
   letI := Implementer.finiteLinear K V
   obtain ⟨n,e,⟨C⟩⟩ := FullDegree.split h
-  have hi : 7 ≤ finrank K V := by omega
+  have hi : 5 ≤ finrank K V := by omega
   let a : Fin n := ⟨0,by omega⟩
   have b : Nat.card (ExceptAt a) = 3 := by rw [except_card,Nat.card_fin]; omega
   haveI : Nontrivial (ExceptAt a) := Finite.one_lt_card_iff_nontrivial.mp (by omega)

@@ -4,8 +4,8 @@ import Supplement.FullDegree.Scalar
 /-!
 # Characters of the translation subgroup
 
-A character is constant on elements with the same translation
-parameter. It therefore comes from a vector in the complementary
+Outside the alternating case in characteristic two, a character
+is constant on elements with the same translation parameter. It therefore comes from a vector in the complementary
 space, detected through a nontrivial character of the field.
 -/
 noncomputable section
@@ -20,7 +20,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V) (h : ¬ Flat O)
+variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V) (h : ¬ Flat O ∨ (2 : K) ≠ 0)
   {Z : Type u} [CommGroup Z] (χ : group P →* Z)
 def Constant (χ : group P →* Z) : Prop :=
   ∀ {g k : group P} {z : R}, Param P g.val z → Param P k.val z → χ g = χ k

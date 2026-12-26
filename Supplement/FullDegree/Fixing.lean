@@ -1,13 +1,12 @@
 import Supplement.FullDegree.Levels
 import Supplement.FullDegree.Factor
-import Supplement.Simplicity.Transport
+import Supplement.FullDegree.Connectivity
 
 /-!
 # Moving a parameter while fixing the hyperbolic plane
 
-A translation product fixes the plane pointwise. The plane is
-regular, so one more direction leaves enough room for a pivot
-already in dimension seven.
+Use a chain of translations with pivots in the perpendicular
+complement. The construction needs only four residual coordinates.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -21,18 +20,6 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-
-theorem off {z : R} (n : z ≠ 0) : z.val ∉ plane K P.u P.v := by
-  intro m
-  obtain ⟨a,b,e⟩ := coords m
-  have k : P.put (a,b) = z.val := e
-  have r := P.back (a,b)
-  rw [k,P.coords,left P,right P,mul_zero] at r
-  apply n
-  apply Subtype.ext
-  rw [← k,←r]
-  change (0 : K) • P.u + (0 : K) • P.v = 0
-  rw [zero_smul,zero_smul,zero_add]
 
 theorem stay {g : V ≃ₗ[K] V} (e : g ∈ fullGroup O) (a : g P.u = P.u) (b : g P.v = P.v) (v : R) :
     g v.val ∈ P.part.rest := by
@@ -50,24 +37,26 @@ theorem conjugate {g k : Derived O} (a : g.val P.u = P.u) (b : g.val P.v = P.v)
   rw [a] at e
   exact ⟨c,e⟩
 
-theorem reach [Finite V] [Finite K] (hi : 7 ≤ finrank K V) {y : R} (n : y ≠ 0)
+theorem one_pivot [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+    {v a b : R} (s : Singular P.residual v) (h : P.residual.B v a = 1)
+    (k : P.residual.B v b = 1) (t : P.residual.B b b = P.residual.B a a)
+    (e : P.residual.q b = P.residual.q a) :
+    ∃ g : Derived O, g.val P.u = P.u ∧ g.val P.v = P.v ∧ g.val a.val = b.val := by
+  obtain ⟨g,m,j,r⟩ := Simplicity.at_pivot (O := O) (by omega)
+    (show Singular O v.val from s) (y := a.val) (z := b.val) h k t e
+  refine ⟨⟨g,Simplicity.contained O m⟩,j _ (O.B.flip_zero (left P v)) ?_,
+    j _ (O.B.flip_zero (right P v)) ?_,r⟩
+  · rw [O.B.flip_zero (left P b),O.B.flip_zero (left P a)]
+  rw [O.B.flip_zero (right P b),O.B.flip_zero (right P a)]
+
+theorem reach [Finite V] [Finite K] (hi : 6 ≤ finrank K V) {y : R} (n : y ≠ 0)
     (z : Level P.residual y) :
     ∃ g : Derived O, g.val P.u = P.u ∧ g.val P.v = P.v ∧ g.val z.val.val = y.val := by
-  have m (x : R) : x.val ∈ perp O.B (plane K P.u P.v) :=
-    perp_plane (O.B.flip_zero (left P x)) (O.B.flip_zero (right P x))
-  have room : Simplicity.Room O (plane K P.u P.v) := by
-    intro t
-    let U := plane K P.u P.v ⊔ K ∙ t
-    have l : plane K P.u P.v ≤ U := le_sup_left
-    have d : finrank K U ≤ finrank K (plane K P.u P.v) + 1 := grow _ _
-    have a : P.v ∈ U := l (Submodule.mem_sup_right (mem_span_singleton_self P.v))
-    have b : P.u ∈ U := l (Submodule.mem_sup_left (mem_span_singleton_self P.u))
-    have r := radical_bound O.B U a b P.vv (by rw [P.vu]; exact one_ne_zero)
-    have k := plane_size K P.u P.v
-    exact spare_of_radical O U (by omega)
-  obtain ⟨g,t,f,e⟩ := Simplicity.match_space (by omega) room (off P z.property.1) (off P n)
-    (fun w h => (m _ _ h).trans (m _ _ h).symm) z.property.2.1.symm z.property.2.2.symm
-  exact ⟨⟨g,Simplicity.contained O t⟩,f _ (Submodule.mem_sup_left (mem_span_singleton_self P.u)),
-    f _ (Submodule.mem_sup_right (mem_span_singleton_self P.v)),e⟩
+  let L (x y : R) := ∃ g : Derived O, g.val P.u = P.u ∧ g.val P.v = P.v ∧ g.val x.val = y.val
+  refine connected (O := P.residual) (Or.inl (by rw [P.rank] at hi; omega)) L ?_ ?_
+    z.property.1 n z.property.2.1.symm z.property.2.2.symm
+  · rintro a b c ⟨g,p,q,r⟩ ⟨f,l,k,i⟩
+    exact ⟨f*g,(congrArg f.val p).trans l,(congrArg f.val q).trans k,(congrArg f.val r).trans i⟩
+  exact fun s h k t e => one_pivot P (by omega) s h k t e
 
 end QIso.Supplement.FullDegree

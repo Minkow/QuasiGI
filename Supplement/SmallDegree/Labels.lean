@@ -1,7 +1,7 @@
 import Supplement.SmallDegree.Annihilator
 
 /-!
-# Binary character labels
+# Character labels over prime fields
 
 Each annihilator is contained in the set of labels seen at some
 point of the action. The set is closed under passage from a
@@ -30,10 +30,10 @@ def label (z : R) : group P →* Multiplicative K where
     rw [param_add,Submodule.coe_add,O.B.add]
     rfl)
 
-def seen (X : Type w) [MulAction (Derived O) X] : Set R :=
+def seen (X : Type w) [MulAction (Recognition.Derived O) X] : Set R :=
   {z | ∃ x : X, MulAction.stabilizer (group P) x ≤ (label P z).ker}
 
-variable [Finite K] (q : Nat.card K = 2) (X : Type w) [MulAction (Derived O) X]
+variable [Finite K] (q : (Nat.card K).Prime) (X : Type w) [MulAction (Recognition.Derived O) X]
 
 omit [Finite K] in
 theorem included (x : X) :
@@ -42,28 +42,19 @@ theorem included (x : X) :
   refine ⟨x,fun g m => MonoidHom.mem_ker.mpr ?_⟩
   exact congrArg Multiplicative.ofAdd (orthogonal P q _ ⟨z,h⟩ m)
 
-omit [Finite V] [Finite K] in
-theorem prime (q : Nat.card K = 2) : PrimeLine (Multiplicative K) := by
-  intro a n u
-  by_cases b : u = 1
-  · exact ⟨0,(zpow_zero _).trans b.symm⟩
-  have h : Nat.card (Multiplicative K) = 2 :=
-    (Nat.card_congr Multiplicative.toAdd).trans q
-  exact ⟨1,(zpow_one _).trans (((Nat.card_eq_two_iff' 1).mp h).unique n b)⟩
-
-theorem capacity [Finite X] (hi : 7 ≤ finrank K V) (q : Nat.card K = 2) :
+theorem capacity [Finite X] (hi : 5 ≤ finrank K V) (q : (Nat.card K).Prime) :
     Nat.card (seen P X) ≤ Nat.card X := by
   letI := Implementer.finiteLinear K V
   letI : Finite (group P →* Multiplicative K) := Index.finiteHom
   let f (z : seen P X) : Support (group P) X (Multiplicative K) := ⟨label P z.val,z.property⟩
-  apply le_trans _ (support_bound (group P) X (prime q))
+  apply le_trans _ (support_bound (group P) X (prime_line q))
   apply Nat.card_le_card_of_injective f
   intro y z e
   apply Subtype.ext
   apply sub_eq_zero.mp
   apply P.residual.B.reg
   intro w
-  obtain ⟨g,h⟩ := exists_param P hi w
+  obtain ⟨g,h⟩ := exists_param P (by omega) w
   have t : O.B y.val.val (param P g).val = O.B z.val.val (param P g).val :=
     Multiplicative.ofAdd.injective
       (DFunLike.congr_fun (congrArg (fun v : Support (group P) X (Multiplicative K) => v.val) e) g)
@@ -71,7 +62,7 @@ theorem capacity [Finite X] (hi : 7 ≤ finrank K V) (q : Nat.card K = 2) :
   rw [P.residual.B.sub_left,sub_eq_zero]
   exact t
 
-theorem saturated (hi : 7 ≤ finrank K V) {y : R} (h : y ∈ seen P X) (n : y ≠ 0) :
+theorem saturated (hi : 6 ≤ finrank K V) {y : R} (h : y ∈ seen P X) (n : y ≠ 0) :
     ∀ z : Shell P.residual y, z.val ∈ seen P X := by
   intro z
   let χ : Support (group P) X (Multiplicative K) := ⟨label P y,h⟩
@@ -79,7 +70,7 @@ theorem saturated (hi : 7 ≤ finrank K V) {y : R} (h : y ∈ seen P X) (n : y �
       χ.val g = Multiplicative.ofAdd (O.B y.val w.val) := by
     rw [←unique P (spec P g) a]
     rfl
-  obtain ⟨ψ,t⟩ := move_support P hi χ (f := Multiplicative.ofAdd) (fun _ _ => rfl) y n v z
+  obtain ⟨ψ,t⟩ := move_support P (by omega) χ (f := Multiplicative.ofAdd) (fun _ _ => rfl) y n v z
   have e : label P z.val = ψ.val :=
     MonoidHom.ext fun g => (t g _ (spec P g)).symm
   unfold seen

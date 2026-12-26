@@ -27,18 +27,22 @@ theorem width_pos [Finite K] (O : Model K V) : 0 < width O := by
 
 variable {O : Model K V} {X Y : PolarPoint O} {x y : V}
 
+theorem admissible_step (s : Singular O x) (h : O.B y x = 1) (a : K) :
+    (O.B (y+a•x) (y+a•x) = O.B y y ∧ O.q (y+a•x) = O.q y) ↔ Admissible O a := by
+  have b : O.B (y+a•x) (y+a•x) = O.B y y + (a - O.s.star a) := by
+    rw [O.B.add_left,O.B.add,O.B.add,O.B.scale,O.B.scale,O.B.scale_left a x x,
+      s.1,mul_zero,mul_zero,add_zero,O.swap y (a•x),O.B.scale,h,mul_one,sub_eq_add_neg,add_assoc]
+  have q (m : O.marked = true) : O.q (y+a•x) = O.q y + a := by
+    rw [(O.extra m).2.2,(s.scale _).2,O.B.scale,h,mul_one,add_zero]
+  rw [Admissible,b,add_eq_left,sub_eq_zero]
+  refine and_congr_right fun _ => ⟨fun k m => add_eq_left.mp ((q m).symm.trans k),fun k => ?_⟩
+  cases m : O.marked with
+  | true => rw [q m,k m,add_zero]
+  | false => rw [(O.plain m).1]; rfl
+
 theorem admissible_iff (s : Singular O x) (t : Singular O y) (h : O.B y x = 1) (a : K) :
     Singular O (y+a•x) ↔ Admissible O a := by
-  have b : O.B (y+a•x) (y+a•x) = a - O.s.star a := by
-    rw [O.B.add_left,O.B.add,O.B.add,t.1,O.B.scale,O.B.scale,O.B.scale_left a x x,
-      s.1,mul_zero,mul_zero,add_zero,O.swap y (a•x),O.B.scale,h,mul_one,zero_add,sub_eq_add_neg]
-  have q (m : O.marked = true) : O.q (y+a•x) = a := by
-    rw [(O.extra m).2.2,t.2,(s.scale _).2,O.B.scale,h,mul_one,zero_add,zero_add]
-  rw [Singular,Admissible,b,sub_eq_zero]
-  refine and_congr_right fun _ => ⟨fun k m => (q m).symm.trans k,fun k => ?_⟩
-  cases m : O.marked with
-  | true => exact (q m).trans (k m)
-  | false => rw [(O.plain m).1]; rfl
+  simpa only [Singular,t.1,t.2] using admissible_step s h a
 
 theorem normalized (h : ¬ Orth X Y) :
     ∃ P : Pair O, P.u ∈ X.line ∧ P.v ∈ Y.line := by

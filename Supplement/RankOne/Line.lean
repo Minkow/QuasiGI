@@ -53,7 +53,7 @@ theorem central (p : 0 < finrank K C.W) (f : finrank K C.W ≤ 2) (b : Anisotrop
     (l : ∀ v, tail C v ∈ growth H (singE C 0)) (t : K) (m : PolarPair.Admits O t) :
     HasLong H O L t := by
   have u : ¬ FullDegree.Flat O := fun h => p.ne' (b.empty h)
-  obtain ⟨a,r⟩ := FullDegree.coefficient m u
+  obtain ⟨a,r⟩ := FullDegree.coefficient m (Or.inl u)
   obtain ⟨y,z,d,_⟩ := paired_parameters C f p b
   obtain ⟨g,i,c,k⟩ := available (l y)
   obtain ⟨h,j,e,q⟩ := (l z).2 (a / O.B (tail C y) (tail C z))

@@ -52,7 +52,7 @@ theorem away (p : 0 < finrank K C.W) (b : Anisotropic C)
     (large : 4 < Nat.card K) : ∃ g : Recognition.Derived O, O.B L (g.val L) ≠ 0 := by
   letI := finrank_pos_iff.mp p
   obtain ⟨c,n⟩ := exists_ne (0 : C.W)
-  obtain ⟨g,m,t,r⟩ := SmallRank.slide (reverse P₀) large (F_tail C 0 c)
+  obtain ⟨g,m,t,r⟩ := SmallRank.slide (reverse P₀) (fixed_room O large) (F_tail C 0 c)
     (show O.B ((-O.s.η) • L) (tail C c) = 0 by rw [O.B.scale_left,E_tail,mul_zero])
   have u : Slide O R (tail C c) t g := r
   have d := tail_coefficient b n (singE C 0) (by rw [FE,if_pos rfl]; exact one_ne_zero)
@@ -69,8 +69,8 @@ theorem generators [IsSimpleGroup T]
     (e : T ≃* Projectivization (fullGroup O)) : Generated T 4 := by
   obtain ⟨t,a⟩ := axes P₀
   obtain ⟨u,v,l⟩ := fills C f tight
-  obtain ⟨g,mg,c,q⟩ := SmallRank.slide P₀ large (E_tail C 0 u) (F_tail C 0 u)
-  obtain ⟨h,mh,d,r⟩ := SmallRank.slide P₀ large (E_tail C 0 v) (F_tail C 0 v)
+  obtain ⟨g,mg,c,q⟩ := SmallRank.slide P₀ (fixed_room O large) (E_tail C 0 u) (F_tail C 0 u)
+  obtain ⟨h,mh,d,r⟩ := SmallRank.slide P₀ (fixed_room O large) (E_tail C 0 v) (F_tail C 0 v)
   obtain ⟨w,s⟩ := away C p b large
   apply generates (Or.inl (by have := C.rank; omega)) e [t,⟨g,mg⟩,⟨h,mh⟩,w]
   intro H _ m

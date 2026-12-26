@@ -199,7 +199,9 @@ example {G : Type v} [Group G] (l : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ SLImage G → ¬ ClassicalFrom 7 G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+      ¬ SLImage G → ¬ ClassicalFrom 7 G → ¬ SmallPolar G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+example {G : Type v} [Group G] [IsSimpleGroup G] (c : SmallPolar G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.pair
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -533,6 +535,15 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Classical.derived_pair true classicalPairs pairFree
   inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
+  let fixedPairs := [`QIso.Supplement.FixedPair.pair, `QIso.Supplement.FixedPair.combine,
+    `QIso.Supplement.FixedPair.two, `QIso.Supplement.FixedPair.three,
+    `QIso.Supplement.FixedPair.extract, `QIso.Supplement.FixedPair.ray,
+    `QIso.Supplement.FixedPair.Ray.triangle, `QIso.Supplement.FixedPair.Ray.both,
+    `QIso.Supplement.FixedPair.parameters, `QIso.Supplement.FixedPair.choose,
+    `QIso.Supplement.FixedPair.triangular, `QIso.Supplement.FixedPair.Upper.scale,
+    `QIso.Supplement.SmallRank.ready, `QIso.Supplement.SmallRank.generates]
+  inspect `QIso.Supplement.SmallPolar.pair true fixedPairs
+    (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
@@ -734,7 +745,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
   let reduced := current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
-    linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++ altOut ++ classicalOut ++ [
+    linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
+    fixedPairs ++ [`QIso.Supplement.SmallPolar.pair] ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.SLImage.solvable,
     `QIso.Supplement.ComponentInput.full,
@@ -843,7 +855,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS primitive law from one nonclassical order hypothesis, projective law without hypotheses, all classical order comparisons, polar generation, faithful actions, outer groups, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS two generators on one reserved hyperbolic pair, primitive law from one nonclassical order hypothesis, projective law without hypotheses, all classical order comparisons, polar generation, faithful actions, outer groups, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -915,6 +927,7 @@ run_cmd do
 #print axioms QIso.Supplement.AltAction.pair
 #print axioms QIso.Supplement.AltAction.solvable
 #print axioms QIso.Supplement.Outer.classical_series
+#print axioms QIso.Supplement.SmallPolar.pair
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound

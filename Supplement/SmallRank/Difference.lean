@@ -32,7 +32,7 @@ theorem divide [Finite V] (s : Singular O x) (p : O.B x w = 0) (q : O.B x u = 0)
   rw [zero_add,mul_inv_rev,←mul_assoc,inv_mul_cancel_right] at k
   exact ⟨_,k⟩
 
-theorem slide [Finite V] [Finite K] (P : Pair O) (large : 4 < Nat.card K)
+theorem slide [Finite V] [Finite K] (P : Pair O) (large : 1 < Nat.card (fixedUnits O.s))
     (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasSlide (Recognition.Derived O) O P.u w := by
   obtain ⟨a,f,n⟩ := nontrivial_fixed (O := O) large
@@ -62,7 +62,7 @@ def reverse (P : Pair O) : Pair O where
   qu := P.qv
   qv := (Singular.scale (show Singular O P.u from ⟨P.uu,P.qu⟩) _).2
 
-theorem long [Finite V] [Finite K] (P : Pair O) (large : 4 < Nat.card K)
+theorem long [Finite V] [Finite K] (P : Pair O) (large : 1 < Nat.card (fixedUnits O.s))
     (s : Singular O w) (p : O.B P.u w = 0) (q : O.B P.v w = 0)
     (m : PolarPair.Admits O a) : HasLong (Recognition.Derived O) O w a := by
   have y : Singular O P.u := ⟨P.uu,P.qu⟩
@@ -75,7 +75,7 @@ theorem long [Finite V] [Finite K] (P : Pair O) (large : 4 < Nat.card K)
   exact short P b d (s.scale _) (by rw [O.B.scale,p,mul_zero]) (by rw [O.B.scale,q,mul_zero])
 
 theorem at_pair [Finite V] [Finite K] (P : Pair O)
-    (room : 7 ≤ finrank K V ∨ 4 < Nat.card K)
+    (room : 7 ≤ finrank K V ∨ 1 < Nat.card (fixedUnits O.s))
     (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasSlide (Recognition.Derived O) O P.u w := by
   rcases room with h|h
@@ -83,7 +83,7 @@ theorem at_pair [Finite V] [Finite K] (P : Pair O)
   exact slide P h p q
 
 theorem at_pair_short [Finite V] [Finite K] (P : Pair O)
-    (room : 7 ≤ finrank K V ∨ 4 < Nat.card K)
+    (room : 7 ≤ finrank K V ∨ 1 < Nat.card (fixedUnits O.s))
     (s : Singular O w) (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasShort (Recognition.Derived O) O P.u w := by
   rcases room with h|h

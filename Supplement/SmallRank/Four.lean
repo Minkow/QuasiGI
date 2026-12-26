@@ -52,7 +52,7 @@ theorem four [IsSimpleGroup T]
   let P := planePair C 1
   have ne : (1 : Fin 2) ≠ 0 := by decide
   obtain ⟨d,s⟩ := seed O
-  obtain ⟨g,k,u⟩ := SmallRank.long P large (singE C 0) (EE C 1 0)
+  obtain ⟨g,k,u⟩ := SmallRank.long P (fixed_room O large) (singE C 0) (EE C 1 0)
     (show O.B (F C 1) (E C 0) = 0 by rw [FE,if_neg ne]) s.good
   obtain ⟨a,b,p⟩ := SL.pair (K := K) (N := Fin 2)
   let z : fullGroup O := ⟨swap P,LowPolar.swap_mem P⟩

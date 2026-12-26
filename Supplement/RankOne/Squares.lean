@@ -30,11 +30,9 @@ theorem squares [Finite K] (σ : K ≃+* K) (r : K) (f : σ r = r) :
 def Axes (P : Pair O) (H : Subgroup (V ≃ₗ[K] V)) :=
   ∀ a : Kˣ, O.s.σ a = (a : K) → axis P (a^2) ∈ H
 
-theorem axes [Finite K] (P : Pair O) :
-    ∃ t : Recognition.Derived O, ∀ H : Subgroup (V ≃ₗ[K] V), t.val ∈ H → Axes P H := by
-  obtain ⟨x,r⟩ := IsCyclic.exists_monoid_generator (α := fixedUnits O.s)
-  have j := LowPolar.derived P x.val ((divU_iff _ _).mp x.property)
-  refine ⟨⟨_,j⟩,fun H m y p => ?_⟩
+theorem axes_of_generator (P : Pair O) {x : fixedUnits O.s}
+    (r : ∀ z, z ∈ Submonoid.powers x) (m : axis P (x.val^2) ∈ H) : Axes P H := by
+  intro y p
   let z : fixedUnits O.s := ⟨y,(divU_iff _ _).mpr p⟩
   obtain ⟨n,e⟩ := r z
   change x^n = z at e
@@ -42,6 +40,12 @@ theorem axes [Finite K] (P : Pair O) :
   change axis P (x.val^2)^n ∈ H at b
   rw [←map_pow,←pow_mul,mul_comm,pow_mul,←Subgroup.coe_pow,e] at b
   exact b
+
+theorem axes [Finite K] (P : Pair O) :
+    ∃ t : Recognition.Derived O, ∀ H : Subgroup (V ≃ₗ[K] V), t.val ∈ H → Axes P H := by
+  obtain ⟨x,r⟩ := IsCyclic.exists_monoid_generator (α := fixedUnits O.s)
+  have j := LowPolar.derived P x.val ((divU_iff _ _).mp x.property)
+  exact ⟨⟨_,j⟩,fun _ m => axes_of_generator P r m⟩
 
 theorem negative [Finite V] (s : Singular O P.u) (m : HasSlide H O P.u w)
     (p : O.B P.u w = 0) : HasSlide H O P.u (-w) := by

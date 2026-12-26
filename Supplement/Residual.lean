@@ -2,6 +2,7 @@ import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Linear
 import Supplement.PolarPair.Generators
+import Supplement.FixedPair.Conclusion
 import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
 
@@ -42,9 +43,26 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 7 G) : Is
   subst J
   exact Simplicity.polar_simple hi O
 
+/-- The lower-dimensional polar models covered by the fixed-field construction. -/
+def SmallPolar (G : Type v) [Group G] : Prop :=
+  ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
+    (_ : Module K V) (_ : Finite V) (O : Polar.Model K V),
+    Classical K V (fullGroup O) ∧ 5 ≤ finrank K V ∧ finrank K V ≤ 6 ∧
+      FixedPair.Enough O.s ∧ Nonempty (G ≃* Projectivization (fullGroup O))
+
+theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : ClassicalFrom 0 G := by
+  obtain ⟨K,V,_,_,_,_,_,O,c,_,_,_,e⟩ := p
+  exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,_,c,
+    Nat.zero_le _,e⟩
+
+theorem SmallPolar.pair {G : Type v} [Group G] [IsSimpleGroup G] (p : SmallPolar G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
+  obtain ⟨K,V,_,_,_,_,_,O,_,lo,hi,r,⟨e⟩⟩ := p
+  exact FixedPair.pair lo hi r e
+
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 7 G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 7 G → ¬ SmallPolar G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -89,7 +107,9 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact c.pair
   by_cases r : ClassicalFrom 7 G
   · exact r.pair
-  exact a G na (fun n w => h ⟨n,w⟩) c r
+  by_cases s : SmallPolar G
+  · exact s.pair
+  exact a G na (fun n w => h ⟨n,w⟩) c r s
 
 theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 9 G) :
     IsSolvable (Factors.Out G) := by
@@ -108,7 +128,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   exact a G na (fun n w => h ⟨n,w⟩) sl c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ _ => a G na

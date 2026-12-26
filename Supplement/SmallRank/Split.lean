@@ -67,7 +67,7 @@ theorem negative (r : j.val < i.val) (d : i.val < k.val)
   exact z.remove (l.mixed jk.symm) ((map_ne_zero O.s.σ).mpr (eta_ne O))
     (singF C j) (singE C k) (by rw [FE,if_neg jk]) (FF _ _ _) (by rw [EF,if_neg ik.symm])
 
-theorem ready [Finite K] [Finite V] (large : 4 < Nat.card K)
+theorem ready [Finite K] [Finite V] (large : 1 < Nat.card (LowPolar.fixedUnits O.s))
     (r : j.val < i.val) (sub : H ≤ fullGroup O) : Ready H O := by
   rcases B.branch with ⟨_,_,u,v,s,z⟩|⟨k,d,u,v,f,_⟩
   · exact anisotropic_ready B l h large r u v s z
@@ -87,11 +87,11 @@ theorem three [Finite K] [Finite V] [IsSimpleGroup T]
   obtain ⟨n,C,few,ani⟩ := maximal_chart O
   have d := C.rank
   have m : 2 ≤ n := by omega
-  obtain ⟨B⟩ := packet C (site m 1) (Or.inr large)
+  obtain ⟨B⟩ := packet C (site m 1) (Or.inr (fixed_room O large))
     (fun z => by change 1+1 < n; omega) few ani
   apply with_linear C m large e [⟨B.matrix,B.mem⟩]
   intro H s a t
-  exact ready B a (t _ List.mem_cons_self) large (j := site m 0) (by change 0 < 1; decide)
+  exact ready B a (t _ List.mem_cons_self) (fixed_room O large) (j := site m 0) (by change 0 < 1; decide)
     (s.trans (inside O))
 
 end QIso.Supplement.SmallRank

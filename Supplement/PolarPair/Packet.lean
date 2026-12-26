@@ -51,7 +51,7 @@ structure Packet (C : Chart O n) (i : Fin n) where
 
 open SmallRank (planePair reverse)
 
-theorem packet [Finite V] [Finite K] (i : Fin n) (room : 7 ≤ finrank K V ∨ 4 < Nat.card K)
+theorem packet [Finite V] [Finite K] (i : Fin n) (room : 7 ≤ finrank K V ∨ 1 < Nat.card (LowPolar.fixedUnits O.s))
     (extra : finrank K C.W = 0 → i.val + 1 < n)
     (few : finrank K C.W ≤ 2) (ani : Anisotropic C) : Nonempty (Packet C i) := by
   obtain ⟨d,y⟩ := seed O

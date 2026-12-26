@@ -48,12 +48,14 @@ theorem short [Finite V] {a : Kˣ} (fix : O.s.σ a = (a : K)) (ne : (a : K) ≠ 
   rw [commutatorElement_def,e,mul_inv_cancel_right] at j
   exact ⟨_,j,b⟩
 
-theorem nontrivial_fixed [Finite K] (large : 4 < Nat.card K) :
+theorem fixed_room [Finite K] (O : Model K V) (large : 4 < Nat.card K) :
+    1 < Nat.card (fixedUnits O.s) := by
+  by_contra! h
+  exact large.not_ge ((field_square O.s).trans
+    ((Nat.pow_le_pow_left (Nat.succ_le_succ h) _).trans (by decide)))
+
+theorem nontrivial_fixed [Finite K] (t : 1 < Nat.card (fixedUnits O.s)) :
     ∃ a : Kˣ, O.s.σ a = (a : K) ∧ (a : K) ≠ 1 := by
-  have c := field_square O.s
-  have t : 1 < Nat.card (fixedUnits O.s) := by
-    by_contra! h
-    exact large.not_ge (c.trans ((Nat.pow_le_pow_left (Nat.succ_le_succ h) _).trans (by decide)))
   letI := Finite.one_lt_card_iff_nontrivial.mp t
   obtain ⟨a,h⟩ := exists_ne (1 : fixedUnits O.s)
   exact ⟨a.val,(divU_iff _ _).mp a.property,fun e => h (Subtype.ext (Units.ext e))⟩

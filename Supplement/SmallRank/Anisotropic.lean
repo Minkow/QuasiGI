@@ -30,7 +30,7 @@ local notation "R" => F C i
 variable (B : Packet C i) (l : ContainsLinear C H) (h : B.matrix ∈ H)
 include B l h
 
-theorem endpoint [Finite K] (large : 4 < Nat.card K) (r : j.val < i.val)
+theorem endpoint [Finite K] (large : 1 < Nat.card (LowPolar.fixedUnits O.s)) (r : j.val < i.val)
     {b c : C.W} (u : B.u = tail C b) (v : B.v = tail C c)
     (s : ¬ Singular O B.v) (z : B.f ≠ 0) :
     L ∈ growth H (singE C j) := by
@@ -59,7 +59,7 @@ theorem endpoint [Finite K] (large : 4 < Nat.card K) (r : j.val < i.val)
   obtain ⟨a',n,e'⟩ := scaled_E C (SL.weights ne a) j
   exact q _ mv w (move_line w (l A) (linear_iso C A) e' n) (B.tail_visible s z).2
 
-theorem anisotropic_ready [Finite K] (large : 4 < Nat.card K) (r : j.val < i.val)
+theorem anisotropic_ready [Finite K] (large : 1 < Nat.card (LowPolar.fixedUnits O.s)) (r : j.val < i.val)
     {b c : C.W} (u : B.u = tail C b) (v : B.v = tail C c)
     (s : ¬ Singular O B.v) (z : B.f ≠ 0) : Ready H O := by
   have p := endpoint B l h large r u v s z

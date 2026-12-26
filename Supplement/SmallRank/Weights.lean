@@ -73,7 +73,7 @@ theorem Balanced.centralizes (u : Balanced A g c) (b : Matrix.SpecialLinearGroup
 
 theorem Balanced.collapse [Finite K] [Finite V] (u : Balanced A g c)
     (large : 4 < Nat.card K) (z : g ∈ center (Recognition.Derived O)) : c^2 = 1 := by
-  obtain ⟨a,f,t⟩ := nontrivial_fixed (O := O) large
+  obtain ⟨a,f,t⟩ := nontrivial_fixed (O := O) (fixed_room O large)
   have s : HasShort (Recognition.Derived O) O (E A 0) (E A 1) :=
     short (planePair A 0) f t (singE _ _) (EE _ _ _)
       (show O.B (F A 0) (E A 1) = 0 by rw [FE,if_neg (by decide)])

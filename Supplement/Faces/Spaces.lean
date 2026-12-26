@@ -1,3 +1,4 @@
+import Supplement.Recognition.Closure
 import Supplement.Faces.Neighbor
 
 /-!

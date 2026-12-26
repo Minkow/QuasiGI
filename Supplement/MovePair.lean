@@ -1,5 +1,5 @@
 import Supplement.Normalizer.Transport
-import Supplement.SmallGeneration
+import Supplement.Displacements
 
 /-!
 # Conjugating a displacement plane

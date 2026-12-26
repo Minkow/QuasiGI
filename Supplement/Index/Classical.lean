@@ -55,10 +55,10 @@ theorem nonbinary_bound (O : Polar.Model K V) (hi : 7 ≤ finrank K V) (p : 3 �
   refine ⟨by omega,?_⟩
   by_cases m : 9 ≤ finrank K V
   · exact polar_log m (by omega) (Or.inr p) (FullDegree.gain m ρ k)
-      (polar_order O hi) Nat.card_pos
+      (polar_order O (by omega)) Nat.card_pos
   by_cases b : finrank K V = 7 ∧ Nat.card K = 3
   · exact seven_log (by omega) (SmallDegree.seven_three O b.1 b.2) Nat.card_pos
-  exact mixed_log p (by omega) a (polar_order O hi) Nat.card_pos
+  exact mixed_log p (by omega) a (polar_order O (by omega)) Nat.card_pos
 
 theorem high_binary (O : Polar.Model K V) (r : Classical K V (fullGroup O))
     (hi : 9 ≤ finrank K V) (two : Nat.card K = 2)

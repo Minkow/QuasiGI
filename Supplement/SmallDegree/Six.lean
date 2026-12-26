@@ -34,42 +34,10 @@ theorem six (O : Model K V) (q : Nat.card K = 2) (d : finrank K V = 6) (x : V) :
   rw [d,show finrank K U = 2 by omega] at b
   omega
 
-omit [Finite K] in
-theorem singular (q : Nat.card K = 2) (m : O.marked = true) (h : 3 ≤ finrank K U) :
-    ∃ x ∈ U, x ≠ 0 ∧ O.q x = 0 := by
-  letI : FiniteDimensional K U := Module.Finite.of_finite
-  letI : Nontrivial U := finrank_pos_iff.mp (by omega : 0 < finrank K U)
-  obtain ⟨x,n⟩ := exists_ne (0 : U)
-  let f := read O U x.val
-  let g := LinearMap.toSpanSingleton K U x
-  have b : ¬ LinearMap.ker f ≤ LinearMap.range g := by
-    intro s
-    have a := finrank_mono s
-    have l := (LinearMap.range f).finrank_le
-    have t := g.finrank_range_le
-    have k := f.finrank_range_add_finrank_ker
-    rw [finrank_self] at l t
-    omega
-  obtain ⟨y,hy,ny⟩ := Set.not_subset.mp
-    (show ¬(LinearMap.ker f : Set U) ⊆ LinearMap.range g from b)
-  have l : O.B x.val y.val = 0 := LinearMap.mem_ker.mp hy
-  by_contra! a
-  have p := binary_one q (a _ x.property (fun e => n (Subtype.ext e)))
-  have r := binary_one q (a _ y.property (fun e => ny ⟨0,by rw [map_zero]; exact Subtype.ext e.symm⟩))
-  apply a _ (U.add_mem x.property y.property)
-  · intro e
-    apply ny
-    refine ⟨-1,?_⟩
-    change (-1:K) • x = y
-    rw [neg_one_smul]
-    exact Subtype.ext (eq_neg_of_add_eq_zero_right e).symm
-  rw [(O.extra m).2.2,p,r,l,add_zero]
-  exact neg_eq_iff_add_eq_zero.mp (binary_one q (neg_ne_zero.mpr one_ne_zero))
-
 theorem three_space (q : Nat.card K = 2) (d : finrank K V = 6) (m : O.marked = true)
     (h : 3 ≤ finrank K U) (S : Set V)
     (a : ∀ x ∈ U, x ≠ 0 → ∀ z : Shell O x, z.val ∈ S) : 36 ≤ Nat.card S := by
-  obtain ⟨x,hx,nx,z⟩ := singular q m h
+  obtain ⟨x,hx,nx,z⟩ := binary_zero O q h
   by_cases t : ∀ y ∈ U, O.q y = 0
   · have b : Totally O U := by
       refine ⟨?_,t⟩

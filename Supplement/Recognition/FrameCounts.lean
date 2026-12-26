@@ -1,4 +1,4 @@
-import Supplement.Recognition.IndexStep
+import Supplement.Recognition.ProjectiveStep
 import Supplement.Recognition.Chart
 import Supplement.Recognition.PolarLocal
 import Supplement.Simplicity.Transport
@@ -20,7 +20,7 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W : Submodule K V} {x y : V}
 
-variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
   {A : Subgroup (Derived O)}
 
 omit [Finite K] in
@@ -39,16 +39,17 @@ theorem after_one (s : Preserves A U) (t : Totally O U) (d : 1 < finrank K U)
   rw [Module.natCard_eq_pow_finrank (K := K) (V := U)]
   have a := t.small
   obtain ⟨y,m,k⟩ := larger l (r.trans_lt d)
-  have b := index_step hi s t l (Or.inl r) m k
-  let D := W ⊔ K ∙ y
-  have i : D ≤ U := sup_le l ((span_singleton_le_iff_mem y U).mpr m)
-  have j : finrank K D ≤ 2 := (grow W y).trans (by omega)
   have p : 0 < Nat.card K := Nat.card_pos
   by_cases h : 2 * finrank K U + 2 ≤ finrank K V
   · exact (Nat.pow_le_pow_right p (by omega)).trans
-      ((Nat.le_mul_of_pos_left _ (index_positive A D)).trans b)
+      (sweep_step hi s t l (by omega) m k)
+  have large := room.resolve_left h
+  have b := index_step (by omega) s t l (Or.inl r) m k
+  let D := W ⊔ K ∙ y
+  have i : D ≤ U := sup_le l ((span_singleton_le_iff_mem y U).mpr m)
+  have j : finrank K D ≤ 2 := (grow W y).trans (by omega)
   obtain ⟨z,q,w⟩ := larger i (by omega)
-  have c := index_step hi s t i (Or.inr ⟨room.resolve_left h,j⟩) q w
+  have c := index_step (by omega) s t i (Or.inr ⟨large,j⟩) q w
   have e := (Nat.le_mul_of_pos_left _ (index_positive A (D ⊔ K ∙ z))).trans c
   have v := (Nat.mul_le_mul_right _ e).trans b
   rw [←pow_add] at v

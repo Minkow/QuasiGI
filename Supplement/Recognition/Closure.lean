@@ -4,8 +4,7 @@ import Supplement.Recognition.Constraint
 # Recognizing projective sections from perpendicularity
 
 A singular point is on the join of two points exactly when every
-common perpendicular point is perpendicular to it. The alternative
-relation on distinct pairs fails this test for any third point.
+common perpendicular point is perpendicular to it, in the indicated range.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -47,16 +46,6 @@ theorem third (h : X ≠ Y) (u : Orth X Y) :
   refine ⟨Z,fun e => nx (e ▸ m),fun e => ny (e ▸ m),(between_mem n m).mpr ?_⟩
   exact (plane K _ _).add_mem (plane_L K _ _) (plane_R K _ _)
 
-theorem avoid_two {U : Submodule K V} {x y : V} (a : x ∉ U) (b : y ∉ U) :
-    ∃ f : Dual K V, (∀ t ∈ U, f t = 0) ∧ f x ≠ 0 ∧ f y ≠ 0 := by
-  obtain ⟨f,z,e⟩ := functional a
-  obtain ⟨g,w,t⟩ := functional b
-  by_cases m : f y = 0
-  · by_cases n : g x = 0
-    · exact ⟨f+g,fun v k => by simp [z v k,w v k],by simp [e,n],by simp [m,t]⟩
-    exact ⟨g,w,n,t ▸ one_ne_zero⟩
-  exact ⟨f,z,e ▸ one_ne_zero,m⟩
-
 variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 include hi
 
@@ -85,20 +74,5 @@ theorem between_iff : Between X Y Z ↔ ∀ T, Orth T X → Orth T Y → Orth T 
   have sy := (b Y (Submodule.mem_sup_left (plane_R K _ _))).mpr (k _ (plane_R K _ _))
   exact one_ne_zero (a.symm.trans ((b Z (Submodule.mem_sup_right
     (mem_span_singleton_self _))).mp (u S sx sy)))
-
-theorem opposite_test (a : Z ≠ X) (b : Z ≠ Y) :
-    ∃ T, ¬ Orth T X ∧ ¬ Orth T Y ∧ T ≠ Z ∧ Orth T Z := by
-  obtain ⟨f,k,u,v⟩ := avoid_two (Point.distinct a.symm) (Point.distinct b.symm)
-  let L := plane K X.vec Y.vec
-  have dl : finrank K L ≤ 2 := plane_size K _ _
-  have dz : finrank K Z.line ≤ 1 := by rw [Z.span_eq]; exact size_line K _
-  letI : FiniteDimensional K V := Module.Finite.of_finite
-  obtain ⟨S,n,t⟩ := realize_point hi O (U := L ⊔ Z.line)
-    ((finrank_add_le_finrank_add_finrank _ _).trans (by omega)) f
-    (Submodule.mem_sup_left (plane_L K X.vec Y.vec)) X.good u
-  have h : Z.vec ∈ L ⊔ Z.line := Submodule.mem_sup_right Z.mem
-  exact ⟨S,fun q => u ((t X (Submodule.mem_sup_left (plane_L K _ _))).mp q),
-    fun q => v ((t Y (Submodule.mem_sup_left (plane_R K _ _))).mp q),
-    fun e => n (by rw [e]; exact h),(t Z h).mpr (k _ Z.mem)⟩
 
 end QIso.Supplement.Recognition

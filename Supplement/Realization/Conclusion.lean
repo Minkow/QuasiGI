@@ -1,4 +1,4 @@
-import Supplement.Realization.Extension
+import Supplement.AffinePolar.Action
 import Supplement.Realization.LinearCase
 import Supplement.Recognition.Conclusion
 
@@ -20,17 +20,16 @@ variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
 open Subgroup
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
 
-theorem polar_induces (low : 7 ≤ finrank K V) (O : Model K V)
+theorem polar_induces (low : 5 ≤ finrank K V) (O : Model K V)
     (β : MulAut (Projectivization (fullGroup O))) (e : Equiv.Perm (PolarPoint O))
     (m : Matches (polarAction (centralCover (Isometry.separated O low) β))
       (polarAction (centralCover (Isometry.separated O low) (MulEquiv.refl _))) e) :
-    ∃ D : Coordinates K V K V, Induces (Recognition.Derived O).subtype D β := by
+    ∃ D : Coordinates K V K V, AffinePolar.Models e D ∧
+      Induces (Recognition.Derived O).subtype D β := by
   have t := collinear low low m
-  let f : JoinMap (polar O low) (polar O low) := ⟨e,polar_join low t⟩
-  obtain ⟨D,h⟩ := polar_coordinates (f := f) t
-  refine ⟨D,h.induces (polar_spans O low) _ β ?_⟩
-  intro a b k x y l
-  exact l.transport (h := polar_admits O) (k := polar_admits O) m a b k
+  obtain ⟨D,h⟩ := AffinePolar.matched (by omega) (by omega) m t
+  have r : AffinePolar.Models e D := ⟨t,h⟩
+  exact ⟨D,r,fun a b k => r.compare (by omega) m a b k⟩
 
 variable (hi : 9 ≤ finrank K V)
 include p hi
@@ -41,7 +40,8 @@ theorem polar_case (O : Model K V) (s : Family)
   let C := centralCover (Isometry.separated O (by omega)) β
   let E := centralCover (Isometry.separated O (by omega)) (MulEquiv.refl _)
   obtain ⟨e,m,_⟩ := polar_equivalence p hi hi C E
-  exact Or.inl (polar_induces (by omega) O β e m)
+  obtain ⟨D,_,d⟩ := polar_induces (by omega) O β e m
+  exact Or.inl ⟨D,d⟩
 
 theorem generators {J : Subgroup (V ≃ₗ[K] V)} {s : Family} (r : Row K V J s) :
     Subgroup.closure (matrixGenerators J s) = ⊤ := by

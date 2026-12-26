@@ -59,13 +59,29 @@ theorem At.fixes (s : Singular O x) (a : At O x g) : g x = x := by
   obtain ⟨w,t,p,h⟩ := a
   exact h.fixes s.1 (O.B.flip_zero p)
 
-theorem long [Finite V] [Finite K] (hi : 7 ≤ finrank K V) (s : Singular O x)
-    {t : K} (a : PolarPair.Admits O t) : HasLong (Recognition.Derived O) O x t := by
+theorem commutator_long [Finite V] [Finite K] {H : Subgroup (V ≃ₗ[K] V)}
+    (hi : 5 ≤ finrank K V) (sub : H ≤ fullGroup O)
+    (short : ∀ {v w}, Singular O v → Singular O w → O.B v w = 0 → HasShort H O v w)
+    (deep : ∀ {v w}, Singular O v → Singular O w → O.B v w = 0 → HasShort ⁅H,H⁆ O v w)
+    {t : K} (base : ∀ {v}, Singular O v → HasLong H O v t)
+    (s : Singular O x) (a : PolarPair.Admits O t) : HasLong ⁅H,H⁆ O x t := by
   obtain ⟨P,m,n⟩ := spare O (K ∙ x) (by have := size_line K x; omega)
   have b := m _ (mem_span_singleton_self x)
   have c := n _ (mem_span_singleton_self x)
-  obtain ⟨f,u⟩ := Recognition.root (show Singular O P.v from ⟨P.vv,P.qv⟩) s c
-  refine long_derived hi (show Singular O P.u from ⟨P.uu,P.qu⟩) s b a f.property ?_
+  have r := FullDegree.singular_u P
+  obtain ⟨f,h,u⟩ := short (show Singular O P.v from ⟨P.vv,P.qv⟩) s c
+  obtain ⟨g,l,k⟩ := base r
+  refine extract_long k r s b a (sub h) ?_
+    (deep r (s.scale t) (by rw [O.B.scale,b,mul_zero]))
+    (Subgroup.commutator_mem_commutator h l)
   rw [u,step,P.vu,O.B.flip_zero b,one_smul,mul_zero,zero_smul,add_zero]
+
+theorem long [Finite V] [Finite K] (hi : 5 ≤ finrank K V) (s : Singular O x)
+    {t : K} (a : PolarPair.Admits O t) : HasLong (Recognition.Derived O) O x t := by
+  refine commutator_long hi le_rfl ?_ (fun t u b => short_derived hi t u b)
+    (fun v => a.realize v) s a
+  intro v w p q l
+  obtain ⟨f,k⟩ := Recognition.root p q l
+  exact ⟨_,f.property,k⟩
 
 end QIso.Supplement.Simplicity

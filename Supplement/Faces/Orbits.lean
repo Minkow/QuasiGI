@@ -16,7 +16,7 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
 
 include hi in
 theorem align (a : Totally O U) (b : Totally O L) (d : finrank K L ≤ finrank K U)

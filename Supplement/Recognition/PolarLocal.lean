@@ -1,4 +1,5 @@
 import Supplement.Recognition.Flag
+import Supplement.Recognition.PerpSpan
 import Supplement.Recognition.DerivedRoot
 
 /-!
@@ -45,23 +46,28 @@ theorem in_roots {g : Derived O} {z : V} (h : O.B X.vec z = 0)
   rw [a,add_sub_cancel_left,mem_bot,step_scale,step_zero O _ _ X.good.1 (O.B.flip_zero h),
     smul_zero]
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
 include hi
 
 theorem root_escapes {v : V} (b : O.B X.vec v ≠ 0) (U : Submodule K V)
     (l : X.line ≤ U) (d : finrank K U ≤ 2) :
     ∃ g : RootGroup X, g.val.val v - v ∉ U := by
-  obtain ⟨z,n,r,q,f⟩ := realize_in O U (by omega) 0 0
-  have h : Extends O U z := ⟨n,⟨r.trans (origin O).1,q.trans (origin O).2⟩,f⟩
-  have t := O.B.flip_zero (h.orth _ (l X.mem))
-  obtain ⟨g,e⟩ := derived_root hi X.good h.good t
+  obtain ⟨z,h,t,n⟩ : ∃ z, Singular O z ∧ O.B X.vec z = 0 ∧ z ∉ U := by
+    by_contra! a
+    have j : perp O.B X.line ≤ U :=
+      fun _ m => perp_span hi U a (O.B.flip_zero (m _ X.mem))
+    have i := finrank_mono j
+    have p := codimension O.B X.line
+    have c : finrank K X.line ≤ 1 := by rw [X.span_eq]; exact size_line K _
+    omega
+  obtain ⟨g,e⟩ := derived_root hi X.good h t
   refine ⟨⟨g,in_roots X t e⟩,?_⟩
   change g.val v - v ∉ U
   rw [e,add_sub_cancel_left,step]
   intro m
   have k := U.sub_mem m (U.smul_mem (O.s.σ O.s.η * O.B z v) (l X.mem))
   rw [add_sub_cancel_right] at k
-  exact h.out (by simpa only [inv_smul_smul₀ b] using U.smul_mem (O.B X.vec v)⁻¹ k)
+  exact n (by simpa only [inv_smul_smul₀ b] using U.smul_mem (O.B X.vec v)⁻¹ k)
 
 theorem root_large : 2 < Nat.card (RootGroup X) := by
   letI := Implementer.finiteLinear K V

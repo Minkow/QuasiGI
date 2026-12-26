@@ -79,7 +79,7 @@ theorem at_pair [Finite V] [Finite K] (P : Pair O)
     (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasSlide (Recognition.Derived O) O P.u w := by
   rcases room with h|h
-  · exact residual_slide h ⟨P.uu,P.qu⟩ p
+  · exact residual_slide (by omega) ⟨P.uu,P.qu⟩ p
   exact slide P h p q
 
 theorem at_pair_short [Finite V] [Finite K] (P : Pair O)
@@ -87,7 +87,7 @@ theorem at_pair_short [Finite V] [Finite K] (P : Pair O)
     (s : Singular O w) (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasShort (Recognition.Derived O) O P.u w := by
   rcases room with h|h
-  · exact short_derived h ⟨P.uu,P.qu⟩ s p
+  · exact short_derived (by omega) ⟨P.uu,P.qu⟩ s p
   obtain ⟨c,b,d⟩ := nontrivial_fixed (O := O) h
   exact short P b d s p q
 

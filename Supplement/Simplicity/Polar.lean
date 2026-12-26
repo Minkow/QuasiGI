@@ -4,7 +4,7 @@ import Supplement.IsometryPerfect
 import Supplement.PolarIndex.Minimum
 
 /-!
-# Simplicity of the projective polar group in dimension at least seven
+# Simplicity of the projective polar group in dimension at least five
 
 The proof uses the derived group of the full isometry group in
 every characteristic, retaining a marked quadratic form where present.
@@ -19,7 +19,7 @@ universe v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
 include hi
 
 theorem central_kernel {T : Type w} [Group T] (π : group O →* T) (onto : Function.Surjective π)

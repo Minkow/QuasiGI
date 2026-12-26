@@ -1,7 +1,6 @@
 import Supplement.Faces.Count
 import Supplement.Realization.Conclusion
 import Supplement.Outer.Duality
-import Supplement.IsometryPerfect
 
 /-!
 # The subgroup of semilinear automorphisms has index at most three
@@ -32,9 +31,9 @@ def semi (O : Model K V) : Subgroup (Aut O) := by
           mul_mem' := c.mul
           inv_mem' := c.inv }
 
-variable (hi : 7 ≤ finrank K V)
+variable (hi : 5 ≤ finrank K V)
 
-abbrev twist (hi : 7 ≤ finrank K V) (O : Model K V) (a : Aut O) :=
+abbrev twist (hi : 5 ≤ finrank K V) (O : Model K V) (a : Aut O) :=
   centralCover (Isometry.separated O hi) a
 
 include hi
@@ -59,8 +58,8 @@ theorem relative (a b : Aut O) (e : Equiv.Perm (PolarPoint O))
     rw [A.act_eq,←k,B.act_eq] at l
     rw [D.act_eq,←h,E.act_eq]
     exact l
-  obtain ⟨_,h⟩ := Realization.polar_induces hi O (b⁻¹*a) e u
-  exact h.lift (Isometry.perfect O hi)
+  obtain ⟨_,r,h⟩ := Realization.polar_induces hi O (b⁻¹*a) e u
+  exact r.carries (by omega) h
 
 theorem index (O : Model K V) : (semi O).index ≤ 3 := by
   letI := Implementer.finiteLinear K V

@@ -74,7 +74,7 @@ theorem eight_form (O : Model K V) (d : finrank K V = 8) (q : Nat.card K = 2) :
 
 theorem eight_marked (d : finrank K V = 8) (q : Nat.card K = 2) (m : O.marked = true) :
     Nat.card (MulAut (Projectivization (fullGroup O))) ≤ 2^31 := by
-  have a := from_seven O (by omega)
+  have a := from_five O (by omega)
   rw [Nat.card_units,q,show 2-1 = 1 from rfl,one_mul] at a
   have b := lower O (by omega) (0:V)
   rw [q,d] at b
@@ -85,7 +85,7 @@ theorem eight_marked (d : finrank K V = 8) (q : Nat.card K = 2) (m : O.marked = 
 theorem eight (O : Model K V) (d : finrank K V = 8) (q : Nat.card K = 2) :
     Nat.card (MulAut (Projectivization (fullGroup O))) ≤ 3*2^36 := by
   letI := Implementer.finiteLinear K V
-  have a := from_seven O (by omega)
+  have a := from_five O (by omega)
   rw [Nat.card_units,q,show 2-1 = 1 from rfl,one_mul] at a
   exact a.trans (Nat.mul_le_mul_left _ ((Subgroup.card_le_of_le
     (show fullGroup O ≤ O.B.iso from inf_le_left)).trans (eight_form O d q)))

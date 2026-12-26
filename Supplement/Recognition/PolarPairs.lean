@@ -1,12 +1,13 @@
 import Supplement.Recognition.PolarLeast
 import Supplement.Recognition.LinearLeast
-import Supplement.Simplicity.Transport
+import Supplement.Faces.Neighbor
 
 /-!
 # Orbits of ordered pairs of singular points
 
-Both kinds of distinct pairs exist. The pairing can be normalized
-by rescaling a representative in the linear variable.
+Fix one point. Two opposite partners are conjugate by a translation.
+Two perpendicular partners are conjugate by transport in the residue,
+with at least three coordinates left.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -47,14 +48,6 @@ theorem scale_out {x y : V} (h : y ∉ (K ∙ x : Submodule K V)) (c : K) :
   obtain ⟨d,rfl⟩ := mem_span_singleton.mp m
   exact h (mem_span_singleton.mpr ⟨d*c,mul_smul d c x⟩)
 
-theorem normalize_pair (e : Orth X Y ↔ Orth Z W) :
-    ∃ c : K, c ≠ 0 ∧ O.B W.vec (c • Z.vec) = O.B Y.vec X.vec := by
-  by_cases t : Orth X Y
-  · exact ⟨1,one_ne_zero,by rw [one_smul]; exact (e.mp t).flip.trans t.flip.symm⟩
-  have h : O.B Y.vec X.vec ≠ 0 := fun k => t (Orth.flip k)
-  have k : O.B W.vec Z.vec ≠ 0 := fun a => t (e.mpr (Orth.flip a))
-  exact ⟨_,div_ne_zero h k,by rw [O.B.scale,div_mul_cancel₀ _ k]⟩
-
 theorem opposite (X : PolarPoint O) : ∃ Y, ¬ Orth X Y := by
   obtain ⟨v,k⟩ := O.unit X.nz
   obtain ⟨c,e,t,q⟩ := O.adjust X.good.1 X.good.2 k
@@ -64,33 +57,71 @@ theorem opposite (X : PolarPoint O) : ∃ Y, ¬ Orth X Y := by
   exact (orth_rep n X.nz (Point.ofVec_mem K n (show Singular O _ from ⟨t,q⟩)) X.mem).mp h.flip
 
 section Pairs
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V) {G : Type u} [Group G]
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V) {G : Type u} [Group G]
   (C : Cover (Derived O) G)
 include hi
 
+theorem partners {x y z : V} (s : Singular O x)
+    (m : y ∉ (K ∙ x : Submodule K V)) (k : z ∉ (K ∙ x : Submodule K V))
+    (t : Singular O y) (r : Singular O z) (e : O.B x y = 0 ↔ O.B x z = 0) :
+    Faces.Swing O (K ∙ x) y z := by
+  by_cases b : O.B x y = 0
+  · have a {v : V} (p : O.B x v = 0) : v ∈ perp O.B (K ∙ x) := by
+      intro w h
+      obtain ⟨c,rfl⟩ := mem_span_singleton.mp h
+      rw [O.B.scale,O.B.flip_zero p,mul_zero]
+    exact Faces.swing hi ⟨m,t,a b⟩ ⟨k,r,a (e.mp b)⟩ (by have := size_line K x; omega)
+  have u : O.B x z ≠ 0 := fun h => b (e.mpr h)
+  let i := (O.B x y)⁻¹
+  let j := (O.B x z)⁻¹
+  have p : O.B x (i • y) = 1 := by rw [O.B.scale,inv_mul_cancel₀ b]
+  have q : O.B x (j • z) = 1 := by rw [O.B.scale,inv_mul_cancel₀ u]
+  obtain ⟨g,l,fix,h⟩ := Simplicity.at_pivot hi s p q
+    ((r.scale j).1.trans (t.scale i).1.symm) ((r.scale j).2.trans (t.scale i).2.symm)
+  have fx : g x = x := by
+    apply fix _ s.1
+    have r := O.B.swap x (j • z)
+    have l := O.B.swap x (i • y)
+    rw [q] at r
+    rw [p] at l
+    exact r.trans l.symm
+  have ni : i ≠ 0 := inv_ne_zero b
+  refine ⟨⟨g,Simplicity.contained O l⟩,?_,i⁻¹*j,mul_ne_zero (inv_ne_zero ni) (inv_ne_zero u),?_⟩
+  · intro w a
+    obtain ⟨c,rfl⟩ := mem_span_singleton.mp a
+    rw [map_smul,fx]
+  rw [map_smul] at h
+  exact (inv_smul_smul₀ ni (g y)).symm.trans
+    ((congrArg (i⁻¹ • ·) h).trans (smul_smul _ _ _))
+
 theorem polar_pairs (a : X ≠ Y) (b : Z ≠ W) (e : Orth X Y ↔ Orth Z W) :
     ∃ g, polarAction C g X = Z ∧ polarAction C g Y = W := by
-  obtain ⟨c,n,t⟩ := normalize_pair e
-  have h := smul_ne_zero n Z.nz
+  have aux (T : PolarPoint O) : Extends O ⊥ T.vec :=
+    ⟨by rw [mem_bot]; exact T.nz,T.good,fun w h => by rw [mem_bot] at h; rw [h,O.B.zero_right]⟩
+  obtain ⟨g,_,c,d,t⟩ := Faces.swing hi (aux X) (aux Z) (by rw [finrank_bot]; omega)
   have l := Point.distinct a.symm
   have m := Point.distinct b.symm
   rw [X.span_eq] at l
   rw [Z.span_eq] at m
-  obtain ⟨g,tg,gx⟩ := Simplicity.singular hi X.nz h X.good (Z.good.scale c)
-  have ig := inside O (Simplicity.contained O tg)
-  have k : g Y.vec ∉ (K ∙ (c • Z.vec) : Submodule K V) := by
-    rw [←gx]
+  have k : g.val Y.vec ∉ (K ∙ Z.vec : Submodule K V) := by
     intro u
     obtain ⟨j,p⟩ := mem_span_singleton.mp u
-    exact l (mem_span_singleton.mpr ⟨j,g.injective ((map_smul g j _).trans p)⟩)
-  obtain ⟨f,tf,fx,fy⟩ := Simplicity.match_one hi k (scale_out m c)
-    (t.trans (by rw [←gx,ig.1])) (by rw [ig.1,W.good.1,Y.good.1]) (by rw [ig.2,W.good.2,Y.good.2])
-  let d : Derived O := ⟨f*g,Simplicity.contained O ((Simplicity.elementary O).mul_mem tf tg)⟩
-  refine ⟨_,C.hit _ d X.nz X.mem ?_,C.hit _ d Y.nz Y.mem ?_⟩
-  · change f (g X.vec) ∈ Z.line
-    rw [gx,fx]
+    refine l (mem_span_singleton.mpr ⟨j/c,g.val.injective ?_⟩)
+    rw [map_smul,t,smul_smul,div_mul_cancel₀ _ d,p]
+  have h : O.B Z.vec (g.val Y.vec) = 0 ↔ O.B Z.vec W.vec = 0 := by
+    have v := (inside O g.property).1 X.vec Y.vec
+    rw [t,O.B.scale_left] at v
+    change _ ↔ Orth Z W
+    rw [←e,Orth,←v,mul_eq_zero]
+    simp only [(map_ne_zero O.B.σ).mpr d,false_or]
+  obtain ⟨f,r,j,_,w⟩ := partners hi Z.good k m (Y.good.image (inside O g.property)) W.good h
+  refine ⟨_,C.hit _ (f*g) X.nz X.mem ?_,C.hit _ (f*g) Y.nz Y.mem ?_⟩
+  · change f.val (g.val X.vec) ∈ Z.line
+    rw [t,map_smul,r Z.vec (mem_span_singleton_self _)]
     exact Z.line.smul_mem c Z.mem
-  exact fy.symm ▸ W.mem
+  change f.val (g.val Y.vec) ∈ W.line
+  rw [w]
+  exact W.line.smul_mem j W.mem
 
 end Pairs
 

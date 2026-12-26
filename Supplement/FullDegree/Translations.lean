@@ -1,3 +1,4 @@
+import Supplement.Recognition.PerpSpan
 import Supplement.FullDegree.Room
 import Supplement.Index.PolarCenter
 
@@ -20,20 +21,6 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-
-theorem singular_u : Singular O P.u := ⟨P.uu,P.qu⟩
-
-theorem nz_u : P.u ≠ 0 := fun h => one_ne_zero (P.vu.symm.trans (by rw [h,O.B.zero_right]))
-
-theorem left (z : R) : O.B P.u z.val = 0 := by
-  have e := (P.part.orth _).mp z.property (1,0)
-  change O.B ((1 : K) • P.u + (0 : K) • P.v) z.val = 0 at e
-  rwa [one_smul,zero_smul,add_zero] at e
-
-theorem right (z : R) : O.B P.v z.val = 0 := by
-  have e := (P.part.orth _).mp z.property (0,1)
-  change O.B ((0 : K) • P.u + (1 : K) • P.v) z.val = 0 at e
-  rwa [one_smul,zero_smul,zero_add] at e
 
 def Param (g : Derived O) (z : R) := ∃ c, Slide O P.u z.val c g.val
 

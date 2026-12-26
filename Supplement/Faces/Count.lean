@@ -16,11 +16,11 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
 include hi
 
-theorem count {G : Type u} [Group G] [Finite G] (E : Cover (Derived O) G)
-    {I : Type w} (C : I → Cover (Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p]
+theorem count {G : Type u} [Group G] [Finite G] (E : Cover (Recognition.Derived O) G)
+    {I : Type w} (C : I → Cover (Recognition.Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p]
     (uniq : ∀ i j, (∃ e, Matches (polarAction (C i)) (polarAction (C j)) e) → i = j) :
     Nat.card I ≤ 3 := by
   choose U h using fun i => label hi E (C i) p

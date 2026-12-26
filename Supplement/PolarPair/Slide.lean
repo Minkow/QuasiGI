@@ -1,4 +1,4 @@
-import Supplement.Recognition.DerivedRoot
+import Supplement.Recognition.PolarRoot
 
 /-!
 # Translations at a singular point

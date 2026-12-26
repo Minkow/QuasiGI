@@ -47,21 +47,9 @@ theorem commutator_from_generators {D : Subgroup G} [D.Normal] {s : Set G} (gen 
   | inv_left _ _ _ _ a => rw [map_inv]; exact a.inv_left
   | inv_right _ _ _ _ a => rw [map_inv]; exact a.inv_right
 
-theorem perfect_derived {s : Set G} (gen : Subgroup.closure s = ⊤)
-    (pairs : ∀ x ∈ s, ∀ y ∈ s, ⁅x,y⁆ ∈ ⁅_root_.commutator G,_root_.commutator G⁆) :
-    Perfect (_root_.commutator G) :=
-  le_antisymm (commutator_le_self _) (commutator_from_generators gen pairs)
-
 theorem perfect_subgroup {H : Subgroup G} (h : Perfect H) : Perfect (⊤ : Subgroup H) := by
   apply Subgroup.map_injective H.subtype_injective
   rw [map_commutator,←MonoidHom.range_eq_map,H.range_subtype]
   exact h
-
-theorem perfect_derived_subgroup (H : Subgroup G) (h : Perfect (_root_.commutator H)) :
-    Perfect (⊤ : Subgroup (⁅H,H⁆ : Subgroup G)) := by
-  apply perfect_subgroup
-  have e := h.image H.subtype
-  change Perfect ((⁅(⊤ : Subgroup H),⊤⁆ : Subgroup H).map H.subtype) at e
-  rwa [map_commutator,←MonoidHom.range_eq_map,H.range_subtype] at e
 
 end QIso.Supplement

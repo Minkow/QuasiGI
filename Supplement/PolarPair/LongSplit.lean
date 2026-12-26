@@ -1,4 +1,4 @@
-import Supplement.PolarPair.Available
+import Supplement.Recognition.DerivedRoot
 
 /-!
 # Separating one long root from the mixed term
@@ -48,18 +48,10 @@ theorem extract_long [Finite V] (a : Long O x d g)
   rw [commutatorElement_def,q,mul_inv_cancel_right] at e
   exact ⟨h,(H.mul_mem_cancel_left l).mp e,w⟩
 
-theorem short_derived [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
+theorem short_derived [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
     (s : Singular O x) (u : Singular O y) (v : O.B x y = 0) :
     HasShort (Recognition.Derived O) O x y := by
   obtain ⟨g,a⟩ := derived_root hi s u v
   exact ⟨g,g.property,a⟩
-
-theorem long_derived [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
-    (s : Singular O x) (u : Singular O y) (v : O.B x y = 0) (m : Admits O d)
-    (i : f ∈ fullGroup O) (p : f x = x+y) : HasLong (Recognition.Derived O) O y d := by
-  obtain ⟨g,r,a⟩ := m.realize s
-  exact extract_long a s u v m i p
-    (short_derived hi s (u.scale d) (by rw [O.B.scale,v,mul_zero]))
-    (Subgroup.commutator_mem_commutator i r)
 
 end QIso.Supplement.PolarPair

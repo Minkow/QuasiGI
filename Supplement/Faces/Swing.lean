@@ -1,4 +1,4 @@
-import Supplement.Recognition.PolarLeast
+import Supplement.Recognition.ExtensionOrbit
 
 /-!
 # Extensions of a totally singular space
@@ -26,7 +26,7 @@ theorem Swing.trans (a : Swing O W x y) (b : Swing O W y z) : Swing O W x z := b
   change f.val (g.val x) = _
   rw [e,map_smul,p,smul_smul]
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
 include hi
 
 theorem pivot (a : Extends O W x) (b : Extends O W y) (h : Singular O z)

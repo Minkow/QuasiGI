@@ -33,7 +33,7 @@ theorem direct [Finite T] [IsSimpleGroup T] (lo : 7 ≤ finrank K V) (hi : finra
     Nat.card (MulAut T) ≤ leastIndex T ^ 40 := by
   have k : Nat.card K ^ (finrank K V-6) ≤ leastIndex T :=
     (Nat.pow_le_pow_right Nat.card_pos (le_max_right _ _)).trans (minimum lo e)
-  have a := (Index.polar_order O lo).trans
+  have a := (Index.polar_order O (by omega)).trans
     (Nat.pow_le_pow_right Nat.card_pos (aut_margin lo hi))
   rw [pow_mul] at a
   have b := a.trans (Nat.pow_le_pow_left k 80)

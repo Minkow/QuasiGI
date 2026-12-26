@@ -24,7 +24,7 @@ theorem FullAt.contains (a : FullAt H O x) (sub : H ≤ fullGroup O)
   obtain ⟨v,c,e,s⟩ := k
   exact prescribe (available (a.all v e)) a.sing a.nz e sub a.long s i
 
-theorem by_points [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+theorem by_points [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
     (sub : H ≤ Recognition.Derived O) (p : O.B x z ≠ 0)
     (a : FullAt H O x) (b : FullAt H O z) : Recognition.Derived O ≤ H := by
   have k := sub.trans (inside O)
@@ -53,7 +53,7 @@ theorem criterion [Fintype K] [Finite V] (hi : 7 ≤ finrank K V)
   have sb : s.val ∈ J := ⟨s,Subgroup.subset_closure (by simp),rfl⟩
   obtain ⟨lin,k⟩ := p J ra sb
   obtain ⟨x,y,f,u,v⟩ := points J lin k (sub.trans (inside O))
-  have t := by_points hi sub f u v
+  have t := by_points (by omega) sub f u v
   refine ⟨r,s,top_unique ?_⟩
   intro j _
   exact (Subgroup.mem_map_iff_mem (f := D.subtype) D.subtype_injective).mp (t j.property)

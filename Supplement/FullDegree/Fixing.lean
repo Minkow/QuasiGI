@@ -65,7 +65,7 @@ theorem reach [Finite V] [Finite K] (hi : 7 ≤ finrank K V) {y : R} (n : y ≠ 
     have r := radical_bound O.B U a b P.vv (by rw [P.vu]; exact one_ne_zero)
     have k := plane_size K P.u P.v
     exact spare_of_radical O U (by omega)
-  obtain ⟨g,t,f,e⟩ := Simplicity.match_space hi room (off P z.property.1) (off P n)
+  obtain ⟨g,t,f,e⟩ := Simplicity.match_space (by omega) room (off P z.property.1) (off P n)
     (fun w h => (m _ _ h).trans (m _ _ h).symm) z.property.2.1.symm z.property.2.2.symm
   exact ⟨⟨g,Simplicity.contained O t⟩,f _ (Submodule.mem_sup_left (mem_span_singleton_self P.u)),
     f _ (Submodule.mem_sup_right (mem_span_singleton_self P.v)),e⟩

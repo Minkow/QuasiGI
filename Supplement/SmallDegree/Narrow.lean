@@ -80,7 +80,7 @@ theorem seven_three (O : Model K V) (h : finrank K V = 7) (q : Nat.card K = 3) :
     Nat.card (MulAut (Projectivization (fullGroup O)))^2 ≤ 2^87 := by
   have m : ¬ Flat O := by intro f; obtain ⟨n,d,_⟩ := FullDegree.split f; omega
   have a := narrow (width_one (ternary O q) m)
-  have b := Nat.pow_le_pow_left (from_seven O (by omega)) 2
+  have b := Nat.pow_le_pow_left (from_five O (by omega)) 2
   rw [mul_pow,mul_pow,Nat.card_units,q] at b
   rw [q,h] at a
   exact b.trans ((Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ a)).trans (by decide))

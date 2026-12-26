@@ -1,5 +1,4 @@
 import Supplement.PolarModel.Column
-import Supplement.Realization.Extension
 
 /-!
 # A nonzero additive intertwiner is injective

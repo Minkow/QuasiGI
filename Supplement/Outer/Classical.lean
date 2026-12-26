@@ -31,7 +31,7 @@ theorem realizations (p : ℕ) [Fact p.Prime] [CharP K p] :
   exact Or.inr (h.lift pe)
 
 omit r hi in
-theorem polar_series (O : Model K V) (room : 7 ≤ finrank K V)
+theorem polar_series (O : Model K V) (room : 5 ≤ finrank K V)
     {j : ℕ} (direct : ∀ a ∈ derivedSeries (MulAut (Projectivization (fullGroup O))) j,
       Direct (Recognition.Derived O).subtype a) :
     derivedSeries (Factors.Out (Projectivization (fullGroup O))) (j+3) = ⊥ := by

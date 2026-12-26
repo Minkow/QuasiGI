@@ -17,24 +17,32 @@ namespace QIso.Supplement.Outer
 open Module Submodule Subgroup Polar Isometry
 universe v
 variable {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-  (O : Model K V) (hi : 7 ≤ finrank K V)
+  (O : Model K V) (hi : 5 ≤ finrank K V)
 include hi
 
 theorem invariant_zero (δ : V →+ K)
     (fixed : ∀ g : Recognition.Derived O, ∀ x, δ (g.val x) = δ x) :
     ∀ x, δ x = 0 := by
-  let S := Realization.polar O hi
-  have same {x y : V} (a : Realization.Vertex S x) (b : Realization.Vertex S y) :
-      δ x = δ y := by
-    obtain ⟨g,m,t⟩ := Simplicity.singular (O := O) hi a.nz b.nz a.good b.good
+  have same {x y : V} (n : x ≠ 0) (k : y ≠ 0)
+      (a : Recognition.Singular O x) (b : Recognition.Singular O y) : δ x = δ y := by
+    obtain ⟨g,m,t⟩ := Simplicity.singular hi n k a b
     exact (fixed ⟨g,Simplicity.contained O m⟩ x).symm.trans (congrArg δ t)
-  have zero (x : V) (m : Realization.Vertex S x) : δ x = 0 := by
-    obtain ⟨y,h⟩ := S.aux (K ∙ x) ((size_line K x).trans (by decide))
-    have e := h.edge m (mem_span_singleton_self _)
-    have a := same e.sum e.snd
+  have zero (x : V) (m : Recognition.Singular O x) : δ x = 0 := by
+    obtain ⟨P,l,k⟩ := spare O (K ∙ x) (by have := size_line K x; omega)
+    have i : P.u ∉ (K ∙ x : Submodule K V) :=
+      fun u => one_ne_zero (P.vu.symm.trans (k _ u))
+    have n : x + P.u ≠ 0 := by
+      intro e
+      exact i (by rw [eq_neg_of_add_eq_zero_right e]; exact
+        (K ∙ x : Submodule K V).neg_mem (mem_span_singleton_self _))
+    have p := FullDegree.singular_u P
+    have a := same n (FullDegree.nz_u P)
+      (m.add p (O.B.flip_zero (l _ (mem_span_singleton_self _)))) p
     rw [map_add] at a
     exact add_right_cancel (a.trans (zero_add _).symm)
-  exact (Realization.polar_spans O hi).eq (F := δ) (H := 0) zero
+  intro v
+  obtain ⟨x,y,z,t,u,k,rfl⟩ := Realization.singular_span O hi v
+  rw [map_sub,map_add,zero _ t,zero _ u,zero _ k,add_zero,sub_zero]
 
 theorem fixed_refinement {a : MulAut (Projectivization (fullGroup O))}
     {f : V ≃ₗ[K] V} (h : Implements a f.toAddEquiv) (b : f ∈ O.B.iso) :

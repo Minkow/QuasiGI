@@ -44,6 +44,42 @@ theorem binary_even [Finite V] (O : Model K V) (q : Nat.card K = 2) :
 
 variable [Finite K] [Finite V] {U : Submodule K V}
 
+omit [Finite K] in
+theorem binary_zero (O : Model K V) (q : Nat.card K = 2) (h : 3 ≤ finrank K U) :
+    ∃ x ∈ U, x ≠ 0 ∧ O.q x = 0 := by
+  letI : FiniteDimensional K U := Module.Finite.of_finite
+  letI : Nontrivial U := finrank_pos_iff.mp (by omega : 0 < finrank K U)
+  obtain ⟨x,n⟩ := exists_ne (0 : U)
+  by_cases e : O.marked = false
+  · exact ⟨x.val,x.property,fun e => n (Subtype.ext e),by
+      rw [(O.plain e).1]; rfl⟩
+  have m := Bool.eq_true_of_not_eq_false e
+  let f := read O U x.val
+  let g := LinearMap.toSpanSingleton K U x
+  have b : ¬ LinearMap.ker f ≤ LinearMap.range g := by
+    intro s
+    have a := finrank_mono s
+    have l := (LinearMap.range f).finrank_le
+    have t := g.finrank_range_le
+    have k := f.finrank_range_add_finrank_ker
+    rw [finrank_self] at l t
+    omega
+  obtain ⟨y,hy,ny⟩ := Set.not_subset.mp
+    (show ¬(LinearMap.ker f : Set U) ⊆ LinearMap.range g from b)
+  have l : O.B x.val y.val = 0 := LinearMap.mem_ker.mp hy
+  by_contra! a
+  have p := binary_one q (a _ x.property (fun e => n (Subtype.ext e)))
+  have r := binary_one q (a _ y.property (fun e => ny ⟨0,by rw [map_zero]; exact Subtype.ext e.symm⟩))
+  apply a _ (U.add_mem x.property y.property)
+  · intro e
+    apply ny
+    refine ⟨-1,?_⟩
+    change (-1:K) • x = y
+    rw [neg_one_smul]
+    exact Subtype.ext (eq_neg_of_add_eq_zero_right e).symm
+  rw [(O.extra m).2.2,p,r,l,add_zero]
+  exact neg_eq_iff_add_eq_zero.mp (binary_one q (neg_ne_zero.mpr one_ne_zero))
+
 theorem meet (O : Model K V) (q : Nat.card K = 2) (d : 2 * finrank K U < finrank K V)
     (x : V) : ∃ v ∈ perp O.B U, O.q v = O.q x := by
   by_cases z : O.q x = 0

@@ -1,91 +1,78 @@
-import Supplement.IsometryPatch
+import Supplement.PolarPair.Admissible
 
 /-!
-# The alternating displacement case
+# A pivot in an alternating displacement pairing
 
-If no vector affords a rank-one reduction, the displacement pairing
-vanishes on the diagonal. Two cross pairings then give a pivot.
+Normalize a cross pairing to one. If the two displacements
+are perpendicular, the short root moves the second vector.
+Otherwise a shift along the first displacement opens a
+rank-one pivot, without changing any old fixed vector.
 -/
 noncomputable section
 set_option autoImplicit false
 open scoped Classical
 namespace QIso.Supplement.Isometry
-open Module Submodule Sesqui Polar
+open Module Submodule Polar Recognition PolarPair
 universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
-  {O : Model K V} {g : V ≃ₗ[K] V} {x y : V}
+  {O : Model K V} {x y : V} {g : fullGroup O}
 
-def plane (K : Type v) [Field K] [Module K V] (u v : V) : Submodule K V := (K ∙ u) ⊔ (K ∙ v)
+def Line (g : V ≃ₗ[K] V) : Prop :=
+  ∃ x, ∀ z, delta g z ∈ (K ∙ x : Submodule K V)
 
-def Small (g : V ≃ₗ[K] V) : Prop :=
-  ∃ u v : V, ∀ z, delta g z ∈ plane K u v
+def basic (O : Model K V) : Set (fullGroup O) :=
+  {g | Line g.val ∨ ∃ x y, x ≠ 0 ∧ Singular O x ∧ Singular O y ∧
+    O.B x y = 0 ∧ Short O x y g.val}
 
-theorem in_plane (a b : K) (u v : V) : a • u + b • v ∈ plane K u v :=
-  Submodule.mem_sup.mpr ⟨_,mem_span_singleton.mpr ⟨a,rfl⟩,_,
-    mem_span_singleton.mpr ⟨b,rfl⟩,rfl⟩
+def alternating (g : fullGroup O) : Prop := ∀ z, O.B (delta g.val z) z = 0
 
-def pivot (B : Form K V) (g : V ≃ₗ[K] V) (x y : V) : End K V where
-  toFun z := (B (delta g y) z / B (delta g y) x) • x +
-    (B (delta g x) z / B (delta g x) y) • y
-  map_add' a b := by
-    rw [B.add,B.add,add_div,add_div,add_smul,add_smul]
-    abel
-  map_smul' c z := by
-    rw [B.scale,B.scale,mul_div_assoc,mul_div_assoc,mul_smul,mul_smul,smul_add]
-    rfl
+theorem alternating.singular (a : alternating g) (x : V) : Singular O (delta g.val x) := by
+  have h := O.B.flip_zero (a x)
+  rw [delta_apply,O.B.sub_right,sub_eq_zero] at h
+  have k : O.B (delta g.val x) (g.val x) = 0 := by
+    rw [delta_apply,O.B.sub_left,g.property.1,h,sub_self]
+  refine ⟨?_,?_⟩
+  · rw [delta_apply (g := g.val) x,O.B.sub_right]
+    exact (congrArg₂ (· - ·) k (a x)).trans (sub_self _)
+  cases m : O.marked with
+  | false => rw [(O.plain m).1]; rfl
+  | true => exact (denominator_q O m (g.property.2 x).symm).trans k
 
-theorem pivot_apply (B : Form K V) (z : V) :
-    pivot B g x y z = (B (delta g y) z / B (delta g y) x) • x +
-      (B (delta g x) z / B (delta g x) y) • y := rfl
+theorem alternating.cross (a : alternating g) (p : O.B (delta g.val x) y = 1) :
+    O.B (g.val y) (delta g.val x) = 1 := by
+  have t := a (x+y)
+  rw [map_add,O.B.add_left,O.B.add,O.B.add,a x,a y,p,zero_add,add_zero] at t
+  rw [delta_apply,O.B.sub_right,g.property.1]
+  rw [delta_apply,O.B.sub_left] at t
+  exact sub_eq_iff_eq_add.mpr (by linear_combination -t)
 
-theorem pivot_cross (B : Form K V) (alt : ∀ z, B (delta g z) z = 0)
-    (a : B (delta g x) y ≠ 0) (b : B (delta g y) x ≠ 0) (z t : V) :
-    B (delta g (pivot B g x y z)) (t - pivot B g x y t) = 0 := by
-  have u : B (delta g x) (t - pivot B g x y t) = 0 := by
-    rw [B.sub_right,pivot_apply,B.add,B.scale,alt,mul_zero,zero_add,B.scale,
-      div_mul_cancel₀ _ a,sub_self]
-  have v : B (delta g y) (t - pivot B g x y t) = 0 := by
-    rw [B.sub_right,pivot_apply,B.add,B.scale,B.scale,alt,mul_zero,add_zero,
-      div_mul_cancel₀ _ b,sub_self]
-  rw [pivot_apply B z,map_add,map_smul,map_smul,B.add_left,B.scale_left,u,B.scale_left,v,
-    mul_zero,mul_zero,add_zero]
+theorem alternating.shiftable (a : alternating g) (p : O.B (delta g.val x) y = 1)
+    (v : O.B (delta g.val x) (delta g.val y) ≠ 0) :
+    ∃ t : K, t ≠ 0 ∧ PolarPair.Admits O t := by
+  have j : O.marked = false := by
+    cases m : O.marked
+    · rfl
+    have k := (a.singular (x+y)).2
+    rw [map_add,(O.extra m).2.2,(a.singular x).2,(a.singular y).2,zero_add,zero_add] at k
+    exact (v k).elim
+  have n : 1 + O.s.η ≠ 0 := by
+    intro e
+    apply v
+    apply O.B.flip_zero
+    change O.B (g.val y-y) (delta g.val x) = 0
+    rw [O.B.sub_left,a.cross p,O.B.swap _ y,p,map_one,mul_one,O.sign,sub_neg_eq_add,e]
+  refine ⟨O.s.σ (1+O.s.η),(map_ne_zero _).mpr n,⟨?_,fun m => by rw [m] at j; contradiction⟩⟩
+  rw [O.s.invol,map_add,map_one,add_mul,one_mul,cancel,add_comm]
 
-theorem reduce_two [Finite V] (h : g ∈ fullGroup O) (ne : g ≠ 1)
-    (alt : ∀ x, O.B (delta g x) x = 0) :
-    ∃ r ∈ fullGroup O, Small r ∧ (∀ z, g z = z → r z = z) ∧
-      ∃ x, g x ≠ x ∧ r x = g x := by
-  obtain ⟨x,hx⟩ : ∃ x, g x ≠ x := by
-    by_contra! e
-    exact ne (LinearEquiv.ext e)
-  obtain ⟨y,a⟩ : ∃ y, O.B (delta g x) y ≠ 0 :=
-    not_forall.mp fun t => hx (sub_eq_zero.mp (O.B.reg _ t))
-  have b : O.B (delta g y) x ≠ 0 := by
-    intro t
-    have d := alt (x+y)
-    rw [map_add,O.B.add_left,O.B.add,O.B.add,alt,alt,t,zero_add,zero_add,add_zero] at d
-    exact a d
-  obtain ⟨r,hr,eq⟩ := patch_isometry h (pivot_cross O.B alt a b)
-  refine ⟨r,hr,⟨delta g x,delta g y,fun z => ?_⟩,?_,x,hx,?_⟩
-  · rw [delta_apply (g := r) z,eq,patch_delta,pivot_apply,map_add,map_smul,map_smul]
-    exact in_plane _ _ _ _
-  · intro z t
-    rw [eq,patch_apply,pivot_apply,fixed h y z t,fixed h x z t,zero_div,zero_div,
-      zero_smul,zero_smul,zero_add,map_zero,sub_zero,zero_add]
-  rw [eq,patch_apply,pivot_apply,div_self b,alt,zero_div,one_smul,zero_smul,add_zero,
-    sub_self,add_zero]
-
-theorem reduce [Finite V] (h : g ∈ fullGroup O) (ne : g ≠ 1) :
-    ∃ r ∈ fullGroup O, Small r ∧ (∀ z, g z = z → r z = z) ∧
-      ∃ x, g x ≠ x ∧ r x = g x := by
-  by_cases alt : ∀ x, O.B (delta g x) x = 0
-  · exact reduce_two h ne alt
-  push_neg at alt
-  obtain ⟨x,e⟩ := alt
-  rw [delta_apply,O.B.sub_left,sub_ne_zero] at e
-  obtain ⟨r,hr,hit,fix,s⟩ := move O (h.1 x x) (h.2 x) e
-  refine ⟨r,hr,⟨x-g x,0,fun z => Submodule.mem_sup_left (s z)⟩,
-    fun z t => fix z ?_,x,fun eq => e (by rw [eq]),hit⟩
-  have u := fixed h x z t
-  rwa [delta_apply,O.B.sub_left,sub_eq_zero] at u
+theorem displacement_pair (n : g ≠ 1) :
+    ∃ x y, delta g.val x ≠ 0 ∧ g.val y ≠ y ∧ O.B (delta g.val x) y = 1 := by
+  obtain ⟨x,h⟩ : ∃ x, delta g.val x ≠ 0 := by
+    by_contra! t
+    exact n (Subtype.ext (LinearEquiv.ext fun z => sub_eq_zero.mp (t z)))
+  obtain ⟨w,d⟩ : ∃ w, O.B (delta g.val x) w ≠ 0 :=
+    not_forall.mp fun t => h (O.B.reg _ t)
+  have e : O.B (delta g.val x) ((O.B (delta g.val x) w)⁻¹ • w) = 1 := by
+    rw [O.B.scale,inv_mul_cancel₀ d]
+  exact ⟨x,_,h,fun k => one_ne_zero (e.symm.trans (fixed g.property _ _ k)),e⟩
 
 end QIso.Supplement.Isometry

@@ -32,7 +32,7 @@ theorem ClassicalFrom.weaken {G : Type v} [Group G] {r s : ℕ}
   obtain ⟨K,V,_,_,_,_,_,J,k,t,e⟩ := c
   exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,J,k,h.trans t,e⟩
 
-theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 7 G) : IsSimpleGroup G := by
+theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 5 G) : IsSimpleGroup G := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
@@ -67,7 +67,7 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 7 G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 5 G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -111,7 +111,7 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact s.pair
   exact a G na (fun n w => h ⟨n,w⟩) c r s
 
-theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 7 G) :
+theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 5 G) :
     IsSolvable (Factors.Out G) := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   exact Outer.transport e.symm (Outer.classical_solvable r hi)
@@ -123,7 +123,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases sl : SLImage G
   · exact sl.solvable na
-  by_cases c : ClassicalFrom 7 G
+  by_cases c : ClassicalFrom 5 G
   · exact c.solvable
   exact a G na (fun n w => h ⟨n,w⟩) sl c
 

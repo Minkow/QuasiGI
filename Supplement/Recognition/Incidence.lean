@@ -1,4 +1,4 @@
-import Supplement.Recognition.Closure
+import Supplement.Recognition.Tangent
 
 /-!
 # The group action determines perpendicularity
@@ -42,8 +42,8 @@ theorem Collineation.symm {f : PolarPoint O ≃ PolarPoint D} (h : Collineation 
   rw [h,f.apply_symm_apply,f.apply_symm_apply]
 
 variable {C : Cover (Derived O) G} {E : Cover (Derived D) G} {f : PolarPoint O ≃ PolarPoint D}
-  [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
-  [Finite L] [Finite W] (hj : 7 ≤ finrank L W)
+  [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
+  [Finite L] [Finite W] (hj : 5 ≤ finrank L W)
 
 include hi hj in
 theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
@@ -56,14 +56,17 @@ theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
     have e := (polar_invariant C g X Y).mpr s
     rwa [f.injective k,f.injective l] at e
   obtain ⟨Z,z,w,r⟩ := third a s
-  obtain ⟨S,k,l,t,u⟩ := opposite_test hj (f.injective.ne z) (f.injective.ne w)
+  have forward {R T : PolarPoint O} (n : R ≠ T) (p : Orth R T) : ¬ Orth (f R) (f T) := by
+    obtain ⟨g,i,j⟩ := polar_pairs hi C n a (iff_of_true p s)
+    intro h
+    have e := (polar_invariant E g (f R) (f T)).mpr h
+    rw [←m,←m,i,j] at e
+    exact b e
+  obtain ⟨S,k,l,t,u⟩ := opposite_test hj (forward z (join_closed r (orth_self X) s).flip)
+    (forward w (join_closed r s.flip (orth_self Y)).flip)
   obtain ⟨S,rfl⟩ := f.surjective S
   have o := join_closed r (back S X k) (back S Y l)
-  have h : S ≠ Z := fun e => t (congrArg f e)
-  obtain ⟨v,i,j⟩ := polar_pairs (by omega) C h a (iff_of_true o s)
-  have e := (polar_invariant E v (f S) (f Z)).mpr u
-  rw [←m,←m,i,j] at e
-  exact b e
+  exact forward (fun q => t (congrArg f q)) o u
 
 include hi hj
 
@@ -72,7 +75,8 @@ theorem collinear (m : Matches (polarAction C) (polarAction E) f) : Collineation
   refine ⟨orth_forward hi hj m X Y,fun k => ?_⟩
   simpa only [f.symm_apply_apply] using orth_forward hj hi m.symm (f X) (f Y) k
 
-theorem Collineation.between (h : Collineation f) (X Y Z : PolarPoint O) :
+omit hi hj in
+theorem Collineation.between (hi : 7 ≤ finrank K V) (hj : 7 ≤ finrank L W) (h : Collineation f) (X Y Z : PolarPoint O) :
     Between X Y Z ↔ Between (f X) (f Y) (f Z) := by
   rw [between_iff hi,between_iff hj]
   constructor

@@ -26,7 +26,7 @@ theorem has_points (O : Model K V) : Nonempty (PolarPoint O) := by
   exact ⟨Point.ofVec K h.nz h.good⟩
 
 omit hi in
-theorem polar_transitive (room : 7 ≤ finrank K V) : Transitive (polarAction C) := by
+theorem polar_transitive (room : 5 ≤ finrank K V) : Transitive (polarAction C) := by
   intro X Y
   obtain ⟨g,t,e⟩ := Simplicity.singular room X.nz Y.nz X.good Y.good
   exact ⟨_,C.hit _ ⟨g,Simplicity.contained O t⟩ X.nz X.mem (by change g X.vec ∈ _; rw [e]; exact Y.mem)⟩

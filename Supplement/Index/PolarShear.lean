@@ -25,7 +25,7 @@ theorem paired : Root.Paired (D.root hi) := by
   let z := D.v b i
   let r := a / O.B y (D.v c j)
   have e : O.B y z = 0 := D.zero _ _ _ _ (Or.inr n)
-  obtain ⟨g,h⟩ := derived_root hi (D.good (!c) j) ((D.good b i).scale r)
+  obtain ⟨g,h⟩ := derived_root (by omega) (D.good (!c) j) ((D.good b i).scale r)
     (by change O.B y (r • z) = 0; rw [O.B.scale,e,mul_zero])
   change Short O y (r • z) g.val at h
   have gx : g.val D.x = D.x := h.slide.fixes (O.B.flip_zero (D.orth _ _))

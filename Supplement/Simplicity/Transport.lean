@@ -17,10 +17,9 @@ universe v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
-include hi
+variable [Finite K] [Finite V]
 
-theorem at_pivot (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
+theorem at_pivot (hi : 5 ≤ finrank K V) (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
     (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
     ∃ g ∈ elementary O, (∀ w, O.B x w = 0 → O.B z w = O.B y w → g w = w) ∧ g y = z := by
   have n : x ≠ 0 := fun e => zero_ne_one ((O.B.zero_left y).symm.trans (e ▸ p))
@@ -47,7 +46,9 @@ theorem at_pivot (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
   change j.symm (f y) = _
   exact (j.symm_apply_eq).mpr (by rw [e,hj,q,mul_one])
 
-variable {U : Submodule K V}
+section
+variable (hi : 5 ≤ finrank K V) {U : Submodule K V}
+include hi
 
 theorem independent (r : Room O U) (u : y ∉ U) (v : z ∉ U ⊔ K ∙ y)
     (l : ∀ w ∈ U, O.B z w = O.B y w) (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
@@ -75,45 +76,26 @@ theorem match_space (r : Room O U) (u : y ∉ U) (v : z ∉ U)
   · exact fun w m => j.symm_apply_eq.mpr ((gw w m).trans (jw w m).symm)
   exact j.symm_apply_eq.mpr (gy.trans jz.symm)
 
-theorem match_one (u : y ∉ (K ∙ w : Submodule K V)) (v : z ∉ (K ∙ w : Submodule K V))
-    (l : O.B z w = O.B y w) (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
-    ∃ g ∈ elementary O, g w = w ∧ g y = z := by
-  have h (t : V) (m : t ∈ (K ∙ w : Submodule K V)) : O.B z t = O.B y t := by
-    obtain ⟨c,rfl⟩ := mem_span_singleton.mp m
-    rw [O.B.scale,l,O.B.scale]
-  obtain ⟨g,m,k,e⟩ := match_space hi (room O (by have := size_line K w; omega)) u v h b a
-  exact ⟨g,m,k w (mem_span_singleton_self _),e⟩
-
 theorem singular (a : y ≠ 0) (b : z ≠ 0) (s : Singular O y) (t : Singular O z) :
     ∃ g ∈ elementary O, g y = z := by
-  obtain ⟨g,m,_,h⟩ := match_one (O := O) hi (w := 0) (y := y) (z := z)
-    (by rwa [span_zero_singleton,Submodule.mem_bot]) (by rwa [span_zero_singleton,Submodule.mem_bot])
-    (by rw [O.B.zero_right,O.B.zero_right]) (t.1.trans s.1.symm) (t.2.trans s.2.symm)
+  obtain ⟨g,m,_,h⟩ := match_space (O := O) hi
+    (room O (U := ⊥) (by rw [finrank_bot]; omega)) (y := y) (z := z)
+    (by rwa [mem_bot]) (by rwa [mem_bot])
+    (fun u l => by rw [mem_bot] at l; rw [l,O.B.zero_right,O.B.zero_right])
+    (t.1.trans s.1.symm) (t.2.trans s.2.symm)
   exact ⟨g,m,h⟩
 
-theorem match_two (f : V ≃ₗ[K] V) (i : f ∈ fullGroup O) (y z : V) :
-    ∃ g ∈ elementary O, g y = f y ∧ g z = f z := by
-  have first : ∃ g ∈ elementary O, g y = f y := by
-    by_cases n : y = 0
-    · exact ⟨1,(elementary O).one_mem,by rw [n,map_zero,map_zero]⟩
-    have t : f y ≠ 0 := (map_ne_zero_iff f f.injective).mpr n
-    obtain ⟨g,m,_,h⟩ := match_one (O := O) hi (w := 0) (y := y) (z := f y)
-      (by rwa [span_zero_singleton,Submodule.mem_bot]) (by rwa [span_zero_singleton,Submodule.mem_bot])
-      (by rw [O.B.zero_right,O.B.zero_right]) (i.1 _ _) (i.2 _)
-    exact ⟨g,m,h⟩
-  obtain ⟨g,m,h⟩ := first
-  by_cases n : z ∈ (K ∙ y : Submodule K V)
-  · obtain ⟨c,rfl⟩ := mem_span_singleton.mp n
-    exact ⟨g,m,h,by rw [map_smul,h,map_smul]⟩
-  have out (l : V ≃ₗ[K] V) : l z ∉ (K ∙ l y : Submodule K V) := by
-    intro e
-    obtain ⟨c,h⟩ := mem_span_singleton.mp e
-    exact n (mem_span_singleton.mpr ⟨c,l.injective ((map_smul l c y).trans h)⟩)
-  have j := inside O (contained O m)
-  have t := out g
-  rw [h] at t
-  obtain ⟨a,k,e,d⟩ := match_one (O := O) hi t (out f)
-    (by rw [i.1,←h,j.1]) (by rw [i.1,j.1]) (by rw [i.2,j.2])
-  exact ⟨a*g,(elementary O).mul_mem k m,(congrArg a h).trans e,d⟩
+theorem match_vector (f : V ≃ₗ[K] V) (i : f ∈ fullGroup O) (y : V) :
+    ∃ g ∈ elementary O, g y = f y := by
+  by_cases n : y = 0
+  · exact ⟨1,(elementary O).one_mem,by rw [n,map_zero,map_zero]⟩
+  obtain ⟨g,m,_,h⟩ := match_space (O := O) hi
+    (room O (U := ⊥) (by rw [finrank_bot]; omega)) (y := y) (z := f y)
+    (by rwa [mem_bot]) (by rw [mem_bot]; exact f.map_ne_zero_iff.mpr n)
+    (fun u l => by rw [mem_bot] at l; rw [l,O.B.zero_right,O.B.zero_right])
+    (i.1 _ _) (i.2 _)
+  exact ⟨g,m,h⟩
+
+end
 
 end QIso.Supplement.Simplicity

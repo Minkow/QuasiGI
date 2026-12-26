@@ -75,7 +75,7 @@ theorem Classical.natural [Finite K] [Finite V] (h : Classical K V J)
 
 open Separation in
 theorem Natural.perfect [Finite K] [Finite V] {T : Subgroup (V ≃ₗ[K] V)} (h : Natural T)
-    (high : 7 ≤ finrank K V) : Perfect (⊤ : Subgroup T) := by
+    (high : 5 ≤ finrank K V) : Perfect (⊤ : Subgroup T) := by
   rcases h with lin|⟨O,t⟩
   · rw [lin]
     exact perfect_subgroup (special_perfect (by omega))

@@ -1,11 +1,12 @@
 import Supplement.Simplicity.Transport
+import Supplement.SmallGeneration
 
 /-!
 # Translations generate the entire derived group
 
-For any small generator a, a product of translations can agree
-with a given isometry on the displacement plane of a. Their
-difference centralizes a.
+Short roots are translations. For a generator a with displacement
+on a line, a product of translations can agree with a given
+isometry on that line. Their difference centralizes a.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -40,22 +41,20 @@ theorem normal_elementary (O : Model K V) :
         ⟨normal_derived f d,_,nz,s.image f.property,u.move f.property⟩)
     exact stable m
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
 include hi
 
-theorem centralize (a : fullGroup O) (m : Small a.val) (b : fullGroup O) :
+theorem centralize (a : fullGroup O) (m : Isometry.Line a.val) (b : fullGroup O) :
     ∃ c : fullGroup O, c.val ∈ elementary O ∧ ⁅a,b⁆ = ⁅a,c⁆ := by
-  obtain ⟨u,v,s⟩ := m
-  obtain ⟨r,j,e,k⟩ := match_two hi b.val b.property u v
+  obtain ⟨u,s⟩ := m
+  obtain ⟨r,j,e⟩ := match_vector hi b.val b.property u
   let c : fullGroup O := ⟨r,inside O (contained O j)⟩
   let d := c⁻¹ * b
-  have fixed (z : V) (l : z ∈ plane K u v) : d.val z = z := by
+  have fixed (z : V) (l : z ∈ (K ∙ u : Submodule K V)) : d.val z = z := by
     apply (inverse_fixes c b z).mpr
-    obtain ⟨x,mx,y,my,rfl⟩ := Submodule.mem_sup.mp l
-    obtain ⟨a,rfl⟩ := mem_span_singleton.mp mx
-    obtain ⟨w,rfl⟩ := mem_span_singleton.mp my
+    obtain ⟨t,rfl⟩ := mem_span_singleton.mp l
     change b.val _ = r _
-    rw [map_add,map_add,map_smul,map_smul,map_smul,map_smul,e,k]
+    rw [map_smul,map_smul,e]
   have t : Commute a d := by
     apply Isometry.commute
     intro x y
@@ -69,12 +68,22 @@ theorem generates (O : Model K V) : elementary O = Recognition.Derived O := by
   rw [←map_subtype_commutator,Subgroup.map_le_iff_le_comap]
   let L := (elementary O).comap (fullGroup O).subtype
   letI : L.Normal := normal_elementary O
-  apply commutator_from_generators (Isometry.generates O)
+  apply commutator_from_generators (Isometry.basic_generates O)
   intro a m b _
+  let π := QuotientGroup.mk' L
+  rcases m with m|⟨x,y,n,s,t,h,r⟩
+  case inr =>
+    have i := (short_derived hi s t h).mem r
+    have e : a ∈ L := Subgroup.subset_closure
+      (show a.val ∈ generators O from ⟨i,x,n,s,y,0,h,r.slide⟩)
+    apply (commute_mod L _ _).mpr
+    have k : π a = 1 := (QuotientGroup.eq_one_iff _).mpr e
+    change Commute (π a) (π b)
+    rw [k]
+    exact Commute.one_left _
   obtain ⟨r,t,e⟩ := centralize hi a m b
   rw [e]
   apply (commute_mod L _ _).mpr
-  let π := QuotientGroup.mk' L
   have z : π r = 1 := (QuotientGroup.eq_one_iff _).mpr t
   change Commute (π a) (π r)
   rw [z]

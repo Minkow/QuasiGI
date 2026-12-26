@@ -47,7 +47,7 @@ theorem linear_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, R
   letI := Implementer.finiteLinear K V
   exact (graph_cost _ h).trans (Nat.mul_le_mul_left _ ((field_units T).trans (matrix_order T)))
 
-variable (O : Model K V) (hi : 7 ≤ finrank K V)
+variable (O : Model K V) (hi : 5 ≤ finrank K V)
 include hi
 
 theorem similitudes :
@@ -93,7 +93,7 @@ theorem semi_bound :
   letI := Implementer.finiteLinear K V
   exact (field_units (Recognition.Derived O)).trans (Nat.mul_le_mul_left _ (similitudes O hi))
 
-theorem from_seven :
+theorem from_five :
     Nat.card (MulAut (Projectivization (fullGroup O))) ≤
       3 * (Nat.card Kˣ * Nat.card (fullGroup O)) := by
   letI := Implementer.finiteLinear K V
@@ -135,7 +135,7 @@ theorem polar_order :
     have h : Nat.card K - 1 + 1 = Nat.card K := by omega
     nlinarith
   have m : Nat.card (fullGroup O) ≤ Nat.card O.B.iso := card_le_of_le inf_le_left
-  have r := from_seven O hi
+  have r := from_five O hi
   rw [←mul_assoc] at r
   have h := Nat.pow_le_pow_left (r.trans (Nat.mul_le_mul a m)) 2
   rw [mul_pow,←pow_mul] at h

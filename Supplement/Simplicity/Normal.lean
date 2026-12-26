@@ -17,7 +17,7 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
   (N : Subgroup (group O)) [N.Normal]
 include hi
 
@@ -29,7 +29,7 @@ theorem walk {G : Type u} [Group G] (C : Cover (group O) G)
   have both : ∃ Z : PolarPoint O, X ≠ Z ∧ Z ≠ Y ∧
       (Orth U W ↔ Orth X Z) ∧ (Orth U W ↔ Orth Z Y) := by
     by_cases l : Orth U W
-    · obtain ⟨Z,i,j,h,t⟩ := common_orthogonal hi X Y
+    · obtain ⟨Z,i,j,h,t⟩ := common_orthogonal hi e
       exact ⟨Z,i,j.symm,iff_of_true l h,iff_of_true l t.flip⟩
     obtain ⟨Z,i,j⟩ := common_opposite hi e
     exact ⟨Z,nonorth_ne i,(nonorth_ne j).symm,iff_of_false l i,

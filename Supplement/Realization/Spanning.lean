@@ -36,6 +36,18 @@ theorem singular_span [Finite K] [Finite V] (O : Model K V) (hi : 5 ≤ finrank 
 theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 7 ≤ finrank K V) :
     Spanning (polar O hi) := singular_span O (by omega)
 
+theorem separates_vectors [Finite K] [Finite V] {O : Model K V} {z : V}
+    (hi : 7 ≤ finrank K V)
+    (t : ∀ x, Vertex (polar O hi) x → O.B x z = 0) : z = 0 := by
+  have p (x : V) (m : Singular O x) : O.B z x = 0 := by
+    by_cases n : x = 0
+    · rw [n,O.B.zero_right]
+    exact O.B.flip_zero (t x ⟨m,n⟩)
+  apply O.B.reg
+  intro w
+  obtain ⟨x,y,r,a,b,c,rfl⟩ := polar_spans O hi w
+  rw [O.B.sub_right,O.B.add,p _ a,p _ b,p _ c,add_zero,sub_zero]
+
 variable {S : Cone K V} {T : Cone K W} {f : JoinMap S T}
 
 omit [Module K W] in

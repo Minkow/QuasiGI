@@ -1,5 +1,4 @@
 import Supplement.Faces.Swing
-import Supplement.Recognition.Closure
 
 /-!
 # One orbit with three residual coordinates
@@ -33,8 +32,8 @@ theorem outside_pair (a : Extends O W x) (b : Extends O W y)
     have f := plane_size K x y
     omega
   obtain ⟨v,h,n⟩ := Set.not_subset.mp d
-  have mx : x ∈ L := Submodule.mem_sup_right (plane_L K _ _)
-  have my : y ∈ L := Submodule.mem_sup_right (plane_R K _ _)
+  have mx : x ∈ L := Submodule.mem_sup_right (Submodule.mem_sup_left (mem_span_singleton_self _))
+  have my : y ∈ L := Submodule.mem_sup_right (Submodule.mem_sup_right (mem_span_singleton_self _))
   have t : ∃ r ∈ D, r ∉ L ∧ O.B r x ≠ 0 := by
     by_cases c : O.B v x = 0
     · refine ⟨v+y,D.add_mem h b.orth,fun e => n ?_,by rw [O.B.add_left,c,zero_add]; exact k⟩
@@ -50,7 +49,7 @@ theorem outside_pair (a : Extends O W x) (b : Extends O W y)
   simpa only [add_sub_cancel_right,inv_smul_smul₀ nc] using
     L.smul_mem c⁻¹ (L.sub_mem m (L.smul_mem j mx))
 
-theorem swing (hi : 7 ≤ finrank K V) (a : Extends O W x) (b : Extends O W y)
+theorem swing (hi : 5 ≤ finrank K V) (a : Extends O W x) (b : Extends O W y)
     (room : 2 * finrank K W + 3 ≤ finrank K V) : Swing O W x y := by
   by_cases k : O.B y x = 0
   · exact across hi a b (O.B.flip_zero k)
@@ -63,7 +62,7 @@ theorem swing (hi : 7 ≤ finrank K V) (a : Extends O W x) (b : Extends O W y)
       refine ⟨?_,?_,(perp O.B W).sub_mem p ((perp O.B W).smul_mem _ b.orth)⟩
       · intro l
         exact o (Submodule.mem_sup.mpr ⟨_,l,_,(plane K x y).smul_mem c
-          (plane_R K _ _),sub_add_cancel _ _⟩)
+          (Submodule.mem_sup_right (mem_span_singleton_self _)),sub_add_cancel _ _⟩)
       rw [sub_eq_add_neg,←neg_smul]
       exact s.add (b.good.scale _) (by rw [O.B.scale,t,mul_zero])
     exact (across hi a d (O.B.flip_zero (by rw [O.B.sub_left,h,m,sub_self]))).trans

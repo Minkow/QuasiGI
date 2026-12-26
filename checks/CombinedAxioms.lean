@@ -78,7 +78,7 @@ example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 7 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
-example {T : Type v} [Group T] (h : ClassicalFrom 7 T) :
+example {T : Type v} [Group T] (h : ClassicalFrom 5 T) :
     IsSolvable (Factors.Out T) := h.solvable
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
@@ -135,7 +135,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
-    ¬ ClassicalFrom 7 G → IsSolvable (Factors.Out G) := a G
+    ¬ ClassicalFrom 5 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
@@ -185,12 +185,12 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     ∃ x y : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)), Subgroup.closure {x,y} = ⊤ :=
   (LinearImage.model h).pair
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-    {O : Polar.Model K V} (h : 7 ≤ Module.finrank K V) :
+    {O : Polar.Model K V} (h : 5 ≤ Module.finrank K V) :
     IsSimpleGroup (Projectivization (fullGroup O)) := Simplicity.polar_simple h O
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     (h : 2 ≤ Module.finrank K V) (t : 2 < Module.finrank K V ∨ 3 < Nat.card K) :
     IsSimpleGroup (Realization.LinearQuotient K V) := Simplicity.linear_simple h t
-example {G : Type v} [Group G] (h : ClassicalFrom 7 G) : IsSimpleGroup G := h.simple
+example {G : Type v} [Group G] (h : ClassicalFrom 5 G) : IsSimpleGroup G := h.simple
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     {O : Polar.Model K V}
     (h : 7 ≤ Module.finrank K V) :
@@ -222,11 +222,25 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := Outer.classical_series r hi
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
-    (hi : 7 ≤ Module.finrank K V) :
+    (hi : 5 ≤ Module.finrank K V) :
     derivedSeries (Factors.Out (Projectivization J)) 5 = ⊥ := Outer.classical_five r hi
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-    (O : Polar.Model K V) (hi : 7 ≤ Module.finrank K V) :
+    (O : Polar.Model K V) (hi : 5 ≤ Module.finrank K V) :
     (Faces.semi O).index ≤ 3 := Faces.index hi O
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    (O : Polar.Model K V) (hi : 5 ≤ Module.finrank K V) :
+    Nat.card (MulAut (Projectivization (fullGroup O))) ≤
+      3 * (Nat.card Kˣ * Nat.card (fullGroup O)) := Index.from_five O hi
+example {K V W : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    [AddCommGroup W] [Module K W] [Finite W] {O : Polar.Model K V} {D : Polar.Model K W}
+    {G : Type u} [Group G] {C : Recognition.Cover (Recognition.Derived O) G}
+    {E : Recognition.Cover (Recognition.Derived D) G}
+    {e : Recognition.PolarPoint O ≃ Recognition.PolarPoint D}
+    (lo : 5 ≤ Module.finrank K V) (hi : 5 ≤ Module.finrank K W)
+    (m : Recognition.Matches (Recognition.polarAction C) (Recognition.polarAction E) e)
+    (t : Recognition.Collineation e) :
+    ∃ A : Coordinates K V K W, ∀ x, x ≠ 0 → Recognition.Singular O x →
+      AffinePolar.Link e x (A.e x) := AffinePolar.matched lo hi m t
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : RepresentationInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
 example (p : ℕ) (old : NonalternatingInput.{v} p) : RepresentationInput.{v} p := old.restrict
@@ -466,6 +480,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Recognition.index_step, `QIso.Supplement.Simplicity.match_space,
     `QIso.Supplement.Recognition.ordinary_ne_polar,
     `QIso.Supplement.Recognition.orth_forward, `QIso.Supplement.Recognition.between_iff,
+    `QIso.Supplement.Recognition.tangent, `QIso.Supplement.Recognition.sweep_step,
     `QIso.Supplement.Recognition.Collineation.field, `QIso.Supplement.Recognition.unit_count,
     `QIso.Supplement.Recognition.Collineation.dim, `QIso.Supplement.Recognition.Collineation.half,
     `QIso.Supplement.Recognition.marked_half, `QIso.Supplement.Recognition.unitary_width,
@@ -474,15 +489,22 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.MatrixAutomorphismInput])
   inspect `QIso.Supplement.Recognition.identify true [`QIso.Supplement.Recognition.common_quotient]
     (external ++ [`QIso.Supplement.SimpleImage, `QIso.Supplement.RowIdentification])
-  let realization := [`QIso.Supplement.Realization.linear_case,
+  let affine := [`QIso.Supplement.AffinePolar.matched, `QIso.Supplement.AffinePolar.coordinates,
+    `QIso.Supplement.AffinePolar.Rays.field, `QIso.Supplement.AffinePolar.Rays.multiplier,
+    `QIso.Supplement.AffinePolar.Fixed.scalar, `QIso.Supplement.AffinePolar.Graph.unique,
+    `QIso.Supplement.AffinePolar.Calibrated.at_edge, `QIso.Supplement.AffinePolar.Calibrated.open_chart,
+    `QIso.Supplement.AffinePolar.Translates.additive, `QIso.Supplement.AffinePolar.translates,
+    `QIso.Supplement.ProjectiveLine.translation_law, `QIso.Supplement.Recognition.test_pair,
+    `QIso.Supplement.Recognition.perp_span, `QIso.Supplement.PolarPair.residual_slide]
+  inspect `QIso.Supplement.AffinePolar.matched true affine.tail (retired ++ external)
+  let realization := affine ++ [`QIso.Supplement.Realization.linear_case,
     `QIso.Supplement.Realization.ordinary_joins, `QIso.Supplement.Realization.polar_case,
     `QIso.Supplement.Realization.transpose_generator, `QIso.Supplement.Realization.dual_generated,
     `QIso.Supplement.Realization.Lift.triangle, `QIso.Supplement.Realization.compare_choices,
     `QIso.Supplement.Realization.compatible_sum, `QIso.Supplement.Realization.Lifted.on_line,
-    `QIso.Supplement.Realization.Lifted.field, `QIso.Supplement.Realization.level_connected,
-    `QIso.Supplement.Realization.pairing_rule, `QIso.Supplement.Realization.extend_lift,
-    `QIso.Supplement.Realization.Implements.induces, `QIso.Supplement.Realization.rectangle_radical,
-    `QIso.Supplement.Recognition.realize_singular, `QIso.Supplement.Realization.polar_induces]
+    `QIso.Supplement.Realization.Lifted.field, `QIso.Supplement.Realization.Implements.induces,
+    `QIso.Supplement.AffinePolar.Models.compare, `QIso.Supplement.AffinePolar.Models.derived,
+    `QIso.Supplement.AffinePolar.Models.quadratic, `QIso.Supplement.Realization.polar_induces]
   inspect `QIso.Supplement.Realization.generators true realization
     (external ++ [`QIso.Supplement.MatrixAutomorphismInput, `QIso.Supplement.SimpleImage])
   let projective := recognition ++ realization ++ [`QIso.Supplement.recognize_rows,
@@ -504,10 +526,14 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Simplicity.transitive, `QIso.Supplement.Simplicity.common_opposite,
     `QIso.Supplement.Simplicity.common_orthogonal, `QIso.Supplement.Simplicity.concentrated,
     `QIso.Supplement.Simplicity.triple, `QIso.Supplement.Simplicity.generates,
-    `QIso.Supplement.Simplicity.match_two, `QIso.Supplement.Simplicity.at_pivot,
+    `QIso.Supplement.Simplicity.match_vector, `QIso.Supplement.Simplicity.at_pivot,
     `QIso.Supplement.Simplicity.long, `QIso.Supplement.Isometry.perfect,
-    `QIso.Supplement.Simplicity.mixed, `QIso.Supplement.Simplicity.seeing,
-    `QIso.Supplement.Recognition.polar_pairs, `QIso.Supplement.Realization.singular_span]
+    `QIso.Supplement.Simplicity.centralize, `QIso.Supplement.Simplicity.seeing,
+    `QIso.Supplement.Simplicity.deep, `QIso.Supplement.Simplicity.deep_short,
+    `QIso.Supplement.Simplicity.deep_long, `QIso.Supplement.Simplicity.commutator_long,
+    `QIso.Supplement.Isometry.basic_generates, `QIso.Supplement.Isometry.reduce_two,
+    `QIso.Supplement.Isometry.alternating.shiftable, `QIso.Supplement.Isometry.displacement_pair,
+    `QIso.Supplement.Recognition.polar_pairs, `QIso.Supplement.AffinePolar.central]
   let linearSimple := [`QIso.Supplement.Simplicity.linear_simple,
     `QIso.Supplement.Simplicity.nonidentity, `QIso.Supplement.Simplicity.linear_kernel,
     `QIso.Supplement.SL.central, `QIso.Supplement.Simplicity.simple_of_kernel]
@@ -517,7 +543,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (retired ++ external ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.PolarPair.derived_pair])
   inspect `QIso.Supplement.Simplicity.linear_simple true linearSimple.tail
     (retired ++ external ++ [`QIso.Supplement.SL.kernel])
-  let polarPairs := [`QIso.Supplement.Simplicity.generates, `QIso.Supplement.Simplicity.match_two,
+  let polarPairs := [`QIso.Supplement.Simplicity.generates, `QIso.Supplement.Simplicity.match_vector,
     `QIso.Supplement.PolarPair.pair_chart, `QIso.Supplement.PolarPair.maximal_chart,
     `QIso.Supplement.FullDegree.scalar_formula, `QIso.Supplement.PolarPair.residual_slide,
     `QIso.Supplement.PolarPair.Packet.tail_visible, `QIso.Supplement.PolarPair.Packet.split_visible,
@@ -587,8 +613,12 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Faces.index, `QIso.Supplement.Faces.relative, `QIso.Supplement.Faces.count,
     `QIso.Supplement.Faces.Label.matches, `QIso.Supplement.Faces.coatom, `QIso.Supplement.Faces.two,
     `QIso.Supplement.Faces.among_three, `QIso.Supplement.Faces.outside_pair,
-    `QIso.Supplement.Simplicity.centralize, `QIso.Supplement.Simplicity.mixed,
+    `QIso.Supplement.AffinePolar.Models.carries, `QIso.Supplement.AffinePolar.Models.full,
     `QIso.Supplement.Simplicity.seeing, `QIso.Supplement.Recognition.index_step,
+    `QIso.Supplement.Recognition.sweep_step, `QIso.Supplement.Recognition.sweep_bound,
+    `QIso.Supplement.Recognition.partners, `QIso.Supplement.Recognition.opposite_test,
+    `QIso.Supplement.Recognition.tangent, `QIso.Supplement.FullDegree.binary_zero,
+    `QIso.Supplement.Recognition.free_scalar, `QIso.Supplement.Isometry.separated,
     `QIso.Supplement.Outer.classical_series, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.Outer.direct_series, `QIso.Supplement.Outer.field_comm,
     `QIso.Supplement.Outer.fixed_pairing, `QIso.Supplement.Outer.Implements.multiplier,
@@ -763,7 +793,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.FullDegree.orbit, `QIso.Supplement.FullDegree.wide_shell,
      `QIso.Supplement.Index.Isometric.count_chart] (retired ++ external)
   let polarOrders := lowPolar ++ [`QIso.Supplement.Faces.index, `QIso.Supplement.PolarIndex.direct,
-    `QIso.Supplement.Index.semi_bound, `QIso.Supplement.Index.from_seven,
+    `QIso.Supplement.Index.semi_bound, `QIso.Supplement.Index.from_five,
     `QIso.Supplement.PolarIndex.aut_margin, `QIso.Supplement.Index.polar_order,
     `QIso.Supplement.Index.least, `QIso.Supplement.PolarIndex.minimum,
     `QIso.Supplement.Index.Isometric.lower, `QIso.Supplement.PolarIndex.null,
@@ -916,7 +946,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS permutation bounds from dimension seven, binary refinements, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS simplicity from dimension five, outer groups from dimension five, affine coordinates from dimension five, permutation bounds from dimension seven, binary refinements, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do

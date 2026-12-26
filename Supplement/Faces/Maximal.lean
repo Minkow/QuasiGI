@@ -17,15 +17,15 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
-  {G : Type u} [Group G] (C E : Cover (Derived O) G)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
+  {G : Type u} [Group G] (C E : Cover (Recognition.Derived O) G)
 include hi
 
 theorem coatom (X : PolarPoint O) :
     IsCoatom ((stab (polarAction C) X).comap E.π) := by
-  let F (g : Derived O) := polarAction C (E.π g) X
+  let F (g : Recognition.Derived O) := polarAction C (E.π g) X
   let A := (stab (polarAction C) X).comap E.π
-  have law (a b : Derived O) : a⁻¹*b ∈ A ↔ F a = F b := by
+  have law (a b : Recognition.Derived O) : a⁻¹*b ∈ A ↔ F a = F b := by
     rw [Subgroup.mem_comap,map_mul,map_inv,stab_iff]
   constructor
   · obtain ⟨Y,o⟩ := opposite X
@@ -37,7 +37,7 @@ theorem coatom (X : PolarPoint O) :
   intro B h
   obtain ⟨g,m,n⟩ := Set.not_subset.mp (not_le_of_gt h)
   have k : X ≠ F g := fun p => n p.symm
-  have step {a b : Derived O} (t : a ∈ B) (l : F a = F b) : b ∈ B := by
+  have step {a b : Recognition.Derived O} (t : a ∈ B) (l : F a = F b) : b ∈ B := by
     simpa only [mul_inv_cancel_left] using B.mul_mem t (h.le ((law _ _).mpr l))
   apply top_unique
   intro b _
@@ -52,7 +52,7 @@ theorem coatom (X : PolarPoint O) :
   exact step (B.mul_mem w m) (by unfold F; rw [map_mul,map_mul,Equiv.Perm.mul_apply]; exact t)
 
 omit [Finite K] [Finite V] hi in
-def hold (O : Model K V) (U : Submodule K V) : Subgroup (Derived O) where
+def hold (O : Model K V) (U : Submodule K V) : Subgroup (Recognition.Derived O) where
   carrier := {g | push g U = U}
   one_mem' := push_one O U
   mul_mem' {g f} h k := by
@@ -71,7 +71,7 @@ theorem proper (t : Totally O U) (n : U ≠ ⊥) : hold O U ≠ ⊤ := by
   obtain ⟨c,b,f,h⟩ := O.adjust s.1 s.2 p
   have k : y+c•x ≠ 0 := fun e => one_ne_zero (b.symm.trans (by rw [e,O.B.zero_left]))
   obtain ⟨g,l,w⟩ := Simplicity.singular hi r k s ⟨f,h⟩
-  let a : Derived O := ⟨g,Simplicity.contained O l⟩
+  let a : Recognition.Derived O := ⟨g,Simplicity.contained O l⟩
   intro eq
   have v : push a U = U := show a ∈ hold O U by rw [eq]; trivial
   have i := pushed a m

@@ -18,17 +18,17 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable {G : Type u} [Group G] {C D E : Cover (Derived O) G}
+variable {G : Type u} [Group G] {C D E : Cover (Recognition.Derived O) G}
 
-structure Label (E C : Cover (Derived O) G) (U : Submodule K V) : Prop where
+structure Label (E C : Cover (Recognition.Derived O) G) (U : Submodule K V) : Prop where
   total : Totally O U
   size : finrank K U = 1 ∨ 2 * finrank K U ≤ finrank K V ∧ finrank K V ≤ 2 * finrank K U + 1
   at_point : ∃ X, (stab (polarAction C) X).comap E.π = hold O U
 
-variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
 include hi
 
-theorem label [Finite G] (E C : Cover (Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p] :
+theorem label [Finite G] (E C : Cover (Recognition.Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ U, Label E C U := by
   letI := Implementer.finiteLinear K V
   obtain ⟨P,_,_⟩ := spare O ⊥ (by rw [finrank_bot]; omega)

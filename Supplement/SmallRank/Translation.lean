@@ -1,4 +1,4 @@
-import Supplement.PolarPair.Growth
+import Supplement.PolarPair.Available
 
 /-!
 # Translations without a spare plane

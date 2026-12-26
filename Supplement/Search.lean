@@ -1,6 +1,7 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.Threshold.Primitive
 import Supplement.Index.Residual
+import Supplement.Sections.Cover
 
 /-!
 # From finite group inputs to the frozen search specification
@@ -29,6 +30,10 @@ namespace Inputs
 theorem of_simple_order (size : OrderInput.{v}) (two : PairInput.{v})
     (out : SchreierInput.{v}) (rest : SimpleOrderInput.{v}) :
     Inputs.{v} := ⟨size,two,out,fun p _ => rest.bound p⟩
+
+theorem of_sections (size : OrderInput.{v}) (two : PairInput.{v})
+    (out : SchreierInput.{v}) (cover : SectionCover.{v}) : Inputs.{v} :=
+  of_simple_order size two out (cover.order two)
 
 theorem of_linear_order (size : OrderInput.{v}) (two : PairInput.{v})
     (out : SchreierInput.{v}) (rest : ∀ p : ℕ, [Fact p.Prime] → LinearOrderInput.{v} p) :

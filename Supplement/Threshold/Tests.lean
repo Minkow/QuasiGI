@@ -37,12 +37,15 @@ theorem Test.transport {U : Type*} [Group U] [Nontrivial U] (h : Test T) (e : T 
   rw [←Nat.card_congr (MulAut.congr e).toEquiv,←leastIndex_iso e,MulEquiv.orderOf_eq]
   exact l
 
-theorem Square.test [Finite T] [IsSimpleGroup T] (h : Square T)
-    (two : PairGeneration.{v}) (na : Nonabelian T) : Test T := by
+theorem Square.of_bound (h : Square T) (b : Nat.card (MulAut T) ≤ Nat.card T ^ 2) : Test T := by
   obtain ⟨t,l⟩ := h
-  have a := (Index.aut_two two na).trans (Nat.pow_le_pow_left l 2)
+  have a := b.trans (Nat.pow_le_pow_left l 2)
   rw [←pow_mul] at a
   exact ⟨t,a⟩
+
+theorem Square.test [Finite T] [IsSimpleGroup T] (h : Square T)
+    (two : PairGeneration.{v}) (na : Nonabelian T) : Test T :=
+  h.of_bound (Index.aut_two two na)
 
 theorem square_of_order (h : OrderTest T) : Square T := by
   rcases h with a|⟨t,a⟩

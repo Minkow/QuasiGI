@@ -25,11 +25,12 @@ theorem SLImage.classical (c : SLImage T) (na : Diagonal.Nonabelian T) :
   exact ⟨K,Fin n → K,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,⊤,.linear,Nat.zero_le _,⟨e⟩⟩
 
-theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGeneration.{v})
+theorem ClassicalFrom.split (c : ClassicalFrom 0 T)
+    (b : Nat.card (MulAut T) ≤ Nat.card T ^ 2)
     (na : Diagonal.Nonabelian T) : SLImage T ∨ LargeClassical T ∨ Threshold.Test T := by
   obtain ⟨K,V,_,_,_,_,_,J,r,_,⟨e⟩⟩ := c
   by_cases z : finrank K V ≤ 6
-  · exact (LowPolar.low e r z na).imp id (fun w => Or.inr (w.test two na))
+  · exact (LowPolar.low e r z na).imp id (fun w => Or.inr (w.of_bound b))
   have h : 7 ≤ finrank K V := by omega
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
@@ -45,7 +46,11 @@ theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGenerati
   have l : leastIndex T ≤ Threshold.height (1 : T) := le_trans (le_max_left _ _) (le_max_right _ _)
   by_cases d : 9 ≤ finrank K V
   · exact ⟨1,(PolarIndex.direct d (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
-  apply Threshold.Square.test _ two na
+  apply Threshold.Square.of_bound _ b
   exact ⟨1,(PolarIndex.medium h (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
+
+theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGeneration.{v})
+    (na : Diagonal.Nonabelian T) : SLImage T ∨ LargeClassical T ∨ Threshold.Test T :=
+  c.split (Index.aut_two two na) na
 
 end QIso.Supplement

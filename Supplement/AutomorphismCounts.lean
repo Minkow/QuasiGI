@@ -76,9 +76,9 @@ theorem aut_log (G : Type v) [Group G] [Finite G] :
   exact n.trans (Nat.pow_le_pow_right Nat.card_pos
     (Nat.le_log_of_pow_le (by decide) short'))
 
-theorem aut_two [IsSimpleGroup G] (two : Factors.PairGeneration.{v}) (na : Nonabelian G) :
+theorem aut_pair (h : ∃ x y : G, closure {x,y} = ⊤) :
     Nat.card (MulAut G) ≤ Nat.card G ^ 2 := by
-  obtain ⟨x,y,gen⟩ := two G na
+  obtain ⟨x,y,gen⟩ := h
   let j (e : MulAut G) := (e x,e y)
   rw [sq,←Nat.card_prod]
   apply Nat.card_le_card_of_injective j
@@ -90,5 +90,9 @@ theorem aut_two [IsSimpleGroup G] (two : Factors.PairGeneration.{v}) (na : Nonab
   · exact congrArg Prod.fst h
   obtain rfl : a = y := ha
   exact congrArg Prod.snd h
+
+theorem aut_two [IsSimpleGroup G] (two : Factors.PairGeneration.{v}) (na : Nonabelian G) :
+    Nat.card (MulAut G) ≤ Nat.card G ^ 2 :=
+  aut_pair (two G na)
 
 end QIso.Supplement.Index

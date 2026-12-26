@@ -183,6 +183,9 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     {O : Polar.Model K V}
     (h : 9 ≤ Module.finrank K V) :
     ∃ x y : Projectivization (fullGroup O), Subgroup.closure {x,y} = ⊤ := PolarPair.pair h
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J) (h : 9 ≤ Module.finrank K V) :
+    ∃ x y : Derived J, Subgroup.closure {x,y} = ⊤ := r.derived_pair h
 example {G : Type v} [Group G] (l : ClassicalFrom 9 G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example {G : Type v} [Group G] (l : LargeClassical G) :
@@ -485,12 +488,13 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Simplicity.nonidentity, `QIso.Supplement.Simplicity.linear_kernel,
     `QIso.Supplement.SL.central, `QIso.Supplement.Simplicity.simple_of_kernel]
   inspect `QIso.Supplement.ClassicalFrom.simple true (polarSimple ++ linearSimple)
-    (retired ++ external ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.PolarPair.simple_quotient])
+    (retired ++ external ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.PolarPair.derived_pair])
   inspect `QIso.Supplement.Simplicity.polar_simple true polarSimple.tail
-    (retired ++ external ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.PolarPair.simple_quotient])
+    (retired ++ external ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.PolarPair.derived_pair])
   inspect `QIso.Supplement.Simplicity.linear_simple true linearSimple.tail
     (retired ++ external ++ [`QIso.Supplement.SL.kernel])
-  let polarPairs := polarSimple ++ [`QIso.Supplement.PolarPair.pair_chart, `QIso.Supplement.PolarPair.maximal_chart,
+  let polarPairs := [`QIso.Supplement.Simplicity.generates, `QIso.Supplement.Simplicity.match_two,
+    `QIso.Supplement.PolarPair.pair_chart, `QIso.Supplement.PolarPair.maximal_chart,
     `QIso.Supplement.FullDegree.scalar_formula, `QIso.Supplement.PolarPair.residual_slide,
     `QIso.Supplement.PolarPair.Packet.hit_E, `QIso.Supplement.PolarPair.Packet.hit_F,
     `QIso.Supplement.PolarPair.packet, `QIso.Supplement.PolarPair.three_norms,
@@ -507,11 +511,17 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarPair.Packet.negative, `QIso.Supplement.PolarPair.Packet.gets_central,
     `QIso.Supplement.PolarPair.read_extra, `QIso.Supplement.PolarPair.Packet.points,
     `QIso.Supplement.PolarPair.FullAt.escape, `QIso.Supplement.PolarPair.everywhere,
-    `QIso.Supplement.PolarPair.Packet.criterion, `QIso.Supplement.PolarPair.simple_quotient]
-  inspect `QIso.Supplement.PolarPair.pair true polarPairs (retired ++ external)
-  let classicalPairs := polarPairs ++ [`QIso.Supplement.PolarPair.pair, `QIso.Supplement.LinearImage.model,
+    `QIso.Supplement.PolarPair.Packet.criterion, `QIso.Supplement.PolarPair.by_points,
+    `QIso.Supplement.PolarPair.FullAt.contains]
+  let pairFree := retired ++ external ++ [`QIso.Supplement.Simplicity.polar_simple,
+    `QIso.Supplement.Simplicity.linear_simple, `QIso.Supplement.ClassicalFrom.simple,
+    `QIso.Supplement.PolarPair.simple_quotient, `QIso.Supplement.Simplicity.central_kernel]
+  inspect `QIso.Supplement.PolarPair.derived_pair true polarPairs pairFree
+  inspect `QIso.Supplement.PolarPair.pair true polarPairs pairFree
+  let classicalPairs := polarPairs ++ [`QIso.Supplement.PolarPair.derived_pair, `QIso.Supplement.LinearImage.special,
     `QIso.Supplement.Classical.presentation, `QIso.Supplement.SL.pair]
-  inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs (retired ++ external)
+  inspect `QIso.Supplement.Classical.derived_pair true classicalPairs pairFree
+  inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -813,7 +823,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -877,6 +887,8 @@ run_cmd do
 #print axioms QIso.Supplement.Simplicity.linear_simple
 #print axioms QIso.Supplement.Simplicity.polar_simple
 #print axioms QIso.Supplement.ClassicalFrom.simple
+#print axioms QIso.Supplement.Classical.derived_pair
+#print axioms QIso.Supplement.PolarPair.derived_pair
 #print axioms QIso.Supplement.PolarPair.pair
 #print axioms QIso.Supplement.ClassicalFrom.pair
 #print axioms QIso.Supplement.LargeClassical.pair

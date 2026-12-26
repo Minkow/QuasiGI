@@ -1,7 +1,7 @@
 import Supplement.PolarPair.SignTransport
-import Supplement.PolarPair.Witness
+import Supplement.PolarPair.Criterion
 import Supplement.PolarIndex.Plane
-import Supplement.Simplicity.Polar
+import Supplement.LinearPair.Quotients
 
 /-!
 # Two generators in dimension at least nine
@@ -39,9 +39,8 @@ theorem start (H : Subgroup (V ≃ₗ[K] V)) (C : Chart O n)
 theorem pair_chart [Finite K] [Finite V]
     (C : Chart O n) (m : 4 ≤ n) (hi : 9 ≤ finrank K V) (few : finrank K C.W ≤ 2)
     (ani : Anisotropic C) :
-    ∃ a b : Projectivization (fullGroup O), Subgroup.closure {a,b} = ⊤ := by
+    ∃ a b : Recognition.Derived O, Subgroup.closure {a,b} = ⊤ := by
   letI := Fintype.ofFinite K
-  letI := Simplicity.polar_simple hi O
   obtain ⟨B⟩ := packet C m hi few ani
   obtain ⟨u,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
   have ik : site m 0 ≠ site m 2 := apart m (by decide)
@@ -50,7 +49,7 @@ theorem pair_chart [Finite K] [Finite V]
   have c := cyclic (by omega : 2 ≤ n)
   have t : finRotate n (site m 0) = site m 1 := successor m (by decide)
   by_cases sq : (u : K)^2 = 4
-  · apply B.criterion a B.second_mem
+  · apply B.criterion hi a B.second_mem
     intro H h y
     obtain ⟨d,x⟩ := B.separate y
     have root := B.elementary w h d x
@@ -63,18 +62,23 @@ theorem pair_chart [Finite K] [Finite V]
         exact Rotation.twice (first_edge m) gen sq root
       exact root_at _ _ t
     exact ⟨l,(H.mul_mem_cancel_left (l (BlockTest.move K (first_edge m) 1))).mp x⟩
-  apply B.criterion a ((Recognition.Derived O).mul_mem
+  apply B.criterion hi a ((Recognition.Derived O).mul_mem
     (linear_mem C (by omega) (Rotation.rot (first_edge m).symm (u : K))) B.mem)
   intro H h y
   obtain ⟨r,b⟩ := B.regular u sq y
   exact ⟨start H C (Rotation.cycle c (away m) w h t (successor m (by decide))
     ik e gen sq (first_edge m) r),b⟩
 
-theorem pair [Finite K] [Finite V]
+theorem derived_pair [Finite K] [Finite V]
     (hi : 9 ≤ finrank K V) :
-    ∃ a b : Projectivization (fullGroup O), Subgroup.closure {a,b} = ⊤ := by
+    ∃ a b : Recognition.Derived O, Subgroup.closure {a,b} = ⊤ := by
   obtain ⟨n,C,few,ani⟩ := maximal_chart O
   have r := C.rank
   exact pair_chart C (by omega) hi few ani
+
+theorem pair [Finite K] [Finite V] (hi : 9 ≤ finrank K V) :
+    ∃ a b : Projectivization (fullGroup O), Subgroup.closure {a,b} = ⊤ :=
+  pair_image _ (QuotientGroup.mk'_surjective (Subgroup.center (Recognition.Derived O)))
+    (derived_pair hi)
 
 end QIso.Supplement.PolarPair

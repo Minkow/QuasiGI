@@ -35,12 +35,6 @@ theorem FullAt.conj (a : FullAt H O x) (m : g ∈ H) (u : g ∈ fullGroup O) :
   rw [u.1] at n
   exact ((a.all v n).2 c).conj m u
 
-theorem FullAt.short [Finite V] (a : FullAt H O x) (sub : H ≤ fullGroup O)
-    (s : Singular O w) (m : O.B x w = 0) : HasShort H O x w := by
-  obtain ⟨r,p⟩ := Recognition.root a.sing s m
-  have h : Short O x w r.val := p
-  exact ⟨_,prescribe (available (a.all w m)) a.sing a.nz m sub a.long h.slide r.property,h⟩
-
 theorem FullAt.correct (a : FullAt H O x) (b : Singular O y) (n : O.B x y ≠ 0)
     (c : K) (e : Singular O (y+c • x)) : ∃ g ∈ H, g y = y+c • x := by
   have t : shift O x (c / O.B x y) y = y+c • x := by rw [shift,div_mul_cancel₀ _ n]

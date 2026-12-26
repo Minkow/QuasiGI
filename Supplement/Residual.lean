@@ -56,17 +56,25 @@ theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃*
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
   pair_image e.toMonoidHom e.surjective t
 
+theorem Classical.derived_pair {K V : Type v} [Field K] [Finite K]
+    [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
+    (r : Classical K V J) (hi : 9 ≤ finrank K V) :
+    ∃ x y : Derived J, Subgroup.closure {x,y} = ⊤ := by
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  rcases r.presentation with h|⟨O,h⟩
+  · subst J
+    unfold Derived
+    rw [special_derived (by omega)]
+    exact (LinearImage.special (by omega : 5 ≤ finrank K V)).pair
+  subst J
+  exact PolarPair.derived_pair hi
+
 theorem ClassicalFrom.pair {G : Type v} [Group G] (c : ClassicalFrom 9 G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
-  letI : FiniteDimensional K V := Module.Finite.of_finite
-  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
   apply pair_transport e.symm
-  rcases r.presentation with h|⟨O,h⟩
-  · subst J
-    exact (LinearImage.model (by omega : 5 ≤ finrank K V)).pair
-  subst J
-  exact PolarPair.pair hi
+  exact pair_image _ (QuotientGroup.mk'_surjective (center (Derived J))) (r.derived_pair hi)
 
 theorem LargeClassical.pair {G : Type v} [Group G] (c : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ :=

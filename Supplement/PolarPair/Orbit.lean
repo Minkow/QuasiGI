@@ -17,17 +17,16 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {t d : K}
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 
-theorem FullAt.opposite [Finite V] (a : FullAt H O x) (b : FullAt H O z)
+theorem FullAt.opposite (a : FullAt H O x) (b : FullAt H O z)
     (sub : H ≤ fullGroup O) (p : O.B x z ≠ 0) (n : O.B x y ≠ 0)
-    (s : Singular O y) (u : Singular O w) (v : O.B y w = 0) : HasShort H O y w := by
+    (s : Singular O y) : ∃ c : K, c ≠ 0 ∧ FullAt H O (c • y) := by
   let c := O.B x z / O.B x y
-  have nz : O.s.σ c ≠ 0 := (map_ne_zero _).mpr (div_ne_zero p n)
+  have nz : c ≠ 0 := div_ne_zero p n
   have m : O.B x (c • y) = O.B x z := by rw [O.B.scale,div_mul_cancel₀ _ n]
   obtain ⟨g,h,e⟩ := a.move sub b.sing (s.scale c) p m
   have t := b.conj h (sub h)
   rw [e] at t
-  have l := (t.short sub (u.scale (O.s.σ c)⁻¹) (by rw [O.B.scale,O.B.scale_left,v]; simp)).scale
-  rwa [smul_inv_smul₀ nz] at l
+  exact ⟨c,nz,t⟩
 
 theorem FullAt.escape (a : FullAt H O x) (p : O.B x z ≠ 0) (n : y ≠ 0)
     (l : O.B x y = 0) (r : O.B z y = 0) : ∃ g ∈ H, O.B z (g y) ≠ 0 := by
@@ -44,19 +43,19 @@ theorem FullAt.escape (a : FullAt H O x) (p : O.B x z ≠ 0) (n : y ≠ 0)
     exact zero_ne_one d
   exact mul_ne_zero nz (fun d => p (O.B.flip_zero d))
 
-theorem everywhere [Finite V] (a : FullAt H O x) (b : FullAt H O z)
+theorem everywhere (a : FullAt H O x) (b : FullAt H O z)
     (sub : H ≤ fullGroup O) (p : O.B x z ≠ 0) (n : y ≠ 0)
-    (s : Singular O y) (u : Singular O w) (v : O.B y w = 0) : HasShort H O y w := by
+    (s : Singular O y) : ∃ c : K, c ≠ 0 ∧ FullAt H O (c • y) := by
   have p' : O.B z x ≠ 0 := fun d => p (O.B.flip_zero d)
   by_cases l : O.B x y = 0
   · by_cases r : O.B z y = 0
     · obtain ⟨g,m,h⟩ := a.escape p n l r
-      have t := b.opposite a sub p' h (s.image (sub m)) (u.image (sub m))
-        (((sub m).1 _ _).trans v)
-      have c := t.conj (H.inv_mem m) (sub (H.inv_mem m))
-      change HasShort H O (g.symm (g y)) (g.symm (g w)) at c
-      rwa [g.symm_apply_apply,g.symm_apply_apply] at c
-    exact b.opposite a sub p' r s u v
-  exact a.opposite b sub p l s u v
+      obtain ⟨c,nc,t⟩ := b.opposite a sub p' h (s.image (sub m))
+      have d := t.conj (H.inv_mem m) (sub (H.inv_mem m))
+      change FullAt H O (g.symm (c • g y)) at d
+      rw [map_smul,g.symm_apply_apply] at d
+      exact ⟨c,nc,d⟩
+    exact b.opposite a sub p' r s
+  exact a.opposite b sub p l s
 
 end QIso.Supplement.PolarPair

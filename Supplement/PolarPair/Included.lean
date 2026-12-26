@@ -1,5 +1,5 @@
 import Supplement.PolarPair.Weights
-import Supplement.PolarPair.Simple
+import Supplement.PolarPair.Point
 
 /-!
 # Consequences of having the embedded special linear group

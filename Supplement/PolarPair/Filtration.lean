@@ -41,11 +41,6 @@ theorem mul (u : Lowers S P a) (v : Lowers S P b) : Lowers S P (a*b) := by
   exact (sub_add_sub_cancel _ _ _ : a (b x) - b x + (b x - x) = a (b x) - x) ▸
     P.add_mem (u.outer _) (v.outer _)
 
-theorem prod (l : List (V ≃ₗ[K] V)) (p : ∀ g ∈ l, Lowers S P g) : Lowers S P l.prod := by
-  induction l with
-  | nil => exact one
-  | cons a l ih => exact (p a (List.mem_cons_self ..)).mul (ih fun _ t => p _ (List.mem_cons_of_mem _ t))
-
 theorem period [Fintype K] {x : V} (p : a (a x - x) = a x - x) :
     (a ^ Fintype.card K) x = x := by
   have e (m : ℕ) : (a ^ m) x = x + m • (a x - x) := by
@@ -67,5 +62,24 @@ theorem exponent [Fintype K] (u : Lowers S P a) : a ^ (Fintype.card K ^ 2) = 1 :
   exact period (period (u.fixes _ (u.middle _ ((q (Fintype.card K)).outer x))))
 
 end Lowers
+
+theorem Slide.lowers {S : Submodule K V} (r : Slide O x w t g) (a : x ∈ S)
+    (b : x ∈ Isometry.perp O.B S) (c : w ∈ Isometry.perp O.B S) : Lowers S (Isometry.perp O.B S) g := by
+  refine ⟨fun v m => r.fixes (b v m) (c v m),fun v m => ?_,fun v => ?_⟩
+  · rw [r,step,O.B.flip_zero (m x a),mul_zero,zero_smul,zero_smul,zero_add,add_zero,add_sub_cancel_left]
+    exact S.smul_mem _ a
+  rw [r,step,add_assoc v,add_sub_cancel_left]
+  let P := Isometry.perp O.B S
+  exact P.add_mem (P.add_mem (P.smul_mem _ c) (P.smul_mem _ b)) (P.smul_mem _ b)
+
+theorem Slide.power [Fintype K] (u : Slide O x w t g) (s : Singular O x) (p : O.B x w = 0) :
+    g ^ (Fintype.card K ^ 2) = 1 := by
+  apply Lowers.exponent (u.lowers (mem_span_singleton_self x) ?_ ?_)
+  · intro y m
+    obtain ⟨c,rfl⟩ := mem_span_singleton.mp m
+    rw [O.B.scale,s.1,mul_zero]
+  intro y m
+  obtain ⟨c,rfl⟩ := mem_span_singleton.mp m
+  rw [O.B.scale,O.B.flip_zero p,mul_zero]
 
 end QIso.Supplement.PolarPair

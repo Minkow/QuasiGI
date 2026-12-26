@@ -16,11 +16,11 @@ universe v
 
 def ResidualTest : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 9 T → Threshold.Test T
+    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T → Threshold.Test T
 
 def LowAutInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
+    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
     ClassicalFrom 0 T → ¬ Threshold.Test T → Nat.card (MulAut T) ≤ Nat.card T ^ 2
 
 def ResidualBound (p : ℕ) : Prop :=
@@ -28,7 +28,7 @@ def ResidualBound (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V)
     (q : Quasi G), Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 40 ≤ finrank D V → (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) →
-    ¬ SLImage (G ⧸ center G) → ¬ ClassicalFrom 9 (G ⧸ center G) →
+    ¬ SLImage (G ⧸ center G) → ¬ ClassicalFrom 7 (G ⧸ center G) →
     (letI := q.simple; ¬ Threshold.Test (G ⧸ center G)) →
     Nat.card (MulAut (G ⧸ center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40
 
@@ -42,7 +42,7 @@ theorem LowAutInput.of_pairs (a : PairInput.{v}) : LowAutInput.{v} :=
 
 theorem LowAutInput.exclude (a : LowAutInput.{v}) {T : Type v} [Group T] [Finite T]
     [IsSimpleGroup T] (na : Nonabelian T) (alt : ∀ n, ¬ Factors.Alternating T n)
-    (sl : ¬ SLImage T) (cl : ¬ ClassicalFrom 9 T) (t : ¬ Threshold.Test T) :
+    (sl : ¬ SLImage T) (cl : ¬ ClassicalFrom 7 T) (t : ¬ Threshold.Test T) :
     ¬ ClassicalFrom 0 T := by
   intro c
   exact (c.split (a T na alt sl cl c t) na).elim sl

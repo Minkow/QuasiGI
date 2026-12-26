@@ -1,12 +1,12 @@
-import Supplement.PolarPair.Values
+import Supplement.PolarPair.Detection
 import Supplement.PolarPair.Probe
 
 /-!
-# Extracting all short roots and residual parameters
+# Extracting short roots and the residual space
 
-Use a second mixed shear at position one to read a nonzero
-component. The root based at position zero sees neither of the
-two distinguished positions move.
+One mixed shear reads a nonzero coordinate of the translated
+endpoint. Applying the conjugated translation on the growth
+subspace then recovers both original parameters.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -20,41 +20,48 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
 variable {n : ℕ} {C : Chart O n} {i j : Fin n}
-variable {m : 4 ≤ n}
+variable {m : 3 ≤ n}
 
-theorem low_ne {j : Fin n} {k : Fin 4} (a : k.val < 2) (h : 2 ≤ j.val) : site m k ≠ j :=
+theorem low_ne {j : Fin n} {k : Fin 3} (a : k.val < 2) (h : 2 ≤ j.val) : site m k ≠ j :=
   fun e => a.not_ge (h.trans_eq (congrArg Fin.val e).symm)
 
 namespace Packet
 variable (B : Packet C m)
+local notation "j₂" => site m 2
+local notation "L" => E C j₂
+local notation "R" => F C j₂
 
-theorem fix_E0 : B.matrix (E C (site m 0)) = E C (site m 0) := B.fix_E (by decide)
+theorem fix_E {k : Fin 3} (h : k.val < 2) : B.matrix (E C (site m k)) = E C (site m k) :=
+  (B.reserved _ h).1
+
+theorem fix_F {k : Fin 3} (h : k.val < 2) : B.matrix (F C (site m k)) = F C (site m k) :=
+  (B.reserved _ h).2
 
 variable (l : ContainsLinear C H) (h : B.matrix ∈ H) (sub : H ≤ fullGroup O)
-include l h sub
+include B l h sub
 
 theorem positive (ne : i ≠ j) : Roots H O (E C i) (E C j) := by
-  obtain ⟨k,r,t⟩ := B.hit_F
-  have s (a : Fin 4) (d : a.val < 2) : O.B (E C (site m a)) (B.matrix (F C k)) = 0 := by
-    have e := B.iso.1 (E C (site m a)) (F C k)
-    rwa [B.fix_E (by omega),EF,if_neg (low_ne d r)] at e
-  have u := (l.positive (low_ne (m := m) (k := 0) (by decide) r)).conj h B.iso
-  rw [B.fix_E0] at u
-  apply all_E l _ (apart m (by decide : (0 : Fin 4) ≠ 1)) ne
-  exact u.probe (l.mixed (apart m (by decide))) (singE _ _) ((singF _ _).image B.iso)
-    (s 0 (by decide)) (by rw [EF,if_neg (apart m (by decide))]) (EE _ _ _)
+  obtain ⟨k,r,_,t⟩ := B.hit
+  have s (a : Fin 3) (d : a.val < 2) : O.B (E C (site m a)) (B.matrix R) = 0 := by
+    have e := B.iso.1 (E C (site m a)) R
+    rwa [B.fix_E d,EF,if_neg (apart m (by intro h; subst a; exact (lt_irrefl 2) d))] at e
+  have u := (l.positive (apart m (by decide : (0 : Fin 3) ≠ 2))).conj h B.iso
+  rw [B.fix_E (by decide)] at u
+  apply all_E l _ (first_edge m) ne
+  exact u.probe (l.mixed (low_ne (m := m) (k := 1) (by decide) r)) (singE _ _) ((singF _ _).image B.iso)
+    (s 0 (by decide)) (by rw [EF,if_neg (low_ne (m := m) (k := 0) (by decide) r)]) (EE _ _ _)
     (O.B.flip_zero (s 1 (by decide))) t sub
 
 theorem negative (ne : i ≠ j) : Roots H O (F C i) (F C j) := by
-  obtain ⟨k,r,t⟩ := B.hit_E
-  have s (a : Fin 4) (d : a.val < 2) : O.B (F C (site m a)) (B.matrix (E C k)) = 0 := by
-    have e := B.iso.1 (F C (site m a)) (E C k)
-    rwa [B.fix_F (by omega),FE,if_neg (low_ne d r)] at e
-  have u := (l.mixed (low_ne (m := m) (k := 0) (by decide) r).symm).conj h B.iso
+  obtain ⟨k,r,t,_⟩ := B.hit
+  have s (a : Fin 3) (d : a.val < 2) : O.B (F C (site m a)) (B.matrix L) = 0 := by
+    have e := B.iso.1 (F C (site m a)) L
+    rwa [B.fix_F d,FE,if_neg (apart m (by intro h; subst a; exact (lt_irrefl 2) d))] at e
+  have u := (l.mixed (apart m (by decide : (2 : Fin 3) ≠ 0))).conj h B.iso
   rw [B.fix_F (by decide)] at u
-  apply all_F l _ (apart m (by decide : (0 : Fin 4) ≠ 1)) ne
-  exact u.probe (l.positive (apart m (by decide))) (singF _ _) ((singE _ _).image B.iso)
-    (s 0 (by decide)) (by rw [FE,if_neg (apart m (by decide))]) (FF _ _ _)
+  apply all_F l _ (first_edge m) ne
+  exact u.probe (l.positive (low_ne (m := m) (k := 1) (by decide) r).symm) (singF _ _) ((singE _ _).image B.iso)
+    (s 0 (by decide)) (by rw [FE,if_neg (low_ne (m := m) (k := 0) (by decide) r)]) (FF _ _ _)
     (O.B.flip_zero (s 1 (by decide))) t sub
 
 theorem grows : ∀ w, O.B (E C (site m 0)) w = 0 → w ∈ growth H (singE C (site m 0)) := by
@@ -67,27 +74,13 @@ theorem grows : ∀ w, O.B (E C (site m 0)) w = 0 → w ∈ growth H (singE C (s
   have f (j : Fin n) (r : site m 0 ≠ j) : F C j ∈ U :=
     (l.positive r).grows _ (by rw [EF,if_neg r])
   apply perpendicular C (site m 0) e f
-  have f₂ := f (site m 2) (apart m (by decide))
-  have first : tail C (B.b 0) + B.u ∈ U := by
-    have t := grow_move (e (site m 2)) h B.iso B.fix_E0
-    rw [B.eval,B.right_E] at t
-    exact read_extra B.fst f₂ (by rw [FE,if_pos rfl]; exact one_ne_zero) (e _) t
-  have second : tail C (B.b 1) + B.v ∈ U := by
-    have p := f (site m 3) (apart m (by decide))
-    have t := grow_move p h B.iso B.fix_E0
-    rw [B.eval,B.fst.stable f₂ first] at t
-    exact read_extra B.snd (e _) (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) p t
-  have extra : B.u ∈ U ∧ B.v ∈ U := by
-    rcases B.branch with ⟨j,r,a,b⟩|⟨a,b,_⟩
-    · rw [a,b]
-      exact ⟨f _ (low_away _ r),e _⟩
-    rw [a,b]
-    exact ⟨U.zero_mem,U.zero_mem⟩
-  apply B.span
-  intro i
-  fin_cases i
-  · exact (U.add_mem_iff_left extra.1).mp first
-  exact (U.add_mem_iff_left extra.2).mp second
+  have p := f j₂ (apart m (by decide))
+  obtain ⟨r,t⟩ := B.slide.read (e j₂) p B.unit B.cross B.visible
+    (fun _ b => grow_move b h B.iso (B.fix_E (by decide)))
+  have q := read_extra B.fst (e j₂) (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) p r
+  apply B.span U q
+  rw [B.fst.perp (B.clear j₂ (by change 2 < 3; decide)).2.2.1] at t
+  exact (U.add_mem_iff_left (U.smul_mem _ (e j₂))).mp t
 
 end Packet
 

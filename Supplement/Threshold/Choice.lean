@@ -17,7 +17,7 @@ universe v
 open Diagonal Factors
 namespace Threshold
 theorem known_pair {T : Type v} [Group T]
-    (h : (∃ n, Alternating T n) ∨ SLImage T ∨ ClassicalFrom 9 T) :
+    (h : (∃ n, Alternating T n) ∨ SLImage T ∨ ClassicalFrom 7 T) :
     ∃ x y : T, Subgroup.closure {x,y} = ⊤ := by
   rcases h with ⟨n,k,⟨e⟩⟩|c|c
   · exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
@@ -52,7 +52,7 @@ theorem choice (input : ResidualBound.{v} p) (q : Quasi G) (faith : Function.Inj
   have fail : ¬ Test (G ⧸ center G) :=
     fun t => strict.not_ge (Test.bound faith lin d dim t)
   have known : (∃ n, Alternating (G ⧸ center G) n) ∨ SLImage (G ⧸ center G) ∨
-      ClassicalFrom 9 (G ⧸ center G) := by
+      ClassicalFrom 7 (G ⧸ center G) := by
     by_contra! bad
     exact strict.not_ge (input G D V ρ q faith lin d dim bad.1 bad.2.1 bad.2.2 fail)
   have b := Index.aut_pair (known_pair known)

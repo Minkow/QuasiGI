@@ -1,12 +1,13 @@
 import Supplement.PolarPair.Nonzero
-import Supplement.FullDegree.Conclusion
+import Supplement.Simplicity.Translations
 
 /-!
-# Two perpendicular pivots after two reserved positions
+# A translation conjugated at the opposite endpoint
 
-If a fifth position is available, use its opposite endpoints in
-the two translation parameters. Otherwise the anisotropic part
-forces both pivot coefficients to be nonzero.
+Only one hyperbolic pair is needed after the two reserved positions
+when the anisotropic space is nonzero. In a split space a fourth
+pair supplies the two directions. Store the central parameter there
+as well, including in characteristic two.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -29,9 +30,7 @@ theorem sites {r : ℕ} (m : r ≤ n) : Function.Injective (site m) :=
 theorem apart {r : ℕ} (m : r ≤ n) {a b : Fin r} (d : a ≠ b) : site m a ≠ site m b :=
   (sites m).ne d
 
-structure Packet (C : Chart O n) (m : 4 ≤ n) where
-  b : Fin 2 → C.W
-  span : ∀ U : Submodule K V, (∀ i, tail C (b i) ∈ U) → ∀ u, tail C u ∈ U
+structure Packet (C : Chart O n) (m : 3 ≤ n) where
   u : V
   v : V
   a : V ≃ₗ[K] V
@@ -42,66 +41,57 @@ structure Packet (C : Chart O n) (m : 4 ≤ n) where
   seed : Seed O d
   a_mem : a ∈ Recognition.Derived O
   r_mem : r ∈ Recognition.Derived O
-  fst : Slide O (F C (site m 2)) (tail C (b 0) + u) f a
-  snd : Slide O (E C (site m 3)) (tail C (b 1) + v) e r
-  branch : (∃ i : Fin n, 4 ≤ i.val ∧ u = F C i ∧ v = E C i) ∨
-    (u = 0 ∧ v = 0 ∧ f ≠ 0 ∧ e ≠ 0)
-  flat : FullDegree.Flat O → b 0 = 0 ∧ b 1 = 0 ∧ f = 0 ∧ e = d
+  fst : Slide O (E C (site m 2)) u f a
+  snd : Slide O (F C (site m 2)) v e r
+  paired : O.B u v ≠ 0
+  span : ∀ U : Submodule K V, u ∈ U → v ∈ U → ∀ b, tail C b ∈ U
+  branch : (∃ b c, u = tail C b ∧ v = tail C c ∧ ¬ Singular O v ∧ f ≠ 0) ∨
+    (∃ j : Fin n, 3 ≤ j.val ∧ u = E C j ∧ v = F C j ∧ f = 0 ∧ e = d)
 
-theorem packet [Finite V] [Finite K] (m : 4 ≤ n) (hi : 9 ≤ finrank K V)
+theorem packet [Finite V] [Finite K] (m : 3 ≤ n) (hi : 7 ≤ finrank K V)
     (few : finrank K C.W ≤ 2) (ani : Anisotropic C) : Nonempty (Packet C m) := by
-  have room : 7 ≤ finrank K V := by omega
-  obtain ⟨b,k,nz⟩ := two_parameters C few
   obtain ⟨d,y⟩ := seed O
-  have p := singF C (site m 2)
-  have q := singE C (site m 3)
-  by_cases w : 4 < n
-  · let j : Fin n := ⟨4,w⟩
-    have i : 4 ≤ j.val := le_rfl
-    have o : O.B (F C (site m 2)) (tail C (b 0) + F C j) = 0 := by
-      rw [O.B.add,F_tail,FF,add_zero]
-    have l : O.B (E C (site m 3)) (tail C (b 1) + E C j) = 0 := by
-      rw [O.B.add,E_tail,EE,add_zero]
-    by_cases z : FullDegree.Flat O
-    · letI : FiniteDimensional K C.W := Module.Finite.of_finite
-      letI : Subsingleton C.W := finrank_zero_iff.mp (ani.empty z)
-      have s (i : Fin 2) : b i = 0 := Subsingleton.elim _ _
-      obtain ⟨g,mg,hg⟩ := short_derived room p (singF C j) (FF _ _ _)
-      obtain ⟨r,mr,hr⟩ := short_derived room q (singE C j) (EE _ _ _)
-      have ne := apart m (by decide : (3 : Fin 4) ≠ 1)
-      obtain ⟨f,mf,hf⟩ := long_derived room (singE C (site m 1)) q (EE _ _ _) y.good
-        (linear_iso C (BlockTest.move K ne 1)) (by rw [elementary_E,one_smul])
-      refine ⟨⟨b,k,_,_,g,f*r,0,d,d,y,mg,(Recognition.Derived O).mul_mem mf mr,?_,?_,
-        Or.inl ⟨j,i,rfl,rfl⟩,fun _ => ⟨s _,s _,rfl,rfl⟩⟩⟩
-      · rw [s,map_zero,zero_add]
-        exact hg.slide
-      have u := hf.slide.mul hr.slide q (O.B.zero_right _) (EE C _ _)
-      rw [s,map_zero]
-      rwa [O.B.zero_left,mul_zero,add_zero,add_zero] at u
-    obtain ⟨g,mg,t,hg⟩ := residual_slide room p o
-    obtain ⟨r,mr,e,hr⟩ := residual_slide room q l
-    exact ⟨⟨b,k,_,_,g,r,t,e,d,y,mg,mr,hg,hr,Or.inl ⟨j,i,rfl,rfl⟩,fun h => (z h).elim⟩⟩
-  have t : 0 < finrank K C.W := by have := C.rank; omega
-  obtain ⟨g,mg,f,hg⟩ := residual_slide room p (F_tail C _ (b 0))
-  obtain ⟨r,mr,e,hr⟩ := residual_slide room q (E_tail C _ (b 1))
-  have f0 := tail_coefficient ani (nz t 0) (singE C (site m 2))
-    (by rw [FE,if_pos rfl]; exact one_ne_zero) (E_tail C _ _) hg mg
-  have e0 := tail_coefficient ani (nz t 1) (singF C (site m 3))
-    (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) (F_tail C _ _) hr mr
-  exact ⟨⟨b,k,0,0,g,r,f,e,d,y,mg,mr,by rwa [add_zero],by rwa [add_zero],
-    Or.inr ⟨rfl,rfl,f0,e0⟩,fun h => (t.ne' (ani.empty h)).elim⟩⟩
+  have p := singE C (site m 2)
+  have q := singF C (site m 2)
+  by_cases z : 0 < finrank K C.W
+  · obtain ⟨b,c,k,s⟩ := paired_parameters C few z ani
+    obtain ⟨g,mg,f,hg⟩ := residual_slide hi p (E_tail C _ b)
+    obtain ⟨r,mr,e,hr⟩ := residual_slide hi q (F_tail C _ c)
+    have nb : b ≠ 0 := fun h => k (by rw [h,map_zero,O.B.zero_left])
+    have nc : ¬ Singular O (tail C c) := fun h =>
+      k (by rw [ani.off_tail c h,map_zero,O.B.zero_right])
+    have f0 := tail_coefficient ani nb q (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O))
+      (F_tail C _ _) hg mg
+    exact ⟨⟨_,_,g,r,f,e,d,y,mg,mr,hg,hr,k,s,Or.inl ⟨b,c,rfl,rfl,nc,f0⟩⟩⟩
+  letI : FiniteDimensional K C.W := Module.Finite.of_finite
+  letI : Subsingleton C.W := finrank_zero_iff.mp (show finrank K C.W = 0 by omega)
+  let j : Fin n := ⟨3,by have := C.rank; omega⟩
+  obtain ⟨g,mg,hg⟩ := short_derived hi p (singE C j) (EE _ _ _)
+  obtain ⟨r,mr,hr⟩ := short_derived hi q (singF C j) (FF _ _ _)
+  obtain ⟨l,ml,t⟩ := Simplicity.long hi q y.good
+  have u := t.slide.mul hr.slide q (O.B.zero_right _) (FF C _ _)
+  rw [zero_add,O.B.zero_left,mul_zero,add_zero,add_zero] at u
+  refine ⟨⟨_,_,g,l*r,0,d,d,y,mg,(Recognition.Derived O).mul_mem ml mr,hg.slide,u,
+    ?_,?_,Or.inr ⟨j,le_rfl,rfl,rfl,rfl,rfl⟩⟩⟩
+  · rw [EF,if_pos rfl]
+    exact neg_ne_zero.mpr (eta_ne O)
+  intro U _ _ c
+  rw [Subsingleton.elim c 0,map_zero]
+  exact U.zero_mem
 
 namespace Packet
-variable {C} {m : 4 ≤ n} (B : Packet C m)
+variable {C} {m : 3 ≤ n} (B : Packet C m)
 
-def matrix := B.a * B.r
+def matrix := B.a * B.r * B.a⁻¹
 
 theorem mem : B.matrix ∈ Recognition.Derived O :=
-  (Recognition.Derived O).mul_mem B.a_mem B.r_mem
+  (Recognition.Derived O).mul_mem ((Recognition.Derived O).mul_mem B.a_mem B.r_mem)
+    ((Recognition.Derived O).inv_mem B.a_mem)
 
 theorem iso : B.matrix ∈ fullGroup O := inside O B.mem
 
-theorem eval (v : V) : B.matrix v = B.a (B.r v) := rfl
+theorem slide : Slide O (B.a (F C (site m 2))) (B.a B.v) B.e B.matrix :=
+  B.snd.conj (inside O B.a_mem)
 
 end Packet
 end QIso.Supplement.PolarPair

@@ -7,7 +7,8 @@ import Supplement.PolarPair.Bundle
 
 If the coefficient on the pivot vanished, the image of the
 opposite singular vector would force the parameter to be singular.
-In dimension one use the same nonzero basis vector twice.
+In the two-dimensional case adjust a spanning pair to make its
+pairing nonzero. This uses nondegeneracy even in characteristic two.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -21,7 +22,6 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
 variable {n : ℕ} {C : Chart O n} {i j : Fin n}
-variable {m : 4 ≤ n}
 
 theorem tail_coefficient (a : Anisotropic C) {b : C.W} (nz : b ≠ 0)
     (s : Singular O y) (d : O.B x y ≠ 0) (p : O.B y (tail C b) = 0)
@@ -58,5 +58,33 @@ theorem two_parameters (C : Chart O n) (few : finrank K C.W ≤ 2) :
     · exact nw
     assumption
   exact ⟨b,k,fun h => (e h).elim⟩
+
+theorem paired_parameters (C : Chart O n) (few : finrank K C.W ≤ 2)
+    (pos : 0 < finrank K C.W) (a : Anisotropic C) :
+    ∃ b c : C.W, O.B (tail C b) (tail C c) ≠ 0 ∧
+      ∀ U : Submodule K V, tail C b ∈ U → tail C c ∈ U → ∀ u, tail C u ∈ U := by
+  obtain ⟨t,k,nz⟩ := two_parameters C few
+  let x := t 0
+  let y := t 1
+  have full (U : Submodule K V) (m : tail C x ∈ U) (l : tail C y ∈ U) :
+      ∀ u, tail C u ∈ U := by
+    apply k U
+    intro i
+    fin_cases i
+    · exact m
+    exact l
+  by_cases z : O.B (tail C x) (tail C y) = 0
+  · have r : O.B (tail C x) (tail C x) ≠ 0 := by
+      intro h
+      let U := LinearMap.ker (O.B.right (tail C x))
+      have e (v : V) : v ∈ U := all_mem C (fun i => O.B.flip_zero (E_tail C i x))
+        (fun i => O.B.flip_zero (F_tail C i x)) (full U h z) v
+      have l : tail C x = 0 := O.B.reg _ e
+      exact nz pos 0 (a.off_tail x (by rw [l]; exact origin O))
+    refine ⟨x,y+x,by rw [map_add,O.B.add,z,zero_add]; exact r,?_⟩
+    intro U m l
+    rw [map_add] at l
+    exact full U m ((U.add_mem_iff_left m).mp l)
+  exact ⟨x,y,z,full⟩
 
 end QIso.Supplement.PolarPair

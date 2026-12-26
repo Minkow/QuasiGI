@@ -140,7 +140,7 @@ example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     Inputs.{v} := ⟨size,two,out,rest⟩
 example (p : ℕ) [Fact p.Prime] (a : ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T],
     Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T →
-    ¬ ClassicalFrom 9 T → ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
+    ¬ ClassicalFrom 7 T → ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_test p a
 example (p : ℕ) [Fact p.Prime] (low : LowAutInput.{v}) (rest : AutOrderInput.{v} p) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_low p low rest
@@ -181,18 +181,18 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
 example {G : Type v} [Group G] (h : ClassicalFrom 7 G) : IsSimpleGroup G := h.simple
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     {O : Polar.Model K V}
-    (h : 9 ≤ Module.finrank K V) :
+    (h : 7 ≤ Module.finrank K V) :
     ∃ x y : Projectivization (fullGroup O), Subgroup.closure {x,y} = ⊤ := PolarPair.pair h
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-    {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J) (h : 9 ≤ Module.finrank K V) :
+    {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J) (h : 7 ≤ Module.finrank K V) :
     ∃ x y : Derived J, Subgroup.closure {x,y} = ⊤ := r.derived_pair h
-example {G : Type v} [Group G] (l : ClassicalFrom 9 G) :
+example {G : Type v} [Group G] (l : ClassicalFrom 7 G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example {G : Type v} [Group G] (l : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ SLImage G → ¬ ClassicalFrom 9 G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+      ¬ SLImage G → ¬ ClassicalFrom 7 G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -498,10 +498,10 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   let polarPairs := [`QIso.Supplement.Simplicity.generates, `QIso.Supplement.Simplicity.match_two,
     `QIso.Supplement.PolarPair.pair_chart, `QIso.Supplement.PolarPair.maximal_chart,
     `QIso.Supplement.FullDegree.scalar_formula, `QIso.Supplement.PolarPair.residual_slide,
-    `QIso.Supplement.PolarPair.Packet.hit_E, `QIso.Supplement.PolarPair.Packet.hit_F,
+    `QIso.Supplement.PolarPair.Packet.tail_visible, `QIso.Supplement.PolarPair.Packet.split_visible,
     `QIso.Supplement.PolarPair.packet, `QIso.Supplement.PolarPair.three_norms,
     `QIso.Supplement.PolarPair.combine, `QIso.Supplement.PolarPair.Lowers.exponent,
-    `QIso.Supplement.PolarPair.Packet.lowers, `QIso.Supplement.Rotation.choose,
+    `QIso.Supplement.PolarPair.Slide.power, `QIso.Supplement.Rotation.choose,
     `QIso.Supplement.Rotation.coefficients, `QIso.Supplement.Rotation.recover,
     `QIso.Supplement.Rotation.braid, `QIso.Supplement.Rotation.rotations,
     `QIso.Supplement.Rotation.cycle, `QIso.Supplement.Rotation.twice,
@@ -511,7 +511,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Rotation.unit_edge, `QIso.Supplement.SL.weights,
     `QIso.Supplement.PolarPair.Packet.positive,
     `QIso.Supplement.PolarPair.Packet.negative, `QIso.Supplement.PolarPair.Packet.gets_central,
-    `QIso.Supplement.PolarPair.read_extra, `QIso.Supplement.PolarPair.Packet.points,
+    `QIso.Supplement.PolarPair.Slide.read, `QIso.Supplement.PolarPair.Packet.points,
+    `QIso.Supplement.PolarPair.paired_parameters, `QIso.Supplement.PolarPair.Packet.stored,
     `QIso.Supplement.PolarPair.FullAt.escape, `QIso.Supplement.PolarPair.everywhere,
     `QIso.Supplement.PolarPair.criterion, `QIso.Supplement.PolarPair.by_points,
     `QIso.Supplement.PolarPair.FullAt.contains]
@@ -825,7 +826,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar two-generation from dimension 7, two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

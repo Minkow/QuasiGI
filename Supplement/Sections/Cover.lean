@@ -20,14 +20,14 @@ def SectionCover : Prop :=
 
 def AutCover : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
+    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
       Profile T (Nat.card (MulAut T)) 2
 
 theorem SectionCover.order (a : SectionCover.{v}) (p : PairInput.{v}) :
     SimpleOrderInput.{v} := by
   intro T _ _ _ na alt cl
   have sl : ¬ SLImage T := fun s => cl (s.classical na)
-  have c : ¬ ClassicalFrom 9 T := fun s => cl (s.weaken (Nat.zero_le _))
+  have c : ¬ ClassicalFrom 7 T := fun s => cl (s.weaken (Nat.zero_le _))
   exact (a T na alt cl).square.of_bound (Index.aut_pair (p T na alt sl c))
 
 theorem AutCover.residual (a : AutCover.{v}) : ResidualTest.{v} :=

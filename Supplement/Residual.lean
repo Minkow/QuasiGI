@@ -44,7 +44,7 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 7 G) : Is
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 9 G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 7 G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -58,7 +58,7 @@ theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃*
 
 theorem Classical.derived_pair {K V : Type v} [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
-    (r : Classical K V J) (hi : 9 ≤ finrank K V) :
+    (r : Classical K V J) (hi : 7 ≤ finrank K V) :
     ∃ x y : Derived J, Subgroup.closure {x,y} = ⊤ := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
@@ -70,7 +70,7 @@ theorem Classical.derived_pair {K V : Type v} [Field K] [Finite K]
   subst J
   exact PolarPair.derived_pair hi
 
-theorem ClassicalFrom.pair {G : Type v} [Group G] (c : ClassicalFrom 9 G) :
+theorem ClassicalFrom.pair {G : Type v} [Group G] (c : ClassicalFrom 7 G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   apply pair_transport e.symm
@@ -87,7 +87,7 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases c : SLImage G
   · exact c.pair
-  by_cases r : ClassicalFrom 9 G
+  by_cases r : ClassicalFrom 7 G
   · exact r.pair
   exact a G na (fun n w => h ⟨n,w⟩) c r
 

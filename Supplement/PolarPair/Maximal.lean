@@ -4,9 +4,8 @@ import Supplement.PolarIndex.Plane
 /-!
 # Exhausting the hyperbolic pairs
 
-Keep the residual form anisotropic. If only four pairs are
-available in dimension at least nine, the remaining one or two
-coordinates are nonzero and can be read from translations.
+A maximal chart has at most two residual coordinates. Every
+nonzero residual vector is nonsingular.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -20,7 +19,6 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
 variable {n : ℕ} {C : Chart O n} {i j : Fin n}
-variable {m : 4 ≤ n}
 
 def Anisotropic (C : Chart O n) :=
   ∀ a : C.W, C.L a a = 0 → (O.marked = true → C.u a = 0) → a = 0

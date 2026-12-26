@@ -66,9 +66,10 @@ def torus (P : Pair O) : Subgroup (Kˣ × (V ≃ₗ[K] V)) where
 
 variable [Finite V] [Finite K]
 
-theorem cyclic (P : Pair O) (dim : finrank K V = 3) : IsCyclic (torus P) := by
+omit [Finite K] in
+theorem torus_injective (P : Pair O) (dim : finrank K V = 3) :
+    Function.Injective ((MonoidHom.fst Kˣ (V ≃ₗ[K] V)).comp (torus P).subtype) := by
   let f := (MonoidHom.fst Kˣ (V ≃ₗ[K] V)).comp (torus P).subtype
-  apply isCyclic_of_injective f
   apply (MonoidHom.ker_eq_bot_iff f).mp
   apply bot_unique
   rintro ⟨⟨t,g⟩,u⟩ m
@@ -79,6 +80,9 @@ theorem cyclic (P : Pair O) (dim : finrank K V = 3) : IsCyclic (torus P) := by
     ⟨u.mem,by change g P.v = P.v; rw [u.right,map_one,inv_one,one_smul]⟩⟩
   subst g
   exact Subgroup.mem_bot.mpr rfl
+
+theorem cyclic (P : Pair O) (dim : finrank K V = 3) : IsCyclic (torus P) :=
+  isCyclic_of_injective _ (torus_injective P dim)
 
 def AllWeights (P : Pair O) (H : Subgroup (V ≃ₗ[K] V)) :=
   ∀ (g : V ≃ₗ[K] V) (a : K), Weights P g a → g ∈ H

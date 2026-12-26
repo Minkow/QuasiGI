@@ -176,9 +176,9 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
-    ¬ ClassicalFrom 5 G → IsSolvable (Factors.Out G) := a G
+    ¬ ClassicalFrom 5 G → ¬ Unital.Image G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 5 T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 5 T → ¬ Unital.Image T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → 2^26 < Nat.card J →
           Primitive.ComponentCost B.index (Factors.bits J) := a T
@@ -791,6 +791,34 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.FiveDegree.thin_five true
     [`QIso.Supplement.FiveDegree.axis_order, `QIso.Supplement.SmallDegree.peel_level,
      `QIso.Supplement.SmallDegree.singular_count] (retired ++ external)
+  let unitaryAction := [
+    `QIso.Supplement.Unital.Frame.equal, `QIso.Supplement.Unital.Frame.scalar_map,
+    `QIso.Supplement.Unital.Frame.norm_one, `QIso.Supplement.Unital.Frame.cube_weight,
+    `QIso.Supplement.Unital.Frame.commutes, `QIso.Supplement.Unital.Frame.respects,
+    `QIso.Supplement.Unital.Frame.comm_onto, `QIso.Supplement.Unital.rigid,
+    `QIso.Supplement.Unital.pair_eq, `QIso.Supplement.Unital.Frame.diagonal_onto,
+    `QIso.Supplement.Unital.Frame.orbit, `QIso.Supplement.Unital.Frame.fixes_iff,
+    `QIso.Supplement.Unital.Frame.coprime, `QIso.Supplement.Unital.Frame.central_free,
+    `QIso.Supplement.Unital.Frame.mem_iff, `QIso.Supplement.Unital.Frame.translations_order,
+    `QIso.Supplement.RankOne.torus_injective
+  ]
+  inspect `QIso.Supplement.Unital.Image.outer true (unitaryAction ++ [
+    `QIso.Supplement.Unital.Frame.outer,
+    `QIso.Supplement.Unital.to_outer, `QIso.Supplement.Unital.solvable_pair,
+    `QIso.Supplement.Unital.Frame.abelian, `QIso.Supplement.Unital.derived_fix
+  ]) (retired ++ external)
+  inspect `QIso.Supplement.SchreierInput.full true [`QIso.Supplement.Unital.Image.outer]
+    (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
+  let unitaryOrder := [
+    `QIso.Supplement.Unital.Image.component, `QIso.Supplement.Unital.cost,
+    `QIso.Supplement.Unital.Frame.count, `QIso.Supplement.Unital.Frame.few,
+    `QIso.Supplement.Unital.pair_bound, `QIso.Supplement.Unital.count_fix,
+    `QIso.Supplement.Unital.Frame.degree, `QIso.Supplement.Unital.Frame.moving,
+    `QIso.Supplement.Unital.Frame.dilations, `QIso.Supplement.Unital.Frame.distinct,
+    `QIso.Supplement.Unital.Pairing.total, `QIso.Supplement.Unital.Pairing.orbit_bound,
+    `QIso.Supplement.Unital.Pairing.index_bound, `QIso.Supplement.Unital.Pairing.radical,
+    `QIso.Supplement.Unital.Pairing.isotropic
+  ]
   let smallClassical := [
     `QIso.Supplement.FiveDegree.bound, `QIso.Supplement.FiveDegree.degree,
     `QIso.Supplement.FiveDegree.prime_log, `QIso.Supplement.FiveDegree.odd_log,
@@ -809,7 +837,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallDegree.cut, `QIso.Supplement.SmallDegree.difference_nonzero]
   inspect `QIso.Supplement.ClassicalFrom.component true (smallClassical ++ sizes)
     (retired ++ external)
-  inspect `QIso.Supplement.OrderInput.full true (smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
+  inspect `QIso.Supplement.OrderInput.full true (unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
     `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.ClassicalFrom.order]) (retired ++ other ++ [
     `QIso.Supplement.ComponentInput.of_full, `QIso.Supplement.OrderInput.of_full])
@@ -1057,7 +1085,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS two generators for unitary three-spaces, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS unitary three-spaces, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do

@@ -3,6 +3,7 @@ import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Linear
 import Supplement.PolarPair.Generators
 import Supplement.NormCircle.Conclusion
+import Supplement.Unital.Result
 import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
 
@@ -68,7 +69,7 @@ def PairInput : Prop :=
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 5 G →
-      IsSolvable (Factors.Out G)
+      ¬ Unital.Image G → IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
@@ -125,12 +126,14 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact sl.solvable na
   by_cases c : ClassicalFrom 5 G
   · exact c.solvable
-  exact a G na (fun n w => h ⟨n,w⟩) sl c
+  by_cases u : Unital.Image G
+  · exact u.outer na
+  exact a G na (fun n w => h ⟨n,w⟩) sl c u
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
-  fun G _ _ _ na _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ => a G na
 
 end QIso.Supplement

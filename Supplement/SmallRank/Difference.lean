@@ -1,13 +1,13 @@
 import Supplement.SmallRank.Translation
 import Supplement.PolarPair.Residual
 import Supplement.SmallRank.Shear
+import Supplement.SmallRank.Dilation
 
 /-!
 # Translations in the derived group
 
-Conjugate by a nontrivial fixed-field diagonal. Right division
-retains the difference of the two vector parameters, even when
-their pairing is nonzero.
+Use a nonidentity fixed unit when the field admits one,
+and use the reserved hyperbolic pair in larger dimension.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -23,34 +23,11 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 open Recognition LowPolar
 variable {x u w : V} {a b : K} {g h : V ≃ₗ[K] V}
 
-theorem divide [Finite V] (s : Singular O x) (p : O.B x w = 0) (q : O.B x u = 0)
-    (l : Slide O x (w+u) a g) (r : Slide O x u b h) :
-    ∃ d, Slide O x w d (g*h⁻¹) := by
-  obtain ⟨t,_,e,y⟩ := translation s p
-  have m := l.difference (y.mul r s p q) s (by rw [O.B.add,p,q,zero_add])
-  have k := m.slide.mul y s (O.B.zero_right _) p
-  rw [zero_add,mul_inv_rev,←mul_assoc,inv_mul_cancel_right] at k
-  exact ⟨_,k⟩
-
 theorem slide [Finite V] [Finite K] (P : Pair O) (large : 1 < Nat.card (fixedUnits O.s))
     (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasSlide (Recognition.Derived O) O P.u w := by
-  obtain ⟨a,f,n⟩ := nontrivial_fixed (O := O) large
-  let c := ((a : K) - 1)⁻¹
-  have s : Singular O P.u := ⟨P.uu,P.qu⟩
-  have u : O.B P.u (c • w) = 0 := by rw [O.B.scale,p,mul_zero]
-  have v : O.B P.v (c • w) = 0 := by rw [O.B.scale,q,mul_zero]
-  obtain ⟨g,k,t,b⟩ := translation s u
-  have j := preserve P a f
-  have r := b.conj j
-  rw [LowPolar.first,axis_perp P a _ u v] at r
-  have l := r.scale
-  have z : (a : K) * c = 1+c := by
-    have d := mul_inv_cancel₀ (sub_ne_zero.mpr n)
-    rw [sub_mul,one_mul] at d
-    exact sub_eq_iff_eq_add.mp d
-  rw [f,smul_smul,z,add_smul,one_smul] at l
-  exact ⟨_,Subgroup.commutator_mem_commutator j k,divide s p u l b⟩
+  obtain ⟨a,_,n⟩ := nontrivial_fixed (O := O) large
+  exact slide_unit P n p q
 
 def reverse (P : Pair O) : Pair O where
   u := P.v

@@ -1,4 +1,5 @@
 import Supplement.SmallDegree.Recurrence
+import Supplement.PolarIndex.Axis
 
 /-!
 # The anisotropic line in an odd-dimensional model
@@ -21,14 +22,6 @@ open FullDegree Hyperbolic Index SmallDegree
 variable (O : Model K V) (d : finrank K V = 1)
 include d
 
-theorem regular {x : V} (n : x ≠ 0) : O.B x x ≠ 0 := by
-  intro b
-  apply n
-  apply O.B.reg
-  intro y
-  obtain ⟨a,rfl⟩ := exists_smul_eq_of_finrank_eq_one d n y
-  rw [O.B.scale,b,mul_zero]
-
 theorem line_level [Finite V] (f : ∀ a, O.s.σ a = a) {x y : V} (b : O.B x x = O.B y y) :
     x = y ∨ x = -y := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -38,7 +31,7 @@ theorem line_level [Finite V] (f : ∀ a, O.s.σ a = a) {x y : V} (b : O.B x x =
   obtain ⟨c,rfl⟩ := exists_smul_eq_of_finrank_eq_one d n y
   rw [O.B.scale,O.B.scale,O.B.scale_left,O.B.scale_left,O.twist,
     f,f,←mul_assoc,←mul_assoc] at b
-  have h : a^2 = c^2 := by rw [sq,sq]; exact mul_right_cancel₀ (regular O d n) b
+  have h : a^2 = c^2 := by rw [sq,sq]; exact mul_right_cancel₀ (PolarIndex.regular O d n) b
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with e|e
   · exact Or.inl (by rw [e])
   exact Or.inr (by rw [e,neg_smul])

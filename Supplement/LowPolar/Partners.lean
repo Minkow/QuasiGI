@@ -57,7 +57,7 @@ theorem bounded (lo : 3 ≤ finrank K V) (hi : finrank K V ≤ 6) (large : 4 < N
     Threshold.Test T := by
   rcases le_or_gt (Nat.card (fixedUnits O.s)) 2 with r|r
   · exact small_fixed hi large r e na
-  have aut := Index.aut_pair (NormCircle.small lo hi r e)
+  have aut := Index.aut_pair (NormCircle.small lo hi (Or.inr r) e)
   suffices z : ∃ t : T, Nat.card T ^ 2 ≤ Threshold.height t ^ 40 from
     ⟨z.choose,aut.trans z.choose_spec⟩
   by_cases t : Nonempty (Chart O 2)

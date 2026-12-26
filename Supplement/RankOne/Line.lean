@@ -1,4 +1,4 @@
-import Supplement.RankOne.Diagonal
+import Supplement.RankOne.AllScales
 import Supplement.RankOne.Recover
 import Supplement.PolarPair.Central
 
@@ -71,7 +71,7 @@ theorem full (p : 0 < finrank K C.W) (f : finrank K C.W ≤ 2) (b : Anisotropic 
 variable [Finite V] [Finite K]
 
 theorem one_line (dim : finrank K V = 3) (b : Anisotropic C)
-    (r : FixedPair.Enough O.s) (k : AllWeights P₀ H) {z : C.W} (n : z ≠ 0)
+    (t : Twisted O.s) (r : 1 < Nat.card (fixedUnits O.s)) (k : AllWeights P₀ H) {z : C.W} (n : z ≠ 0)
     (m : HasSlide H O L (tail C z)) : FullAt H O L := by
   have d : finrank K C.W = 1 := by have := C.rank; omega
   letI : FiniteDimensional K C.W := Module.Finite.of_finite
@@ -85,12 +85,9 @@ theorem one_line (dim : finrank K V = 3) (b : Anisotropic C)
     exact U.smul_mem c h
   refine ⟨E_tail C 0 z,fun c => ?_⟩
   have l := k.axes
-  by_cases t : Twisted O.s
-  swap
-  · exact l.multiply (E_tail C 0 z) (F_tail C 0 z) m (by_contradiction fun j => t ⟨c,j⟩)
   obtain ⟨a,p⟩ := FixedPair.cube t r
   have e : O.s.σ a ≠ a := fun h => p (by rw [map_pow,h])
-  obtain ⟨g,s⟩ := nonfixed C (by omega) b r e
+  obtain ⟨g,s⟩ := nonfixed C (by omega) b (twisted_parameters P₀ dim t) e
   obtain ⟨v,u,h⟩ := third P₀ dim s.mem s.left s.right
   have i : tail C z ∈ (P₀).part.rest := by
     apply ((P₀).part.orth _).mpr
@@ -106,23 +103,24 @@ theorem one_line (dim : finrank K V = 3) (b : Anisotropic C)
   exact o.add o' (singE C 0) (by simp only [planePair,O.B.scale,E_tail,mul_zero])
     (by simp only [planePair,O.B.scale,E_tail,mul_zero])
 
-theorem combine [IsSimpleGroup T] (p : 0 < finrank K C.W) (b : Anisotropic C)
-    (r : FixedPair.Enough O.s) (e : T ≃* Projectivization (fullGroup O))
-    (z : C.W) (u : Recognition.Derived O)
-    (a : ∀ H : Subgroup (V ≃ₗ[K] V), u.val ∈ H →
-      Axes P₀ H ∧ (HasSlide H O L (tail C z) → FullAt H O L)) : Generated T 2 := by
-  obtain ⟨g,d,x⟩ := exchange_point C p b r
-  obtain ⟨h,j,t,s⟩ := SmallRank.slide (planePair C 0) (lt_trans (by decide) r)
-    (E_tail C 0 z) (F_tail C 0 z)
+theorem combine [IsSimpleGroup T] (dim : finrank K V = 3) (b : Anisotropic C)
+    (t : Twisted O.s) (r : 1 < Nat.card (fixedUnits O.s))
+    (e : T ≃* Projectivization (fullGroup O)) (z : C.W) (n : z ≠ 0) : Generated T 2 := by
+  have p : 0 < finrank K C.W := by have := C.rank; omega
+  obtain ⟨u,a⟩ := single P₀ dim
+  obtain ⟨g,d,x⟩ := exchange_point C p b (twisted_parameters P₀ dim t)
+  obtain ⟨h,j,c,s⟩ := SmallRank.slide P₀ r (E_tail C 0 z) (F_tail C 0 z)
   let y : Recognition.Derived O := ⟨h*g,mul_mem j x.1⟩
-  apply generates (Or.inl (by have := C.rank; omega)) e [u,y]
+  apply generates (Or.inl dim.ge) e [u,y]
   intro H _ l
   have w := a H (l _ List.mem_cons_self)
   have q : h*g ∈ H := l y (List.mem_cons_of_mem _ List.mem_cons_self)
-  have i := x.recover r q s (E_tail C 0 z) (F_tail C 0 z) w.1
-  exact ⟨_,w.2 i,_,q,x.moves s (E_tail C 0 z)⟩
+  obtain ⟨v,i,k⟩ := nontrivial_fixed r
+  have m := x.recover q i k (fixed_axis C dim b t w v i) s (E_tail C 0 z) (F_tail C 0 z) w.axes
+  exact ⟨_,one_line C dim b t r w n m,_,q,x.moves s (E_tail C 0 z)⟩
 
-theorem three [IsSimpleGroup T] (dim : finrank K V = 3) (r : FixedPair.Enough O.s)
+theorem three [IsSimpleGroup T] (dim : finrank K V = 3)
+    (t : Twisted O.s) (r : 1 < Nat.card (fixedUnits O.s))
     (e : T ≃* Projectivization (fullGroup O)) : Generated T 2 := by
   obtain ⟨n,B,f,b⟩ := maximal_chart O
   have k := B.rank
@@ -131,9 +129,6 @@ theorem three [IsSimpleGroup T] (dim : finrank K V = 3) (r : FixedPair.Enough O.
   have p : 0 < finrank K B.W := by omega
   letI := finrank_pos_iff.mp p
   obtain ⟨z,m⟩ := exists_ne (0 : B.W)
-  obtain ⟨u,a⟩ := single (planePair B 0) dim
-  apply combine B p b r e z u
-  intro H l
-  exact ⟨(a H l).axes,one_line B dim b r (a H l) m⟩
+  exact combine B dim b t r e z m
 
 end QIso.Supplement.RankOne

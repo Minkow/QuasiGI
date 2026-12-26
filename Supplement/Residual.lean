@@ -43,12 +43,12 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 5 G) : Is
   subst J
   exact Simplicity.polar_simple hi O
 
-/-- The lower-dimensional polar models covered by the fixed-field construction. -/
+/-- Three-dimensional models and the next three dimensions with enough fixed scalars. -/
 def SmallPolar (G : Type v) [Group G] : Prop :=
   ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
     (_ : Module K V) (_ : Finite V) (O : Polar.Model K V),
     Classical K V (fullGroup O) ∧ 3 ≤ finrank K V ∧ finrank K V ≤ 6 ∧
-      FixedPair.Enough O.s ∧ Nonempty (G ≃* Projectivization (fullGroup O))
+      (finrank K V = 3 ∨ FixedPair.Enough O.s) ∧ Nonempty (G ≃* Projectivization (fullGroup O))
 
 theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : ClassicalFrom 0 G := by
   obtain ⟨K,V,_,_,_,_,_,O,c,_,_,_,e⟩ := p

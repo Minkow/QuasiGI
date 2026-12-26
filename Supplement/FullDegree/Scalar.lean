@@ -63,22 +63,36 @@ theorem scalar_formula {x y z : V} {c d t a : K} {g j : V ≃ₗ[K] V}
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
-include hi
+variable [Finite V]
 
-theorem central_commutator (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
+theorem commutator_of_parameters (p : 0 < finrank K R)
+    (e : ∀ z : R, ∃ g : group P, Param P g.val z)
+    (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
     ∃ g j : group P, Long O P.u t (⁅g,j⁆.val.val) := by
   obtain ⟨a,r⟩ := coefficient m h
   letI : FiniteDimensional K R := Module.Finite.of_finite
-  letI : Nontrivial R := finrank_pos_iff.mp (lt_of_lt_of_le (by decide) (rest_dim P hi))
+  letI : Nontrivial R := finrank_pos_iff.mp p
   obtain ⟨x,n⟩ := exists_ne (0 : R)
-  obtain ⟨y,e⟩ := P.residual.unit n
+  obtain ⟨y,f⟩ := P.residual.unit n
   let z := a • x
   have b : O.B y.val z.val = a := by
     change P.residual.B y (a • x) = a
-    rw [P.residual.B.scale,e,mul_one]
-  obtain ⟨g,c,l⟩ := exists_param P hi y
-  obtain ⟨j,d,k⟩ := exists_param P hi z
+    rw [P.residual.B.scale,f,mul_one]
+  obtain ⟨g,c,l⟩ := e y
+  obtain ⟨j,d,k⟩ := e z
   exact ⟨g,j,scalar_formula (singular_u P) (left P y) (left P z) l k b r⟩
+
+variable [Finite K]
+
+theorem central_commutator (hi : 5 ≤ finrank K V)
+    (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
+    ∃ g j : group P, Long O P.u t (⁅g,j⁆.val.val) :=
+  commutator_of_parameters P (lt_of_lt_of_le (by decide) (rest_dim P hi))
+    (exists_param P hi) h m
+
+theorem central_small (d : 3 ≤ finrank K V) (q : 2 < Nat.card K)
+    (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
+    ∃ g j : group P, Long O P.u t (⁅g,j⁆.val.val) :=
+  commutator_of_parameters P (by have := P.rank; omega) (arbitrary P q) h m
 
 end QIso.Supplement.FullDegree

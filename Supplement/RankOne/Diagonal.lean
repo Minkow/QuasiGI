@@ -119,7 +119,7 @@ local notation "P₀" => planePair C 0
 local notation "L" => E C 0
 local notation "R" => F C 0
 
-theorem nonfixed (p : 0 < finrank K C.W) (b : Anisotropic C) (r : FixedPair.Enough O.s)
+theorem nonfixed (p : 0 < finrank K C.W) (b : Anisotropic C) (r : ParametersAt O)
     (t : O.s.σ a ≠ a) : ∃ g, Weights P₀ g a := by
   obtain ⟨z,h⟩ := exchange_family C p b r
   obtain ⟨d,n,m⟩ := direction P₀ (Or.inl ⟨a,t⟩)

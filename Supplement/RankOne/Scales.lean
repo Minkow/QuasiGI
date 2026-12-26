@@ -30,14 +30,14 @@ local notation "L" => E C 0
 local notation "R" => F C 0
 
 theorem exchange_family (p : 0 < finrank K C.W) (b : Anisotropic C)
-    (r : FixedPair.Enough O.s) :
+    (r : ParametersAt O) :
     ∃ t, ∀ a, PolarPair.Admits O a → ∃ g, Flips P₀ g (t + a) := by
   letI := finrank_pos_iff.mp p
   obtain ⟨z,n⟩ := exists_ne (0 : C.W)
-  obtain ⟨f,m,t,s⟩ := SmallRank.slide (reverse P₀) (lt_trans (by decide) r) (F_tail C 0 z)
+  obtain ⟨f,m,t,s⟩ := SmallRank.over_two (reverse P₀) r.size (F_tail C 0 z)
     (show O.B ((-O.s.η) • L) (tail C z) = 0 by rw [O.B.scale_left,E_tail,mul_zero])
   refine ⟨t,fun a k => ?_⟩
-  obtain ⟨h,j,u⟩ := long_at (reverse P₀) r k
+  obtain ⟨h,j,u⟩ := r.long (reverse P₀) a k
   have v : Slide O R (tail C z) (t+a) (f*h) := by
     have e := s.mul u.slide (singF C 0) (F_tail C 0 z) (O.B.zero_right _)
     rwa [add_zero,O.B.zero_right,mul_zero,add_zero] at e
@@ -62,7 +62,7 @@ theorem prescribe_ratio (p : O.s.σ a ≠ a) (n : d ≠ 0) (m : PolarPair.Admits
   linear_combination h
 
 theorem exchange_point (p : 0 < finrank K C.W) (b : Anisotropic C)
-    (r : FixedPair.Enough O.s) :
+    (r : ParametersAt O) :
     ∃ g d, Flips P₀ g d := by
   obtain ⟨t,l⟩ := exchange_family C p b r
   exact ⟨_,_,(l 0 (admissible_zero _)).choose_spec⟩

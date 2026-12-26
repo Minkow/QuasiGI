@@ -36,16 +36,16 @@ theorem FullAt.conj (a : FullAt H O x) (m : g ∈ H) (u : g ∈ fullGroup O) :
   exact ((a.all v n).2 c).conj m u
 
 theorem FullAt.correct (a : FullAt H O x) (b : Singular O y) (n : O.B x y ≠ 0)
-    (c : K) (e : Singular O (y+c • x)) : ∃ g ∈ H, g y = y+c • x := by
+    (c : K) (e : Singular O (y+c • x)) : ∃ g ∈ H, g x = x ∧ g y = y+c • x := by
   have t : shift O x (c / O.B x y) y = y+c • x := by rw [shift,div_mul_cancel₀ _ n]
   have u : Admits O (c / O.B x y) :=
     at_one_vector a.sing n (by rw [t,e.1,b.1]) (by rw [t,e.2,b.2])
   obtain ⟨g,m,h⟩ := a.long _ u
-  exact ⟨g,m,(h y).trans t⟩
+  exact ⟨g,m,by rw [h,a.sing.1,mul_zero,zero_smul,add_zero],(h y).trans t⟩
 
-theorem FullAt.move (a : FullAt H O x) (sub : H ≤ fullGroup O) (b : Singular O y)
+theorem FullAt.carry (a : FullAt H O x) (sub : H ≤ fullGroup O) (b : Singular O y)
     (e : Singular O z) (n : O.B x y ≠ 0) (same : O.B x z = O.B x y) :
-    ∃ g ∈ H, g y = z := by
+    ∃ g ∈ H, g x = x ∧ g y = z := by
   let w := (O.B x y)⁻¹ • (z-y)
   have p : O.B x w = 0 := by rw [show w = _ from rfl,O.B.scale,O.B.sub_right,same,sub_self,mul_zero]
   obtain ⟨f,r,d,k⟩ := available (a.all w p)
@@ -55,9 +55,16 @@ theorem FullAt.move (a : FullAt H O x) (sub : H ≤ fullGroup O) (b : Singular O
       add_sub_cancel,add_assoc,←add_smul]
   have l := b.image (sub r)
   rw [u] at l
-  obtain ⟨g,m,h⟩ := a.correct e (same ▸ n) c l
-  refine ⟨g⁻¹*f,H.mul_mem (H.inv_mem m) r,?_⟩
+  obtain ⟨g,m,j,h⟩ := a.correct e (same ▸ n) c l
+  refine ⟨g⁻¹*f,H.mul_mem (H.inv_mem m) r,?_,?_⟩
+  · exact g.symm_apply_eq.mpr ((k.fixes a.sing.1 (O.B.flip_zero p)).trans j.symm)
   change g.symm (f y) = _
   rw [u,←h,g.symm_apply_apply]
+
+theorem FullAt.move (a : FullAt H O x) (sub : H ≤ fullGroup O) (b : Singular O y)
+    (e : Singular O z) (n : O.B x y ≠ 0) (same : O.B x z = O.B x y) :
+    ∃ g ∈ H, g y = z := by
+  obtain ⟨g,m,_,h⟩ := a.carry sub b e n same
+  exact ⟨g,m,h⟩
 
 end QIso.Supplement.PolarPair

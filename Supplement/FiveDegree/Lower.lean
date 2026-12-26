@@ -42,7 +42,7 @@ theorem ordinary (hi : finrank K V = 5) (f : ∀ a, O.s.σ a = a) (h : width O =
   letI := Implementer.finiteLinear K V
   have e : finrank K R = 3 := by have := P.rank; omega
   obtain ⟨Q⟩ := PolarIndex.pair P.residual (by omega)
-  obtain ⟨o,r⟩ := odd_line Q.residual (by have := Q.rank; omega) f
+  obtain ⟨o,r⟩ := PolarIndex.odd_line Q.residual (by have := Q.rank; omega) f
   have t := stability P l X (by omega)
   have v := count_labels P l X (by omega) b
   let x := m.choose

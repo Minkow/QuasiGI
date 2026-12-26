@@ -70,26 +70,39 @@ theorem kernel (dim : finrank K V = 2) (C : ProjectiveLine.Chart K V)
   change g.val.val (f.val.val _) = f.val.val (g.val.val _)
   simp only [map_add,map_smul,comm _ p C.nz,comm _ q C.apart.nz]
 
-theorem enough [IsSimpleGroup T] (dim : finrank K V = 2) (C : ProjectiveLine.Chart K V)
-    (u : Recognition.Admits J S) (p : S C.x) (q : S C.y)
-    (e : T ≃* Projectivization J) (na : Diagonal.Nonabelian T) :
-    5 ≤ Nat.card (Point K S) := by
-  by_contra! b
-  letI := Primitive.small_soluble (by omega : Nat.card (Point K S) ≤ 4)
-  let a := (Finite.equivFin (Point K S)).permCongrHom
-  letI := solvable_of_solvable_injective (f := a.toMonoidHom) a.injective
-  letI := kernel dim C u p q
-  letI : IsSolvable J := by
-    apply solvable_of_ker_le_range u.action.ker.subtype u.action
-    rw [Subgroup.range_subtype]
-  have sub : ⁅J,J⁆ ≤ J := commutator_le_self J
-  letI : IsSolvable (QIso.Supplement.Derived J) := solvable_of_solvable_injective
-    (Subgroup.inclusion_injective sub)
+omit [Finite V] in
+theorem perm {X : Type v} [Finite X] (b : Nat.card X ≤ 4) : IsSolvable (Equiv.Perm X) := by
+  letI := Primitive.small_soluble b
+  exact solvable_of_solvable_injective (f := (Finite.equivFin X).permCongrHom.toMonoidHom)
+    (Finite.equivFin X).permCongrHom.injective
+
+omit [Finite V] in
+theorem derived_nonsolvable [IsSimpleGroup T] (e : T ≃* Projectivization J)
+    (na : Diagonal.Nonabelian T) : ¬ IsSolvable (QIso.Supplement.Derived J) := by
+  intro h
   let π := e.symm.toMonoidHom.comp (QuotientGroup.mk' (center (QIso.Supplement.Derived J)))
   have t : IsSolvable T := solvable_of_surjective (f := π)
     (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
   obtain ⟨x,y,k⟩ := na
   exact k (IsSimpleGroup.comm_iff_isSolvable.mpr t x y)
+
+omit [Finite V] in
+theorem nonsolvable [IsSimpleGroup T] (e : T ≃* Projectivization J)
+    (na : Diagonal.Nonabelian T) : ¬ IsSolvable J :=
+  fun _ => derived_nonsolvable e na (solvable_of_solvable_injective
+    (Subgroup.inclusion_injective (commutator_le_self J)))
+
+theorem enough [IsSimpleGroup T] (dim : finrank K V = 2) (C : ProjectiveLine.Chart K V)
+    (u : Recognition.Admits J S) (p : S C.x) (q : S C.y)
+    (e : T ≃* Projectivization J) (na : Diagonal.Nonabelian T) :
+    5 ≤ Nat.card (Point K S) := by
+  by_contra! b
+  letI := perm (show Nat.card (Point K S) ≤ 4 by omega)
+  letI := kernel dim C u p q
+  letI l : IsSolvable J := by
+    apply solvable_of_ker_le_range u.action.ker.subtype u.action
+    rw [Subgroup.range_subtype]
+  exact nonsolvable e na l
 
 theorem slopes {A : Type v} [Finite A] (dim : finrank K V = 2)
     (C : ProjectiveLine.Chart K V) (p : S C.x)
@@ -117,21 +130,32 @@ theorem slopes {A : Type v} [Finite A] (dim : finrank K V = 2)
   have j := X.line.smul_mem c⁻¹ X.mem
   rwa [←h,smul_add,smul_smul,inv_smul_smul₀ t,←e] at j
 
-variable [IsSimpleGroup T] [Finite K]
-
-theorem linear_size (dim : finrank K V = 2)
-    (e : T ≃* Projectivization J) (na : Diagonal.Nonabelian T) :
-    3 < Nat.card K := by
+theorem two_space [Finite K] (dim : finrank K V = 2) (q : Nat.card K ≤ 3) :
+    IsSolvable (V ≃ₗ[K] V) := by
   obtain ⟨x,a⟩ := Recognition.outside (U := (⊥ : Submodule K V)) (by rw [finrank_bot,dim]; decide)
   have n : x ≠ 0 := fun t => a (by rw [t]; exact Submodule.zero_mem _)
   obtain ⟨y,m⟩ := Recognition.outside (U := K ∙ x) (by rw [finrank_span_singleton n,dim]; decide)
   let C : ProjectiveLine.Chart K V := ⟨x,y,n,m⟩
   let S : V → Prop := fun _ => True
+  let J : Subgroup (V ≃ₗ[K] V) := ⊤
   have r : Recognition.Admits J S := fun _ _ _ => trivial
-  have h := enough dim C r trivial trivial e na
-  have b := slopes (S := S) dim C trivial (fun _ _ _ => trivial) (id : K → K)
-    (fun _ => trivial) (fun a _ => ⟨a,rfl⟩)
-  omega
+  have b := slopes (S := S) dim C trivial (fun _ _ _ => trivial)
+    (id : K → K) (fun _ => trivial) (fun a _ => ⟨a,rfl⟩)
+  letI := perm (show Nat.card (Point K S) ≤ 4 by omega)
+  letI := kernel dim C r trivial trivial
+  letI : IsSolvable J := by
+    apply solvable_of_ker_le_range r.action.ker.subtype r.action
+    rw [Subgroup.range_subtype]
+  exact solvable_of_surjective (f := J.subtype) (fun f => ⟨⟨f,trivial⟩,rfl⟩)
+
+variable [IsSimpleGroup T] [Finite K]
+
+theorem linear_size (dim : finrank K V = 2)
+    (e : T ≃* Projectivization J) (na : Diagonal.Nonabelian T) :
+    3 < Nat.card K := by
+  by_contra! q
+  letI := two_space dim q
+  exact nonsolvable e na inferInstance
 
 theorem polar_size (P : Pair O) (dim : finrank K V = 2)
     (e : T ≃* Projectivization (fullGroup O)) (na : Diagonal.Nonabelian T) :

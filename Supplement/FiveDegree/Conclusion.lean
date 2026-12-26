@@ -64,7 +64,7 @@ theorem bound (d : finrank K V = 5) {X : Type w} [Finite X]
   right
   have h : finrank K P.part.rest = 3 := by have := P.rank; omega
   obtain ⟨Q⟩ := PolarIndex.pair P.residual (by omega)
-  have x := odd_line Q.residual (by have := Q.rank; omega) f
+  have x := PolarIndex.odd_line Q.residual (by have := Q.rank; omega) f
   have u := b f
   rcases odd_size x.1 p with q|q
   · have w := (quadratic_field (Or.inr q) O (by omega)).trans

@@ -118,6 +118,14 @@ example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finit
     (h : Module.finrank K V ≤ 6) (e : T ≃* Projectivization J)
     (c : Classical K V J) (na : Diagonal.Nonabelian T) :
     SLImage T ∨ Threshold.Test T := LowPolar.low e c h na
+example {T K V : Type v} [Group T] [IsSimpleGroup T] [Field K] [Finite K]
+    [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
+    (e : T ≃* Projectivization J) (c : Classical K V J)
+    (na : Diagonal.Nonabelian T) (n : ¬ SLImage T) :
+    ∃ O : Polar.Model K V, J = fullGroup O ∧
+      ((Module.finrank K V = 3 ∧ Hyperbolic.Twisted O.s) ∨
+        (Module.finrank K V = 4 ∧ LowPolar.SplitCase O) ∨ 5 ≤ Module.finrank K V) :=
+  LowPolar.outside_linear e c na n
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
     (na : Diagonal.Nonabelian T) (h : Nat.card T ≤ 2^42) : Threshold.Test T :=
   SmallRank.small_test na h
@@ -609,13 +617,24 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
   let fixedPairs := [
+    `QIso.Supplement.Unital.Frame.generators, `QIso.Supplement.Unital.Frame.large,
+    `QIso.Supplement.Unital.Frame.tiny, `QIso.Supplement.Unital.order_216,
+    `QIso.Supplement.Unital.Frame.order, `QIso.Supplement.Unital.Frame.root_order,
+    `QIso.Supplement.Unital.Frame.acts, `QIso.Supplement.Unital.Frame.exchange,
+    `QIso.Supplement.RankOne.fixed_axis, `QIso.Supplement.RankOne.all_scales,
+    `QIso.Supplement.RankOne.twisted_parameters, `QIso.Supplement.RankOne.ParametersAt.long,
+    `QIso.Supplement.FullDegree.central_small, `QIso.Supplement.FullDegree.commutator_of_parameters,
+    `QIso.Supplement.FullDegree.arbitrary, `QIso.Supplement.SmallRank.over_two,
+    `QIso.Supplement.SmallRank.slide_unit, `QIso.Supplement.SmallRank.dilation,
     `QIso.Supplement.NormCircle.small, `QIso.Supplement.NormCircle.four,
-    `QIso.Supplement.NormCircle.nonsplit, `QIso.Supplement.NormCircle.Rotor.join,
-    `QIso.Supplement.NormCircle.separation, `QIso.Supplement.NormCircle.two_vectors,
-    `QIso.Supplement.NormCircle.rotate, `QIso.Supplement.NormCircle.basis,
-    `QIso.Supplement.NormCircle.preserve, `QIso.Supplement.BinaryForm.of_norm,
-    `QIso.Supplement.NormCircle.moves, `QIso.Supplement.NormCircle.period,
-    `QIso.Supplement.NormCircle.root, `QIso.Supplement.NormCircle.domain,
+    `QIso.Supplement.Conic.nonsplit, `QIso.Supplement.Conic.plane,
+    `QIso.Supplement.Conic.line, `QIso.Supplement.Conic.Data.cover,
+    `QIso.Supplement.Conic.Data.all, `QIso.Supplement.Conic.Data.no_long,
+    `QIso.Supplement.Conic.Data.equal, `QIso.Supplement.Conic.Data.represent,
+    `QIso.Supplement.Conic.Data.upper, `QIso.Supplement.Conic.Data.lower,
+    `QIso.Supplement.Conic.Data.cone, `QIso.Supplement.Conic.Data.fill,
+    `QIso.Supplement.NormCircle.basis, `QIso.Supplement.NormCircle.domain,
+    `QIso.Supplement.NormCircle.product, `QIso.Supplement.PolarIndex.odd_line,
     `QIso.Supplement.RankOne.three, `QIso.Supplement.RankOne.combine,
     `QIso.Supplement.RankOne.single, `QIso.Supplement.RankOne.cyclic,
     `QIso.Supplement.RankOne.one_line, `QIso.Supplement.RankOne.third,
@@ -827,6 +846,15 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.BinaryForm.abelian, `QIso.Supplement.BinaryForm.normalize,
     `QIso.Supplement.BinaryForm.orthogonal]
   let lowPolar := binaryForm ++ [`QIso.Supplement.LowPolar.low, `QIso.Supplement.LowPolar.minimum,
+    `QIso.Supplement.LowPolar.outside_linear, `QIso.Supplement.SplitFour.orthogonal,
+    `QIso.Supplement.SplitFour.soluble, `QIso.Supplement.SplitFour.count,
+    `QIso.Supplement.SplitFour.pairs, `QIso.Supplement.SplitFour.bound,
+    `QIso.Supplement.SplitFour.arrange, `QIso.Supplement.SplitFour.transitive,
+    `QIso.Supplement.SplitFour.split_order, `QIso.Supplement.SplitFour.commute,
+    `QIso.Supplement.SplitFour.flip_second, `QIso.Supplement.SplitFour.solvable,
+    `QIso.Supplement.SplitFour.via_index, `QIso.Supplement.RankOne.two_space,
+    `QIso.Supplement.RankOne.nonsolvable, `QIso.Supplement.PolarPair.FullAt.carry,
+    `QIso.Supplement.FixedPair.endpoint, `QIso.Supplement.NormCircle.one_pair,
     `QIso.Supplement.LowPolar.linear_image, `QIso.Supplement.LowPolar.plane,
     `QIso.Supplement.LowPolar.bounded, `QIso.Supplement.LowPolar.small_fixed,
     `QIso.Supplement.LowPolar.derived, `QIso.Supplement.LowPolar.field_square,
@@ -844,7 +872,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallRank.slide, `QIso.Supplement.SmallRank.long,
     `QIso.Supplement.SmallRank.positive, `QIso.Supplement.SmallRank.negative,
     `QIso.Supplement.SmallRank.anisotropic_ready, `QIso.Supplement.SmallRank.separate,
-    `QIso.Supplement.RankOne.three, `QIso.Supplement.NormCircle.nonsplit,
+    `QIso.Supplement.RankOne.three, `QIso.Supplement.Conic.nonsplit,
     `QIso.Supplement.RankOne.plane, `QIso.Supplement.RankOne.linear_cover,
     `QIso.Supplement.RankOne.transport_upper, `QIso.Supplement.RankOne.transport_lower,
     `QIso.Supplement.RankOne.linear_size, `QIso.Supplement.RankOne.polar_size,
@@ -1029,7 +1057,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS five-dimensional order and degree bounds, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS two generators for unitary three-spaces, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do

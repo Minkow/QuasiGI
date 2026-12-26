@@ -21,40 +21,12 @@ open FullDegree Hyperbolic Index SmallDegree
 
 variable [Finite K] [Finite V]
 
-theorem odd_line (O : Model K V) (d : finrank K V = 1) (f : ∀ c, O.s.σ c = c) :
-    (2 : K) ≠ 0 ∧ Odd (Nat.card K) := by
-  letI : FiniteDimensional K V := Module.Finite.of_finite
-  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
-  obtain ⟨x,n⟩ := exists_ne (0 : V)
-  have o : (2 : K) ≠ 0 := by
-    intro two
-    apply regular O d n
-    cases m : O.marked with
-    | true => rw [O.self m,two,zero_mul]
-    | false =>
-      have k := O.s.norm
-      rw [f] at k
-      have r : O.s.η = 1 := by
-        rcases sq_eq_sq_iff_eq_or_eq_neg.mp (show O.s.η^2 = 1^2 by rw [sq,k,one_pow]) with t|t
-        · exact t
-        linear_combination t - two
-      obtain ⟨a,v⟩ := (O.plain m).2 x
-      change O.B x x + a - O.s.η * O.s.σ a = 0 at v
-      rwa [r,f,one_mul,add_sub_cancel_right] at v
-  refine ⟨o,?_⟩
-  letI := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  rcases Nat.even_or_odd (Fintype.card K) with ev|h
-  · have a := (ev.neg_one_pow (α := K)).symm.trans (FiniteField.pow_card (-1 : K))
-    exact False.elim (o (by linear_combination a))
-  exact h
-
 omit [Finite K] [Finite V] in
 theorem one_null (O : Model K V) (d : finrank K V = 1) :
     Nat.card (Shell O 0) = 1 := by
   have r (x : Shell O 0) : x.val = 0 := by
     by_contra n
-    exact regular O d n (x.property.1.trans (O.B.zero_right _))
+    exact PolarIndex.regular O d n (x.property.1.trans (O.B.zero_right _))
   letI : Subsingleton (Shell O 0) := ⟨fun x y => Subtype.ext ((r x).trans (r y).symm)⟩
   letI : Nonempty (Shell O 0) := ⟨⟨0,rfl,rfl⟩⟩
   exact Nat.card_unique

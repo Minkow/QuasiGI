@@ -1,4 +1,5 @@
 import Supplement.BinaryForm.Orthogonal
+import Supplement.SplitFour.Conclusion
 import Supplement.LowPolar.Partners
 import Supplement.RankOne.Plane
 import Supplement.RankOne.Small
@@ -10,6 +11,8 @@ import Supplement.LinearQuotient.Presentation
 A nonabelian projectivization requires two dimensions. A plane
 with a nonabelian simple projectivization is covered by a special
 linear group, with the smallest fields excluded by solvability.
+Outside the linear covers there are just two possible polar
+shapes below dimension five.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -67,18 +70,42 @@ theorem plane [IsSimpleGroup T] (e : T ≃* Projectivization J) (a : Classical K
   push_neg at t
   exact (BinaryForm.orthogonal m t.1 t.2 e na).elim
 
-theorem low [Finite T] [IsSimpleGroup T] (e : T ≃* Projectivization J)
-    (a : Classical K V J) (h : finrank K V ≤ 6) (na : Diagonal.Nonabelian T) :
-    SLImage T ∨ Threshold.Test T := by
+theorem outside_linear [IsSimpleGroup T] (e : T ≃* Projectivization J)
+    (a : Classical K V J) (na : Diagonal.Nonabelian T) (n : ¬ SLImage T) :
+    ∃ O : Model K V, J = fullGroup O ∧
+      ((finrank K V = 3 ∧ Hyperbolic.Twisted O.s) ∨
+        (finrank K V = 4 ∧ SplitCase O) ∨ 5 ≤ finrank K V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have l := minimum e na
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
-  by_cases d : finrank K V = 2
-  · exact Or.inl (plane e a d na)
+  have m : finrank K V ≠ 2 := fun h => n (plane e a h na)
   rcases a.presentation with r|⟨D,r⟩
   · subst J
-    exact Or.inl (linear_image e (Or.inl (by omega)))
+    exact (n (linear_image e (Or.inl (by omega)))).elim
   subst J
+  refine ⟨D,rfl,?_⟩
+  by_cases d : finrank K V = 3
+  · refine Or.inl ⟨d,?_⟩
+    by_contra t
+    have f : ∀ z, D.s.σ z = z := fun z => Classical.byContradiction (fun b => t ⟨z,b⟩)
+    exact n (Conic.line d f e)
+  right
+  by_cases q : finrank K V = 4
+  · refine Or.inl ⟨q,?_⟩
+    by_contra k
+    by_cases w : Nonempty (Chart D 2)
+    · exact n (SplitFour.orthogonal w.some q (SplitFour.no_long (SmallRank.planePair w.some 0) k)
+        e na)
+    exact n (NormCircle.one_pair q w e)
+  exact Or.inr (by omega)
+
+theorem low [Finite T] [IsSimpleGroup T] (e : T ≃* Projectivization J)
+    (a : Classical K V J) (h : finrank K V ≤ 6) (na : Diagonal.Nonabelian T) :
+    SLImage T ∨ Threshold.Test T := by
+  by_cases b : SLImage T
+  · exact Or.inl b
+  obtain ⟨D,rfl,w⟩ := outside_linear e a na b
+  have l : 3 ≤ finrank K V := by rcases w with ⟨v,_⟩ | ⟨v,_⟩ | v <;> omega
   right
   rcases le_or_gt (Nat.card K) 4 with s|s
   · exact SmallRank.small_test na (tiny_field h e s)

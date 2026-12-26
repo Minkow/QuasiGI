@@ -50,7 +50,7 @@ theorem weighted [Finite K] (r : Enough s) (z : K) (d : z ≠ 0) :
     ∃ a : K, a ≠ 0 ∧ (Twisted s → s.σ (z*a^3) ≠ z*a^3) := by
   by_cases h : Twisted s
   · by_cases t : s.σ z = z
-    · obtain ⟨a,m⟩ := cube h r
+    · obtain ⟨a,m⟩ := cube h (lt_trans (by decide : 1 < 2) r)
       refine ⟨a,fun l => m (by rw [l,zero_pow (by decide : 3 ≠ 0),map_zero]),fun _ => ?_⟩
       rw [map_mul,t]
       exact fun e => m (mul_left_cancel₀ d e)

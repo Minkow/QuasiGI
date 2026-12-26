@@ -39,7 +39,7 @@ theorem square [Finite K] (h : Twisted s) : ∃ a : K, s.σ (a^2) ≠ a^2 := by
   obtain ⟨u,v,rfl⟩ := SL.difference x
   exact m (by rw [map_sub,f,f])
 
-theorem cube [Finite K] (h : Twisted s) (r : Enough s) : ∃ a : K, s.σ (a^3) ≠ a^3 := by
+theorem cube [Finite K] (h : Twisted s) (r : 1 < Nat.card (fixedUnits s)) : ∃ a : K, s.σ (a^3) ≠ a^3 := by
   by_contra! f
   obtain ⟨x,m⟩ := h
   have d := sub_ne_zero.mpr m
@@ -54,8 +54,7 @@ theorem cube [Finite K] (h : Twisted s) (r : Enough s) : ∃ a : K, s.σ (a^3) �
     apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero c d) n)
     rw [mul_zero]
     linear_combination l - b
-  haveI := Finite.one_lt_card_iff_nontrivial.mp
-    (show 1 < Nat.card (fixedUnits s) from lt_trans (by decide) r)
+  haveI := Finite.one_lt_card_iff_nontrivial.mp r
   obtain ⟨a,h⟩ := exists_ne (1 : fixedUnits s)
   exact h (Subtype.ext (Units.ext (add_left_cancel
     ((k _ (unit_fixed a) a.val.ne_zero).trans (k 1 (map_one _) one_ne_zero).symm))))

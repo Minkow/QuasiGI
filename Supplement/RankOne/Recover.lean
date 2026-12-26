@@ -77,32 +77,25 @@ theorem Flips.comparison (m : Flips P g d) (v : h*g ∈ H)
     mul_inv_cancel_right,map_inv] at l
   rwa [mul_inv_rev,inv_inv,mul_inv_rev,←mul_assoc,←mul_assoc]
 
-theorem Flips.recover (m : Flips P g d) (r : FixedPair.Enough O.s) (v : h*g ∈ H)
+theorem Flips.recover (m : Flips P g d) (v : h*g ∈ H)
+    {t : Kˣ} (u : O.s.σ t = (t : K)) (k : (t : K) ≠ 1) (j : axis P t ∈ H)
     (l : Slide O P.u w a h) (p : O.B P.u w = 0) (q : O.B P.v w = 0)
     (z : Axes P H) : HasSlide H O P.u w := by
-  obtain ⟨x,k⟩ := FixedPair.square_unit r
-  let t := x.val^2
-  have u : O.s.σ t = (t : K) := by
-    unfold t
-    rw [Units.val_pow_eq_pow_val,map_pow,FixedPair.unit_fixed]
   have e := l.conj (preserve P t u)
   rw [LowPolar.first,axis_perp P t w p q] at e
   have f := e.scale
   rw [u] at f
   let y := 1 - (t : K)
-  have n : y ≠ 0 := by
-    unfold y t
-    rw [Units.val_pow_eq_pow_val]
-    exact sub_ne_zero.mpr k.symm
-  have j : O.s.σ y⁻¹ = y⁻¹ := by unfold y; rw [map_inv₀,map_sub,u,map_one]
+  have n : y ≠ 0 := sub_ne_zero.mpr k.symm
+  have u' : O.s.σ y⁻¹ = y⁻¹ := by unfold y; rw [map_inv₀,map_sub,u,map_one]
   have b : Slide O P.u (y • w + (t : K) • w) a h := by
     rw [←add_smul,show y + (t : K) = 1 from sub_add_cancel _ _,one_smul]
     exact l
   have i := divide (show Singular O P.u from ⟨P.uu,P.qu⟩)
     (by rw [O.B.scale,p,mul_zero]) (by rw [O.B.scale,p,mul_zero]) b f
   have c : HasSlide H O P.u (y • w) :=
-    ⟨_,m.comparison v (z x.val (FixedPair.unit_fixed x)),i⟩
-  have s := z.multiply (by rw [O.B.scale,p,mul_zero]) (by rw [O.B.scale,q,mul_zero]) c j
+    ⟨_,m.comparison v j,i⟩
+  have s := z.multiply (by rw [O.B.scale,p,mul_zero]) (by rw [O.B.scale,q,mul_zero]) c u'
   rwa [inv_smul_smul₀ n] at s
 
 end QIso.Supplement.RankOne

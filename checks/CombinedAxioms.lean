@@ -500,20 +500,20 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.FullDegree.scalar_formula, `QIso.Supplement.PolarPair.residual_slide,
     `QIso.Supplement.PolarPair.Packet.hit_E, `QIso.Supplement.PolarPair.Packet.hit_F,
     `QIso.Supplement.PolarPair.packet, `QIso.Supplement.PolarPair.three_norms,
-    `QIso.Supplement.PolarPair.Packet.separate, `QIso.Supplement.PolarPair.Lowers.exponent,
-    `QIso.Supplement.PolarPair.Packet.lowers, `QIso.Supplement.PolarPair.Packet.regular,
+    `QIso.Supplement.PolarPair.combine, `QIso.Supplement.PolarPair.Lowers.exponent,
+    `QIso.Supplement.PolarPair.Packet.lowers, `QIso.Supplement.Rotation.choose,
     `QIso.Supplement.Rotation.coefficients, `QIso.Supplement.Rotation.recover,
     `QIso.Supplement.Rotation.braid, `QIso.Supplement.Rotation.rotations,
     `QIso.Supplement.Rotation.cycle, `QIso.Supplement.Rotation.twice,
-    `QIso.Supplement.Rotation.inner, `QIso.Supplement.Rotation.isolate,
-    `QIso.Supplement.PolarPair.Packet.residual_sign, `QIso.Supplement.PolarPair.Packet.elementary,
+    `QIso.Supplement.Rotation.ternary_edge, `QIso.Supplement.Rotation.ternary_sq,
+    `QIso.Supplement.Rotation.turn_pair, `QIso.Supplement.Rotation.ternary_recover,
     `QIso.Supplement.PolarPair.tail_coefficient, `QIso.Supplement.PolarPair.Roots.probe,
-    `QIso.Supplement.Rotation.finite_sign, `QIso.Supplement.SL.weights,
+    `QIso.Supplement.Rotation.unit_edge, `QIso.Supplement.SL.weights,
     `QIso.Supplement.PolarPair.Packet.positive,
     `QIso.Supplement.PolarPair.Packet.negative, `QIso.Supplement.PolarPair.Packet.gets_central,
     `QIso.Supplement.PolarPair.read_extra, `QIso.Supplement.PolarPair.Packet.points,
     `QIso.Supplement.PolarPair.FullAt.escape, `QIso.Supplement.PolarPair.everywhere,
-    `QIso.Supplement.PolarPair.Packet.criterion, `QIso.Supplement.PolarPair.by_points,
+    `QIso.Supplement.PolarPair.criterion, `QIso.Supplement.PolarPair.by_points,
     `QIso.Supplement.PolarPair.FullAt.contains]
   let pairFree := retired ++ external ++ [`QIso.Supplement.Simplicity.polar_simple,
     `QIso.Supplement.Simplicity.linear_simple, `QIso.Supplement.ClassicalFrom.simple,
@@ -825,7 +825,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

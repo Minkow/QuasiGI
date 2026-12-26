@@ -1,11 +1,7 @@
 import Supplement.Rotation.Cycle
 
 /-!
-# Transport of diagonal sign changes
-
-When the trace has square four, it may be a repeated-root
-parameter. A pair of sign changes separates the elementary
-matrix without any hypothesis on the size of the prime field.
+# Diagonal sign changes on adjacent pairs
 -/
 noncomputable section
 set_option autoImplicit false
@@ -17,8 +13,6 @@ attribute [local instance] naturalAction
 universe v
 variable {K : Type v} [Field K] {N : Type} [Fintype N] [DecidableEq N]
   {i j k : N}
-variable {g : SpecialLinearGroup N K} {σ : Equiv.Perm N} {f : N → Kˣ}
-  {H : Subgroup (SpecialLinearGroup N K)} {a : Kˣ}
 open Steinberg
 
 def signs (K : Type v) [Field K] (ij : i ≠ j) :=
@@ -35,17 +29,6 @@ theorem entry (ij : i ≠ j) (v : N → K) (l : N) :
   · simp [scalars,y,ij.symm]
   simp [scalars,x,y]
 
-theorem finite_sign [Fintype K] (ij : i ≠ j) :
-    signs K ij ^ (Fintype.card K ^ 2) = signs K ij := by
-  have e : (signs K ij).val = _root_.Matrix.diagonal (BlockTest.balance i j ((-1 : Kˣ) : K)) :=
-    (BlockTest.contains_pair (H := ⊤) (fun _ _ _ _ => trivial) ij
-      (-1 : Kˣ).ne_zero).choose_spec.2
-  apply Subtype.ext
-  rw [SpecialLinearGroup.coe_pow,e,_root_.Matrix.diagonal_pow]
-  congr 1
-  funext l
-  rw [Pi.pow_apply,sq,pow_mul,FiniteField.pow_card,FiniteField.pow_card]
-
 theorem chain (ij : i ≠ j) (jk : j ≠ k) (ik : i ≠ k) :
     signs K ij * signs K jk = signs K ik := by
   apply Special.columns
@@ -57,31 +40,6 @@ theorem chain (ij : i ≠ j) (jk : j ≠ k) (ik : i ≠ k) :
   by_cases y : l = j
   · simp [y,ij.symm,jk]
   simp [x,y]
-
-theorem commute {r t : N} (ij : i ≠ j) (rt : r ≠ t) :
-    Commute (signs K ij) (signs K rt) := by
-  unfold Commute SemiconjBy
-  apply Special.columns
-  intro s
-  funext l
-  rw [MulAction.mul_smul,MulAction.mul_smul,entry,entry,entry,entry,mul_left_comm]
-
-theorem shift (w : SL.Signed g σ f) (ij : i ≠ j) :
-    g * signs K ij = signs K (σ.injective.ne ij) * g := by
-  apply Special.columns
-  intro s
-  rw [MulAction.mul_smul,MulAction.mul_smul]
-  funext l
-  obtain ⟨r,rfl⟩ := σ.surjective l
-  rw [w,entry,entry,w,mul_left_comm]
-  simp only [σ.apply_eq_iff_eq]
-
-theorem advance {r t : N} (w : SL.Signed g σ f) (m : g ∈ H)
-    (ij : i ≠ j) (rt : r ≠ t) (p : σ i = r) (q : σ j = t)
-    (u : signs K ij ∈ H) : signs K rt ∈ H := by
-  subst r t
-  rw [←H.mul_mem_cancel_right m,←shift w ij]
-  exact H.mul_mem m u
 
 theorem same (ij : i ≠ j) (b : K) :
     Commute (signs K ij) (move K ij b) := by

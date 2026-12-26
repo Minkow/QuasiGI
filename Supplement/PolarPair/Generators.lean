@@ -1,4 +1,5 @@
-import Supplement.PolarPair.SignTransport
+import Supplement.PolarPair.Central
+import Supplement.PolarPair.Exponent
 import Supplement.PolarPair.Criterion
 import Supplement.PolarIndex.Plane
 import Supplement.LinearPair.Quotients
@@ -6,10 +7,9 @@ import Supplement.LinearPair.Quotients
 /-!
 # Two generators in dimension at least nine
 
-A signed cycle transports a rotation to a neighboring pair. The
-overlapping rotations generate the linear subgroup. In the exceptional
-case the cycle transports sign changes instead. Removing the linear
-part leaves the same packet in either case.
+A signed cycle and a two-coordinate block generate the linear
+subgroup. After separation it remains to find full translations
+at two opposite points.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -23,51 +23,23 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
 variable {n : ℕ} {C : Chart O n} {i j : Fin n}
-open Steinberg BlockTest.Standard
-attribute [local instance] naturalAction
-variable {A : Matrix.SpecialLinearGroup (Fin n) K} {σ : Equiv.Perm (Fin n)} {f : Fin n → Kˣ}
-
-variable {m : 4 ≤ n}
-
-theorem start (H : Subgroup (V ≃ₗ[K] V)) (C : Chart O n)
-    (t : H.comap (linear C) = ⊤) : ContainsLinear C H := by
-  intro g
-  change g ∈ H.comap (linear C)
-  rw [t]
-  trivial
-
 theorem pair_chart [Finite K] [Finite V]
     (C : Chart O n) (m : 4 ≤ n) (hi : 9 ≤ finrank K V) (few : finrank K C.W ≤ 2)
     (ani : Anisotropic C) :
     ∃ a b : Recognition.Derived O, Subgroup.closure {a,b} = ⊤ := by
   letI := Fintype.ofFinite K
   obtain ⟨B⟩ := packet C m hi few ani
-  obtain ⟨u,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
-  have ik : site m 0 ≠ site m 2 := apart m (by decide)
-  obtain ⟨A,f,w,e⟩ := Rotation.align K (finRotate n) (first_edge m) ik (apart m (by decide))
-  have a := linear_mem C (by omega) A
-  have c := cyclic (by omega : 2 ≤ n)
-  have t : finRotate n (site m 0) = site m 1 := successor m (by decide)
-  by_cases sq : (u : K)^2 = 4
-  · apply B.criterion (by omega) a B.second_mem
-    intro H h y
-    obtain ⟨d,x⟩ := B.separate y
-    have root := B.elementary w h d x
-    have l : ContainsLinear C H := by
-      apply start H C
-      apply SL.finish c (away m) w h (site m 0)
-      have root_at (j : Fin n) (hj : site m 0 ≠ j) (z : j = site m 1) :
-          ∀ b : K, BlockTest.move K hj b ∈ H.comap (linear C) := by
-        subst j
-        exact Rotation.twice (first_edge m) gen sq root
-      exact root_at _ _ t
-    exact ⟨l,(H.mul_mem_cancel_left (l (BlockTest.move K (first_edge m) 1))).mp x⟩
-  apply B.criterion (by omega) a ((Recognition.Derived O).mul_mem
-    (linear_mem C (by omega) (Rotation.rot (first_edge m).symm (u : K))) B.mem)
-  intro H h y
-  obtain ⟨r,b⟩ := B.regular u sq y
-  exact ⟨start H C (Rotation.cycle c (away m) w h t (successor m (by decide))
-    ik e gen sq (first_edge m) r),b⟩
+  have z : Reserved C B.matrix := by
+    intro i h
+    let j : Fin 4 := ⟨i.val,by omega⟩
+    have r : site m j = i := Fin.ext rfl
+    rw [←r]
+    exact ⟨B.fix_E (by intro e; have : (2 : ℕ) = i.val := congrArg Fin.val e; omega),
+      B.fix_F (by intro e; have : (3 : ℕ) = i.val := congrArg Fin.val e; omega)⟩
+  apply criterion (by omega) (by omega) z B.mem B.power
+  intro H l h s
+  obtain ⟨x,y⟩ := B.points l h s
+  exact ⟨_,_,by simp [FE],y,x⟩
 
 theorem derived_pair [Finite K] [Finite V]
     (hi : 9 ≤ finrank K V) :

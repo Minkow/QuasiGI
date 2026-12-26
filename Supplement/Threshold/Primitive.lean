@@ -30,7 +30,8 @@ theorem primitive_of_automorphisms (p : ℕ) [Fact p.Prime]
   have i := marginal_irr (N := ⊤) irr
   have j := marginal_prim (N := ⊤) prim
   obtain ⟨K,_,_,_,⟨A⟩⟩ := Matrix.frame i j
-  obtain ⟨R,n,q,central,rough⟩ := A.force_section i j two price
+  obtain ⟨R,n,q,central⟩ := A.force_section i j price
+  have rough := LargeSection.rough two q central
   obtain ⟨D,U,_,_,_,_,_,_,_,ρ,ι,inj,hit,copies,faith,lin,d,size,amb⟩ :=
     Implementer.summand Q.Marginal.subtype R (marginal_irr irr) (marginal_prim prim)
       Q.Marginal.subtype_injective p

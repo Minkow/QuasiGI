@@ -60,18 +60,5 @@ theorem total_product [Finite F] (b : Component S) :
   rintro x ⟨j,_,hx⟩
   exact piece_le f j hx
 
-theorem multiple_bound [Finite F] (ns : ¬IsSimpleGroup S) (two : Factors.PairGeneration.{v}) :
-    Nat.card (MulAut S) ≤ Nat.card K ^ (6 * A.width (S.comap f)) ∧
-    Nat.card (MulAut S) ≤ Nat.card K ^ (24 * finrank K V) := by
-  obtain ⟨b⟩ := Component.nonempty a
-  have k := Component.multiple a ns
-  have estimate := Component.aut_bound two a na b
-  have hq : 2 ≤ Nat.card K := Finite.one_lt_card
-  have h := B.total_product irr prim a na sub b
-  have lo := B.piece_two sub b
-  have bound := B.piece_order sub b
-  exact ⟨estimate.trans (many_small hq bound lo (by omega) h),
-    estimate.trans (many_large hq bound lo k (h.trans (A.width_le _)))⟩
-
 end Projection
 end QIso.Supplement.Matrix.Frame

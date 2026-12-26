@@ -22,28 +22,20 @@ namespace Projection
 variable (B : Projection A f)
   (irr : (motion P.subtype ⊤).Irreducible)
   (prim : (motion P.subtype ⊤).Primitive)
-  (two : Factors.PairGeneration.{v})
   (a : Atom S) (sub : S.comap f ≤ A.H)
 
-include B irr prim a sub two
+include B irr prim a sub
 
 theorem small_cost {Y : Subgroup P} (le : Y ≤ A.H) :
     Nat.card Y ≤ Nat.card K ^ (6 * A.width (S.comap f)) *
       Nat.card (cut Y (S.comap f)) := by
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   by_cases na : Nonabelian S
-  · apply (B.perfect_cut a.normal sub le (Component.perfect a na)).trans
-    apply Nat.mul_le_mul_right
-    by_cases si : IsSimpleGroup S
-    · have t := (Nat.card_le_card_of_surjective _ (B.surj S)).trans (A.group_order sub)
-      have b := (aut_two two na).trans (Nat.pow_le_pow_left t 2)
-      rw [←pow_mul] at b
-      exact b.trans (Nat.pow_le_pow_right (by omega) (by omega))
-    exact (B.multiple_bound irr prim a na sub si two).1
+  · exact (B.action_bound irr prim a na sub le).1
   exact (B.log_cut a.normal sub le).trans
     (Nat.mul_le_mul_right _ (log_small Nat.card_pos (B.abelian_width a.normal sub na) hq))
 
-omit B two [Finite F] in
+omit B [Finite F] in
 theorem centralizer_size (large : finrank K V < A.width (S.comap f)) :
     Nat.card (cut A.H (S.comap f)) ≤ Nat.card K ^ finrank K V := by
   have h := (A.consume irr prim (a.normal.comap f) sub
@@ -67,9 +59,8 @@ theorem large_lift (big : Nat.card V ^ 40 < Nat.card P)
   by_cases na : Nonabelian S
   · by_cases si : IsSimpleGroup S
     · rw [←eq]
-      exact B.large_simple two a.normal sub na (by rwa [eq])
-    exact (reject ((B.perfect_cut a.normal sub le_rfl (Component.perfect a na)).trans
-      (Nat.mul_le_mul_right _ (B.multiple_bound irr prim a na sub si two).2))).elim
+      exact B.large_simple a.normal sub na (by rwa [eq])
+    exact (reject ((B.action_bound irr prim a na sub le_rfl).2 si)).elim
   have bound := (B.abelian_width a.normal sub na).trans (A.width_le _)
   exact (reject ((B.log_cut a.normal sub le_rfl).trans
     (Nat.mul_le_mul_right _ (log_large Nat.card_pos bound hq)))).elim

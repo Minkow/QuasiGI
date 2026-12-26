@@ -12,6 +12,15 @@ open Lean Elab Command
 section
 open QIso QIso.Supplement
 universe u v w
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    [Nontrivial V] {P : Subgroup (AddAut V)} (A : QIso.Supplement.Matrix.Frame P K)
+    (i : (Clifford.motion P.subtype ⊤).Irreducible)
+    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 40 < Nat.card P) :
+    LargeSection P (Nat.card V) := A.force_section i j h
+example {K : Type w} [Field K] {R : Type v} [Ring R] [Algebra K R] [Finite R] [Nontrivial R]
+    (s : QIso.Supplement.Matrix.Simple R) (z : QIso.Supplement.Matrix.Central K R)
+    (f : Module.End K R) (one : f 1 = 1) (mul : ∀ x y, f (x*y) = f x * f y) :
+    ∃ u : Rˣ, ∀ x, x * (u : R) = (u : R) * f x := QIso.Supplement.Matrix.inner s z f one mul
 example (p : ℕ) [Fact p.Prime] : Tensor.Problem.NaturalAction.ProjectiveLaw.{u,v,w} p :=
   projective_law p
 example (p : ℕ) [Fact p.Prime] : MatrixAutomorphismInput.{v} p := matrix_automorphisms p
@@ -380,7 +389,16 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.constituent true (classification ++
     [`QIso.Supplement.large_copy, `QIso.Supplement.high_degree, `QIso.Supplement.Deletion.alt_copy]) legacy
   inspect `QIso.Supplement.Implementer.classified true classification legacy
-  let normalizer := classification ++ [`QIso.Supplement.Matrix.Frame.force_section,
+  let descent := [`QIso.Supplement.Matrix.Frame.Projection.action_bound,
+    `QIso.Supplement.Matrix.Frame.Projection.piece_labels, `QIso.Supplement.Matrix.Frame.labels,
+    `QIso.Supplement.Matrix.Frame.of_piece, `QIso.Supplement.Matrix.Frame.to_piece,
+    `QIso.Supplement.Matrix.inner, `QIso.Supplement.Matrix.intertwiner,
+    `QIso.Supplement.Matrix.expansion_bijective, `QIso.Supplement.Matrix.Simple.unit_of_intertwiner,
+    `QIso.Supplement.Matrix.Frame.Projection.total_product, `QIso.Supplement.Matrix.Frame.generate]
+  inspect `QIso.Supplement.Matrix.Frame.force_section true descent
+    (legacy ++ external ++ [`QIso.Supplement.Index.aut_two, `QIso.Supplement.LargeSection.rough])
+  let normalizer := classification ++ descent ++ [`QIso.Supplement.LargeSection.rough,
+    `QIso.Supplement.Matrix.Frame.force_section,
     `QIso.Supplement.Matrix.Frame.Projection.large_simple,
     `QIso.Supplement.LargeSection.cheap, `QIso.Supplement.Implementer.restriction,
     `QIso.Supplement.Implementer.separate, `QIso.Supplement.Implementer.before_classification,
@@ -596,7 +614,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (retired ++ [`QIso.Supplement.AutOrderInput, `QIso.Supplement.LinearOrderInput,
       `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.RepresentationInput,
       `QIso.Supplement.OrderInput, `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput])
-  let current := polarOrders ++ [`QIso.Supplement.ClassicalFrom.reduce] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
+  let current := descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.reduce] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
     `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.Threshold.bounds, `QIso.Supplement.Threshold.repeated,
     `QIso.Supplement.Threshold.bound, `QIso.Supplement.Threshold.scalars,
@@ -731,7 +749,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -809,6 +827,8 @@ run_cmd do
 #print axioms QIso.Supplement.Alternating.large_deleted
 #print axioms QIso.Supplement.SmallBaseInput.restrict
 #print axioms QIso.Supplement.large_alternatives
+#print axioms QIso.Supplement.Matrix.inner
+#print axioms QIso.Supplement.Matrix.Frame.force_section
 #print axioms QIso.Supplement.small_index
 #print axioms QIso.Supplement.primitive_of_classification
 #print axioms QIso.Supplement.automorphisms_of_generators

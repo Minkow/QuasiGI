@@ -3,6 +3,8 @@ import Supplement.Normalizer.Restriction
 import Supplement.Normalizer.DeletedCycle
 import Supplement.Normalizer.Descent
 import Supplement.Nonalternating
+import Supplement.Threshold.Central
+import Quasigroup.PrimeBridgePull
 
 /-!
 # From a small centralizer to a small index
@@ -80,13 +82,26 @@ theorem realized_bound (p : ℕ) [Fact p.Prime] [CharP D p] (classify : Represen
 
 end Implementer
 
+theorem LargeSection.rough {P : Type v} [Group P] [Finite P] {m : ℕ}
+    (two : Factors.PairGeneration.{v}) {R : Subgroup P} [R.Normal] (q : Quasi R)
+    (small : Nat.card (centralizer (R : Set P)) ≤ m^2) :
+    Nat.card P ≤ m^2 * Nat.card R^2 := by
+  letI := q.simple
+  have b := (Index.aut_two two (Factors.PrimeBridge.nonabelian q)).trans
+    (Nat.pow_le_pow_left (Nat.card_le_card_of_surjective _
+      (QuotientGroup.mk'_surjective (center R))) 2)
+  rw [mul_comm]
+  exact (Threshold.ambient R q).trans (Nat.mul_le_mul b small)
+
 theorem LargeSection.cheap {V : Type v} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Type v} [Group P] [Finite P] (π : P →* AddAut V) (mono : Function.Injective π)
     (p : ℕ) [Fact p.Prime] [Module (ZMod p) V]
-    (classify : RepresentationInput.{v} p) (irr : (motion π ⊤).Irreducible)
+    (two : Factors.PairGeneration.{v}) (classify : RepresentationInput.{v} p)
+    (irr : (motion π ⊤).Irreducible)
     (prim : (motion π ⊤).Primitive) (big : Nat.card V ^ 40 < Nat.card P)
     (h : LargeSection P (Nat.card V)) : Cheap P (Nat.card V) := by
-  obtain ⟨R,n,q,central,rough⟩ := h
+  obtain ⟨R,n,q,central⟩ := h
+  have rough := LargeSection.rough two q central
   have i : (motion π R).Irreducible := fun L h => irr L h
   have j : (motion π R).Primitive := fun I _ L _ b h => prim I L b h
   obtain ⟨D,U,_,_,_,_,_,_,_,ρ,faith,lin,d,size,amb⟩ :=

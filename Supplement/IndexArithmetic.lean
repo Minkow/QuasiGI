@@ -73,21 +73,21 @@ theorem scale_large (ha : 2 ≤ a) (hk : 2 ≤ k) (prod : a^k ≤ d^2) : k*a ≤
   nlinarith
 
 theorem choices (hq : 2 ≤ q) (hs : s ≤ q^a) :
-    (k * s^2)^k ≤ q^(k^2 + 2*(k*a)) := by
+    (k * s)^k ≤ q^(k^2 + k*a) := by
   have z := (Nat.lt_two_pow_self (n := k)).le.trans (Nat.pow_le_pow_left hq k)
-  refine (Nat.pow_le_pow_left (Nat.mul_le_mul z (Nat.pow_le_pow_left hs 2)) k).trans ?_
-  rw [←pow_mul,←pow_add,←pow_mul]
+  refine (Nat.pow_le_pow_left (Nat.mul_le_mul z hs) k).trans ?_
+  rw [←pow_add,←pow_mul]
   exact le_of_eq (congrArg (q^·) (by ring))
 
 theorem many_small (hq : 2 ≤ q) (hs : s ≤ q^a) (ha : 2 ≤ a)
-    (hk : 1 ≤ k) (prod : a^k ≤ b) : (k * s^2)^k ≤ q^(6*b) := by
+    (hk : 1 ≤ k) (prod : a^k ≤ b) : (k * s)^k ≤ q^(6*b) := by
   have u := (Nat.pow_le_pow_left ha k).trans prod
   apply (choices hq hs).trans
   apply Nat.pow_le_pow_right (by omega)
   nlinarith [square k,scale_prod ha hk]
 
 theorem many_large (hq : 2 ≤ q) (hs : s ≤ q^a) (ha : 2 ≤ a)
-    (hk : 2 ≤ k) (prod : a^k ≤ d^2) : (k * s^2)^k ≤ q^(24*d) := by
+    (hk : 2 ≤ k) (prod : a^k ≤ d^2) : (k * s)^k ≤ q^(24*d) := by
   have u := (Nat.pow_le_pow_left ha k).trans prod
   apply (choices hq hs).trans
   apply Nat.pow_le_pow_right (by omega)

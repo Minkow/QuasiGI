@@ -1,4 +1,4 @@
-import Supplement.ComponentCount
+import Supplement.ComponentSimple
 import Supplement.AbelianWidth
 
 /-!
@@ -67,13 +67,6 @@ theorem piece_two [Finite V] [Nontrivial V] (sub : S.comap f ≤ A.H)
   A.at_least_two ((piece_le f i).trans sub)
     (B.nonscalar (mt (map_eq_bot_iff_of_injective i.val S.subtype_injective).mp
       i.property.nonzero))
-
-theorem piece_order [Finite V] (sub : S.comap f ≤ A.H) (i : Component S) :
-    Nat.card i.val ≤ Nat.card K ^ A.width (piece f i) := by
-  have e := Nat.card_congr (i.val.equivMapOfInjective S.subtype S.subtype_injective).toEquiv
-  rw [e]
-  exact (Nat.card_le_card_of_surjective _ (B.surj _)).trans (A.group_order
-    ((piece_le f i).trans sub))
 
 end Projection
 end QIso.Supplement.Matrix.Frame

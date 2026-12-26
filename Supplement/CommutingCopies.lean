@@ -30,9 +30,9 @@ theorem commutator_with_copy {x : G} (d : x ∈ _root_.commutator G)
   rw [←e]
   exact commutator_mem_commutator d (commutator_mem_commutator (mem_top y) (mem_top b))
 
-theorem derived_test (x y : G) :
-    ⁅x,y⁆ ∈ ⁅_root_.commutator G,_root_.commutator G⁆ ↔
-      let π := QuotientGroup.mk' ⁅_root_.commutator G,_root_.commutator G⁆
+theorem commute_mod (D : Subgroup G) [D.Normal] (x y : G) :
+    ⁅x,y⁆ ∈ D ↔
+      let π := QuotientGroup.mk' D
       Commute (π x) (π y) := by
   dsimp only
   rw [commute_iff_eq,←commutatorElement_eq_one_iff_mul_comm,←map_commutatorElement,
@@ -48,7 +48,7 @@ theorem commutator_along_steps {s : Set G} (y : G)
     induction ha using Subgroup.closure_induction with
     | mem b hb =>
       intro z
-      have m : Commute (π ⁅b,z⁆) (π y) := (derived_test _ _).mp (k _ hb z)
+      have m : Commute (π ⁅b,z⁆) (π y) := (commute_mod ⁅_root_.commutator G,_root_.commutator G⁆ _ _).mp (k _ hb z)
       rw [show b*z*b⁻¹ = ⁅b,z⁆ * z by rw [commutatorElement_def]; group,map_mul]
       refine ⟨fun t => ?_,fun t => m.mul_left t⟩
       have e := m.inv_left.mul_left t
@@ -61,26 +61,30 @@ theorem commutator_along_steps {s : Set G} (y : G)
       intro z
       have q := (hb (b⁻¹*z*b⁻¹⁻¹)).symm
       rwa [show b*(b⁻¹*z*b⁻¹⁻¹)*b⁻¹ = z by group] at q
-  exact (derived_test _ _).mpr ((keep x).mp (h.map π))
+  exact (commute_mod ⁅_root_.commutator G,_root_.commutator G⁆ _ _).mpr ((keep x).mp (h.map π))
 
-theorem perfect_derived {s : Set G} (gen : Subgroup.closure s = ⊤)
-    (pairs : ∀ x ∈ s, ∀ y ∈ s, ⁅x,y⁆ ∈ ⁅_root_.commutator G,_root_.commutator G⁆) :
-    Perfect (_root_.commutator G) := by
-  let D : Subgroup G := ⁅_root_.commutator G,_root_.commutator G⁆
+theorem commutator_from_generators {D : Subgroup G} [D.Normal] {s : Set G} (gen : Subgroup.closure s = ⊤)
+    (pairs : ∀ x ∈ s, ∀ y ∈ s, ⁅x,y⁆ ∈ D) :
+    _root_.commutator G ≤ D := by
   let π := QuotientGroup.mk' D
-  refine le_antisymm (commutator_le_self _) (commutator_le.mpr ?_)
+  apply commutator_le.mpr
   intro x hx y hy
   rw [←gen] at hx hy
-  apply (derived_test x y).mpr
+  apply (commute_mod D x y).mpr
   change Commute (π x) (π y)
   induction hx,hy using Subgroup.closure_induction₂ with
-  | mem x y hx hy => exact (derived_test x y).mp (pairs x hx y hy)
+  | mem x y hx hy => exact (commute_mod D x y).mp (pairs x hx y hy)
   | one_left => rw [map_one]; exact Commute.one_left _
   | one_right => rw [map_one]; exact Commute.one_right _
   | mul_left _ _ _ _ _ _ a b => rw [map_mul]; exact a.mul_left b
   | mul_right _ _ _ _ _ _ a b => rw [map_mul]; exact a.mul_right b
   | inv_left _ _ _ _ a => rw [map_inv]; exact a.inv_left
   | inv_right _ _ _ _ a => rw [map_inv]; exact a.inv_right
+
+theorem perfect_derived {s : Set G} (gen : Subgroup.closure s = ⊤)
+    (pairs : ∀ x ∈ s, ∀ y ∈ s, ⁅x,y⁆ ∈ ⁅_root_.commutator G,_root_.commutator G⁆) :
+    Perfect (_root_.commutator G) :=
+  le_antisymm (commutator_le_self _) (commutator_from_generators gen pairs)
 
 theorem perfect_subgroup {H : Subgroup G} (h : Perfect H) : Perfect (⊤ : Subgroup H) := by
   apply Subgroup.map_injective H.subtype_injective

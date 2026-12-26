@@ -16,7 +16,7 @@ open Module Subgroup Moving
 universe v
 open Diagonal Factors
 namespace Threshold
-theorem known_pair {T : Type v} [Group T] [IsSimpleGroup T]
+theorem known_pair {T : Type v} [Group T]
     (h : (∃ n, Alternating T n) ∨ SLImage T ∨ ClassicalFrom 9 T) :
     ∃ x y : T, Subgroup.closure {x,y} = ⊤ := by
   rcases h with ⟨n,k,⟨e⟩⟩|c|c

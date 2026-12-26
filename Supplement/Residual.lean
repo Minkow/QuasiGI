@@ -2,6 +2,8 @@ import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.Outer.Linear
 import Supplement.PolarPair.Generators
+import Supplement.Simplicity.Linear
+import Supplement.Simplicity.Polar
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -29,6 +31,17 @@ theorem ClassicalFrom.weaken {G : Type v} [Group G] {r s : ℕ}
   obtain ⟨K,V,_,_,_,_,_,J,k,t,e⟩ := c
   exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,J,k,h.trans t,e⟩
 
+theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 9 G) : IsSimpleGroup G := by
+  obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  suffices IsSimpleGroup (Projectivization J) from e.isSimpleGroup
+  rcases r.presentation with h|⟨O,h⟩
+  · subst J
+    exact Simplicity.linear_simple (by omega : 2 ≤ finrank K V) (Or.inl (by omega))
+  subst J
+  exact Simplicity.polar_simple hi O
+
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 9 G →
@@ -43,7 +56,7 @@ theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃*
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
   pair_image e.toMonoidHom e.surjective t
 
-theorem ClassicalFrom.pair {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 9 G) :
+theorem ClassicalFrom.pair {G : Type v} [Group G] (c : ClassicalFrom 9 G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -53,10 +66,9 @@ theorem ClassicalFrom.pair {G : Type v} [Group G] [IsSimpleGroup G] (c : Classic
   · subst J
     exact (LinearImage.model (by omega : 5 ≤ finrank K V)).pair
   subst J
-  letI := e.symm.isSimpleGroup
   exact PolarPair.pair hi
 
-theorem LargeClassical.pair {G : Type v} [Group G] [IsSimpleGroup G] (c : LargeClassical G) :
+theorem LargeClassical.pair {G : Type v} [Group G] (c : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ :=
   ClassicalFrom.pair (ClassicalFrom.weaken c (by decide))
 

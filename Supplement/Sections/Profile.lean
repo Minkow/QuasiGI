@@ -22,13 +22,13 @@ inductive Profile (G : Type v) [Group G] (a k : ℕ) : Prop where
   | bounded (size : a ≤ 2^(800*k))
   | element (t : G) (size : a ≤ orderOf t ^ (20*k))
   | line {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite K] [Finite V]
-      [IsSimpleGroup (LinearQuotient K V)] (d : finrank K V = 2)
+      (d : finrank K V = 2)
       (h : Occurs (LinearQuotient K V) G) (size : a ≤ Nat.card K ^ (19*k))
   | linear {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite K] [Finite V]
-      [IsSimpleGroup (LinearQuotient K V)] (d : 2 < finrank K V)
+      (d : 2 < finrank K V)
       (h : Occurs (LinearQuotient K V) G) (size : a ≤ Nat.card K ^ ((finrank K V-1)*20*k))
   | polar {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite K] [Finite V]
-      {O : Model K V} [IsSimpleGroup (Projectivization (fullGroup O))]
+      {O : Model K V}
       (d : 9 ≤ finrank K V) (h : Occurs (Projectivization (fullGroup O)) G)
       (size : a ≤ Nat.card K ^ (((finrank K V-3)*20-2)*k))
 

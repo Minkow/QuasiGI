@@ -24,7 +24,7 @@ theorem FullAt.contains (a : FullAt H O x) (sub : H ≤ fullGroup O)
   obtain ⟨v,c,e,s⟩ := k
   exact prescribe (available (a.all v e)) a.sing a.nz e sub a.long s i
 
-theorem by_points [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
+theorem by_points [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
     (sub : H ≤ Recognition.Derived O) (p : O.B x z ≠ 0)
     (a : FullAt H O x) (b : FullAt H O z) : Recognition.Derived O ≤ H := by
   have k := sub.trans (inside O)
@@ -38,7 +38,7 @@ theorem by_points [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
 open Trim
 variable {n : ℕ} {C : Chart O n} {m : 4 ≤ n}
 
-theorem Packet.criterion [Finite K] [Finite V] (B : Packet C m) (hi : 9 ≤ finrank K V)
+theorem Packet.criterion [Finite K] [Finite V] (B : Packet C m) (hi : 7 ≤ finrank K V)
     {a b : V ≃ₗ[K] V}
     (u : a ∈ Recognition.Derived O) (v : b ∈ Recognition.Derived O)
     (p : ∀ H : Subgroup (V ≃ₗ[K] V), a ∈ H → b ∈ H →

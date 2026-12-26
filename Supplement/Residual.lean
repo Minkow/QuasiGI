@@ -31,7 +31,7 @@ theorem ClassicalFrom.weaken {G : Type v} [Group G] {r s : ℕ}
   obtain ⟨K,V,_,_,_,_,_,J,k,t,e⟩ := c
   exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,J,k,h.trans t,e⟩
 
-theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 9 G) : IsSimpleGroup G := by
+theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 7 G) : IsSimpleGroup G := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)

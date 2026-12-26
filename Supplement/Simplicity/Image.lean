@@ -46,7 +46,7 @@ theorem triple (s : Singular O x) (a b c : group O)
   obtain ⟨_,r⟩ := At.central s u v
   exact Subtype.ext (r.slide.commutes (inside O c.property) (t.fixes s) (map_zero _)).eq
 
-variable [Finite K] (hi : 9 ≤ finrank K V) (π : group O →* T)
+variable [Finite K] (hi : 7 ≤ finrank K V) (π : group O →* T)
   (nc : ¬ π.ker ≤ Subgroup.center (group O))
 
 include hi nc

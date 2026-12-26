@@ -23,8 +23,8 @@ theorem ordinary_spans (K V : Type v) [Field K] [AddCommGroup V] [Module K V]
     [Finite V] (hi : 2 < finrank K V) : Spanning (ordinary K V hi) :=
   fun v => ⟨v,0,0,trivial,trivial,trivial,by simp⟩
 
-theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) :
-    Spanning (polar O hi) := by
+theorem singular_span [Finite K] [Finite V] (O : Model K V) (hi : 5 ≤ finrank K V) :
+    ∀ v : V, ∃ x y z, Singular O x ∧ Singular O y ∧ Singular O z ∧ v = x - (y+z) := by
   intro v
   obtain ⟨P,l,k⟩ := spare O (K ∙ v) (by have := size_line K v; omega)
   obtain ⟨a,b,t⟩ := correct_norm O P v (l _ (mem_span_singleton_self _))
@@ -32,6 +32,9 @@ theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K 
   have s : Singular O P.u := ⟨P.uu,P.qu⟩
   exact ⟨v+(P.v+a•P.u),P.v,a•P.u,⟨b.trans (origin O).1,t.trans (origin O).2⟩,
     ⟨P.vv,P.qv⟩,s.scale a,(add_sub_cancel_right _ _).symm⟩
+
+theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) :
+    Spanning (polar O hi) := singular_span O (by omega)
 
 variable {S : Cone K V} {T : Cone K W} {f : JoinMap S T}
 

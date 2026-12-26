@@ -1,4 +1,4 @@
-import Supplement.IsometryPerfect
+import Supplement.MovePair
 
 /-!
 # A common support for small isometries

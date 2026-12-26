@@ -23,7 +23,7 @@ include r hi
 theorem realizations (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∀ a, Realizes (⁅J,J⁆ : Subgroup _).subtype a := by
   obtain ⟨s,t⟩ := r.row
-  have pe := (r.natural hi).perfect hi
+  have pe := (r.natural hi).perfect (by omega)
   apply realizes_of_generators (Realization.generators p hi t)
   intro a m
   rcases m with ⟨_,h⟩|⟨_,_,h⟩

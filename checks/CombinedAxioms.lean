@@ -173,12 +173,12 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     ∃ x y : Projectivization (⊤ : Subgroup (V ≃ₗ[K] V)), Subgroup.closure {x,y} = ⊤ :=
   (LinearImage.model h).pair
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-    {O : Polar.Model K V} (h : 9 ≤ Module.finrank K V) :
+    {O : Polar.Model K V} (h : 7 ≤ Module.finrank K V) :
     IsSimpleGroup (Projectivization (fullGroup O)) := Simplicity.polar_simple h O
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     (h : 2 ≤ Module.finrank K V) (t : 2 < Module.finrank K V ∨ 3 < Nat.card K) :
     IsSimpleGroup (Realization.LinearQuotient K V) := Simplicity.linear_simple h t
-example {G : Type v} [Group G] (h : ClassicalFrom 9 G) : IsSimpleGroup G := h.simple
+example {G : Type v} [Group G] (h : ClassicalFrom 7 G) : IsSimpleGroup G := h.simple
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     {O : Polar.Model K V}
     (h : 9 ≤ Module.finrank K V) :
@@ -483,7 +483,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Simplicity.common_orthogonal, `QIso.Supplement.Simplicity.concentrated,
     `QIso.Supplement.Simplicity.triple, `QIso.Supplement.Simplicity.generates,
     `QIso.Supplement.Simplicity.match_two, `QIso.Supplement.Simplicity.at_pivot,
-    `QIso.Supplement.Simplicity.long, `QIso.Supplement.Isometry.perfect]
+    `QIso.Supplement.Simplicity.long, `QIso.Supplement.Isometry.perfect,
+    `QIso.Supplement.Simplicity.mixed, `QIso.Supplement.Simplicity.seeing,
+    `QIso.Supplement.Recognition.polar_pairs, `QIso.Supplement.Realization.singular_span]
   let linearSimple := [`QIso.Supplement.Simplicity.linear_simple,
     `QIso.Supplement.Simplicity.nonidentity, `QIso.Supplement.Simplicity.linear_kernel,
     `QIso.Supplement.SL.central, `QIso.Supplement.Simplicity.simple_of_kernel]
@@ -528,8 +530,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
     `QIso.Supplement.AltAction.repeated, `QIso.Supplement.AltAction.Family.common,
     `QIso.Supplement.AltAction.Family.letters, `QIso.Supplement.AltAction.Via.commutator]
-  let classicalOut := [`QIso.Supplement.Isometry.step_small, `QIso.Supplement.commutator_along_steps,
-    `QIso.Supplement.Isometry.relocate_steps, `QIso.Supplement.Recognition.index_step,
+  let classicalOut := [`QIso.Supplement.Simplicity.centralize, `QIso.Supplement.Simplicity.mixed,
+    `QIso.Supplement.Simplicity.seeing, `QIso.Supplement.Recognition.index_step,
     `QIso.Supplement.Outer.classical_series, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.Outer.direct_series, `QIso.Supplement.Outer.field_comm,
     `QIso.Supplement.Outer.fixed_pairing, `QIso.Supplement.Outer.Implements.multiplier,
@@ -823,7 +825,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions, generation and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

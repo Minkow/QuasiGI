@@ -58,7 +58,7 @@ theorem Occurs.polar {O : Model K V}
     (a : Occurs (Projectivization (fullGroup O)) G) (d : 9 ≤ finrank K V) :
     Fits G (Nat.card K) ((finrank K V - 3)*20 - 2) := by
   letI := Implementer.finiteLinear K V
-  letI := Simplicity.polar_simple d O
+  letI := Simplicity.polar_simple (by omega) O
   obtain ⟨X,_,π,i,h⟩ := a.restrict
   have b := (FullDegree.gain d π i).trans (Nat.mul_le_mul_left 16 h)
   exact polar_power Finite.one_lt_card b (by omega)

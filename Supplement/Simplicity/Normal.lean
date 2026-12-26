@@ -17,7 +17,7 @@ universe v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
   (N : Subgroup (group O)) [N.Normal]
 include hi
 

@@ -1,6 +1,5 @@
-import Supplement.FullDegree.Parameters
-import Supplement.IsometryPerfect
-import Supplement.Recognition.PolarPairs
+import Supplement.PolarPair.Residual
+import Supplement.CommutingCopies
 
 /-!
 # The elementary subgroup of a polar group
@@ -66,7 +65,7 @@ theorem long [Finite V] [Finite K] (hi : 7 ≤ finrank K V) (s : Singular O x)
   have b := m _ (mem_span_singleton_self x)
   have c := n _ (mem_span_singleton_self x)
   obtain ⟨f,u⟩ := Recognition.root (show Singular O P.v from ⟨P.vv,P.qv⟩) s c
-  refine long_derived hi (FullDegree.singular_u P) s b a f.property ?_
+  refine long_derived hi (show Singular O P.u from ⟨P.uu,P.qu⟩) s b a f.property ?_
   rw [u,step,P.vu,O.B.flip_zero b,one_smul,mul_zero,zero_smul,add_zero]
 
 end QIso.Supplement.Simplicity

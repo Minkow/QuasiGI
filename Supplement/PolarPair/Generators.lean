@@ -49,7 +49,7 @@ theorem pair_chart [Finite K] [Finite V]
   have c := cyclic (by omega : 2 ≤ n)
   have t : finRotate n (site m 0) = site m 1 := successor m (by decide)
   by_cases sq : (u : K)^2 = 4
-  · apply B.criterion hi a B.second_mem
+  · apply B.criterion (by omega) a B.second_mem
     intro H h y
     obtain ⟨d,x⟩ := B.separate y
     have root := B.elementary w h d x
@@ -62,7 +62,7 @@ theorem pair_chart [Finite K] [Finite V]
         exact Rotation.twice (first_edge m) gen sq root
       exact root_at _ _ t
     exact ⟨l,(H.mul_mem_cancel_left (l (BlockTest.move K (first_edge m) 1))).mp x⟩
-  apply B.criterion hi a ((Recognition.Derived O).mul_mem
+  apply B.criterion (by omega) a ((Recognition.Derived O).mul_mem
     (linear_mem C (by omega) (Rotation.rot (first_edge m).symm (u : K))) B.mem)
   intro H h y
   obtain ⟨r,b⟩ := B.regular u sq y

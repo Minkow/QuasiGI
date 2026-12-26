@@ -1,4 +1,4 @@
-import Supplement.Simplicity.Translations
+import Supplement.Simplicity.Pivot
 
 /-!
 # Translation transport fixing one vector
@@ -17,7 +17,7 @@ universe v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 include hi
 
 theorem at_pivot (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
@@ -47,22 +47,6 @@ theorem at_pivot (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
   change j.symm (f y) = _
   exact (j.symm_apply_eq).mpr (by rw [e,hj,q,mul_one])
 
-theorem pivot (u : y ∉ (K ∙ w : Submodule K V)) (v : z ∉ plane K w y)
-    (O : Model K V) : ∃ x, Singular O x ∧ O.B x y = 1 ∧ O.B x z = 1 ∧ O.B x w = 0 := by
-  let L := plane K w y
-  let U := L ⊔ K ∙ z
-  have mw : w ∈ L := Submodule.mem_sup_left (mem_span_singleton_self _)
-  have my : y ∈ L := Submodule.mem_sup_right (mem_span_singleton_self _)
-  obtain ⟨f,t,h⟩ := Recognition.functional u
-  obtain ⟨k,r,e⟩ := LinearMap.exists_extend_of_notMem (f.domRestrict L) v 1
-  have mx : finrank K U ≤ 3 := (grow L z).trans (Nat.add_le_add_right (plane_size K w y) 1)
-  obtain ⟨x,_,i,j,s⟩ := realize O hi U mx 0 k
-  have sk (p : V) (m : p ∈ L) : O.B x p = f p :=
-    (s p (Submodule.mem_sup_left m)).trans (DFunLike.congr_fun r ⟨p,m⟩)
-  exact ⟨x,⟨i.trans (origin O).1,j.trans (origin O).2⟩,(sk y my).trans h,
-    (s z (Submodule.mem_sup_right (mem_span_singleton_self _))).trans e,
-    (sk w mw).trans (t w (mem_span_singleton_self _))⟩
-
 theorem independent (u : y ∉ (K ∙ w : Submodule K V)) (v : z ∉ plane K w y)
     (l : O.B z w = O.B y w) (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
     ∃ g ∈ elementary O, g w = w ∧ g y = z := by
@@ -72,17 +56,18 @@ theorem independent (u : y ∉ (K ∙ w : Submodule K V)) (v : z ∉ plane K w y
 theorem match_one (u : y ∉ (K ∙ w : Submodule K V)) (v : z ∉ (K ∙ w : Submodule K V))
     (l : O.B z w = O.B y w) (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
     ∃ g ∈ elementary O, g w = w ∧ g y = z := by
-  let U := plane K w y ⊔ K ∙ z
+  by_cases out : z ∉ plane K w y
+  · exact independent hi u out l b a
+  have inU : z ∈ plane K w y := not_not.mp out
+  let U := plane K w y
   have h : w = 0 ∨ w ∉ (⊥ : Submodule K V) := by rw [Submodule.mem_bot]; exact em _
   obtain ⟨f,_,t⟩ := boundary_value O h y
-  have m : finrank K U ≤ 3 :=
-    (grow _ _).trans (Nat.add_le_add_right (plane_size K w y) 1)
-  obtain ⟨x,k,p,r,s⟩ := realize O hi U m y f
-  have e := (s w (Submodule.mem_sup_left
-    (Submodule.mem_sup_left (mem_span_singleton_self w)))).trans t
-  have ny : x ∉ plane K w y := fun q => k (Submodule.mem_sup_left q)
-  have nz : x ∉ plane K w z := fun q => k
-    (sup_le_sup_right (show (K ∙ w : Submodule K V) ≤ plane K w y from le_sup_left) _ q)
+  obtain ⟨x,k,p,r,s⟩ := realize_in O U (by have := plane_size K w y; unfold U; omega) y f
+  have e := (s w (Submodule.mem_sup_left (mem_span_singleton_self w))).trans t
+  have ny : x ∉ plane K w y := k
+  have nz : x ∉ plane K w z := by
+    have le : plane K w z ≤ U := sup_le le_sup_left ((span_singleton_le_iff_mem _ _).mpr inU)
+    exact fun q => k (le q)
   obtain ⟨g,gm,gw,gy⟩ := independent hi u ny e p r
   obtain ⟨j,jm,jw,jz⟩ := independent hi v nz (e.trans l.symm) (p.trans b.symm) (r.trans a.symm)
   refine ⟨j⁻¹*g,(elementary O).mul_mem ((elementary O).inv_mem jm) gm,?_,?_⟩

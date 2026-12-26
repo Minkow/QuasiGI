@@ -18,12 +18,22 @@ universe v
 variable {G : Type v} [Group G]
 
 theorem simple_of_kernel (d : Perfect (⊤ : Subgroup G))
-    (nz : ∃ g : G, g ∉ center G)
+    (nz : ∃ g : G, g ≠ 1)
     (small : ∀ (T : Type v) [Group T] (f : G →* T), Function.Surjective f →
       Nonabelian T → f.ker ≤ center G) : IsSimpleGroup (G ⧸ center G) := by
   let π := QuotientGroup.mk' (center G)
   have onto := QuotientGroup.mk'_surjective (center G)
-  obtain ⟨g,n⟩ := nz
+  have z : ∃ g : G, g ∉ center G := by
+    by_contra! q
+    have k : (⊤ : Subgroup G) ≤ ⊥ := by
+      rw [←d]
+      apply Subgroup.commutator_le.mpr
+      intro a _ b _
+      exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr
+        (Subgroup.mem_center_iff.mp (q b) a))
+    obtain ⟨g,t⟩ := nz
+    exact t (Subgroup.mem_bot.mp (k (Subgroup.mem_top g)))
+  obtain ⟨g,n⟩ := z
   letI : Nontrivial (G ⧸ center G) :=
     ⟨π g,1,fun e => n ((QuotientGroup.eq_one_iff g).mp e)⟩
   constructor

@@ -1,4 +1,5 @@
 import Supplement.NaturalPerfect
+import Supplement.IsometryPerfect
 import Quasigroup.WittObstruction
 
 /-!
@@ -71,5 +72,15 @@ theorem Classical.natural [Finite K] [Finite V] (h : Classical K V J)
     exact Or.inl (special_derived (by omega))
   rw [e]
   exact Or.inr ⟨O,rfl⟩
+
+open Separation in
+theorem Natural.perfect [Finite K] [Finite V] {T : Subgroup (V ≃ₗ[K] V)} (h : Natural T)
+    (high : 7 ≤ finrank K V) : Perfect (⊤ : Subgroup T) := by
+  rcases h with lin|⟨O,t⟩
+  · rw [lin]
+    exact perfect_subgroup (special_perfect (by omega))
+  have same : Embedded.isometries O = fullGroup O := by ext; rfl
+  rw [t,same]
+  exact Isometry.perfect O high
 
 end QIso.Supplement

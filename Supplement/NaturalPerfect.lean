@@ -1,14 +1,10 @@
 import Supplement.LinearPair.Derived
-import Supplement.IsometryPerfect
 import Supplement.MatrixUnits
 import Quasigroup.SpecialCentral
 import Quasigroup.TrimFix
 
 /-!
-# Perfection of the natural matrix images
-
-The linear case uses elementary generation in a basis. For forms we
-use the displacement argument, with the original quadratic marking.
+# Perfection of the special linear image in an arbitrary basis
 -/
 noncomputable section
 set_option autoImplicit false
@@ -62,14 +58,5 @@ theorem special_derived_of (high : 2 < finrank K V ∨ 3 < Nat.card K) :
 theorem special_derived (high : 2 < finrank K V) :
     ⁅(⊤ : Subgroup (V ≃ₗ[K] V)),⊤⁆ = (LinearEquiv.det.ker : Subgroup (V ≃ₗ[K] V)) :=
   special_derived_of (Or.inl high)
-
-theorem Natural.perfect {T : Subgroup (V ≃ₗ[K] V)} (h : Natural T)
-    (high : 9 ≤ finrank K V) : Perfect (⊤ : Subgroup T) := by
-  rcases h with lin|⟨O,t⟩
-  · rw [lin]
-    exact perfect_subgroup (special_perfect (by omega))
-  have same : Embedded.isometries O = fullGroup O := by ext; rfl
-  rw [t,same]
-  exact Isometry.perfect O high
 
 end QIso.Supplement

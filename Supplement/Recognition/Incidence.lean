@@ -51,7 +51,7 @@ theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
   by_contra b
   have a := fun h : X = Y => nonorth_ne b (congrArg f h)
   have back (Z T : PolarPoint O) (t : ¬ Orth (f Z) (f T)) : Orth Z T := by
-    obtain ⟨g,k,l⟩ := polar_pairs hj E (nonorth_ne b) (nonorth_ne t) (iff_of_false b t)
+    obtain ⟨g,k,l⟩ := polar_pairs (by omega) E (nonorth_ne b) (nonorth_ne t) (iff_of_false b t)
     rw [←m] at k l
     have e := (polar_invariant C g X Y).mpr s
     rwa [f.injective k,f.injective l] at e
@@ -60,7 +60,7 @@ theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
   obtain ⟨S,rfl⟩ := f.surjective S
   have o := join_closed r (back S X k) (back S Y l)
   have h : S ≠ Z := fun e => t (congrArg f e)
-  obtain ⟨v,i,j⟩ := polar_pairs hi C h a (iff_of_true o s)
+  obtain ⟨v,i,j⟩ := polar_pairs (by omega) C h a (iff_of_true o s)
   have e := (polar_invariant E v (f S) (f Z)).mpr u
   rw [←m,←m,i,j] at e
   exact b e

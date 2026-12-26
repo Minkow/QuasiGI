@@ -61,15 +61,6 @@ theorem linear_simple (d : 2 ≤ finrank K V) (high : 2 < finrank K V ∨ 3 < Na
     IsSimpleGroup (LinearQuotient K V) := by
   have h : Separation.Perfect (⊤ : Subgroup (Special K V)) :=
     perfect_subgroup (by rw [Special,special_derived_of high]; exact special_perfect_of high)
-  apply simple_of_kernel h _ (fun _ _ π onto na => linear_kernel high π onto na)
-  by_contra! q
-  have k : (⊤ : Subgroup (Special K V)) ≤ ⊥ := by
-    rw [←h]
-    apply Subgroup.commutator_le.mpr
-    intro a _ b _
-    exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr
-      (Subgroup.mem_center_iff.mp (q b) a))
-  obtain ⟨g,t⟩ := nonidentity d high
-  exact t (Subgroup.mem_bot.mp (k (Subgroup.mem_top g)))
+  exact simple_of_kernel h (nonidentity d high) (fun _ _ π onto na => linear_kernel high π onto na)
 
 end QIso.Supplement.Simplicity

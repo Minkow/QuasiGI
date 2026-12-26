@@ -3,9 +3,9 @@ import Supplement.Simplicity.Transport
 /-!
 # Translations generate the entire derived group
 
-Modulo translations, small generators commute. Indeed a product of
-translations can move a support plane into the perpendicular space
-of the other support plane.
+For any small generator a, a product of translations can agree
+with a given isometry on the displacement plane of a. Their
+difference centralizes a.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -40,21 +40,28 @@ theorem normal_elementary (O : Model K V) :
         ⟨normal_derived f d,_,nz,s.image f.property,u.move f.property⟩)
     exact stable m
 
-variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 include hi
 
-theorem disjoint (O : Model K V) (a : fullGroup O) (m : Small a.val) (b : fullGroup O)
-    (n : Small b.val) :
-    ∃ r : fullGroup O, r.val ∈ elementary O ∧ Commute (r*a*r⁻¹) b := by
+theorem centralize (a : fullGroup O) (m : Small a.val) (b : fullGroup O) :
+    ∃ c : fullGroup O, c.val ∈ elementary O ∧ ⁅a,b⁆ = ⁅a,c⁆ := by
   obtain ⟨u,v,s⟩ := m
-  obtain ⟨x,y,t⟩ := n
-  obtain ⟨f,h,p,q⟩ := relocate_two O hi (U := plane K x y)
-    (by have := plane_size K x y; omega) u v
-  obtain ⟨r,j,e,k⟩ := match_two hi f h u v
+  obtain ⟨r,j,e,k⟩ := match_two hi b.val b.property u v
   let c : fullGroup O := ⟨r,inside O (contained O j)⟩
-  have l := plane_image (g := a) s c (W := perp O.B (plane K x y))
-    (show r u ∈ _ by rw [e]; exact p) (show r v ∈ _ by rw [k]; exact q)
-  exact ⟨c,j,commute _ _ (fun z w => l z _ (t w))⟩
+  let d := c⁻¹ * b
+  have fixed (z : V) (l : z ∈ plane K u v) : d.val z = z := by
+    apply (inverse_fixes c b z).mpr
+    obtain ⟨x,mx,y,my,rfl⟩ := Submodule.mem_sup.mp l
+    obtain ⟨a,rfl⟩ := mem_span_singleton.mp mx
+    obtain ⟨w,rfl⟩ := mem_span_singleton.mp my
+    change b.val _ = r _
+    rw [map_add,map_add,map_smul,map_smul,map_smul,map_smul,e,k]
+  have t : Commute a d := by
+    apply Isometry.commute
+    intro x y
+    exact O.B.flip_zero (Isometry.fixed d.property y _ (fixed _ (s x)))
+  exact ⟨c,j,(show ⁅a,b⁆ = ⁅a,c*d⁆ by unfold d; rw [mul_inv_cancel_left]).trans
+    (omit_left_factor a c d t.symm)⟩
 
 theorem generates (O : Model K V) : elementary O = Recognition.Derived O := by
   refine le_antisymm (contained O) ?_
@@ -63,12 +70,14 @@ theorem generates (O : Model K V) : elementary O = Recognition.Derived O := by
   let L := (elementary O).comap (fullGroup O).subtype
   letI : L.Normal := normal_elementary O
   apply commutator_from_generators (Isometry.generates O)
-  intro a m b n
-  obtain ⟨r,t,c⟩ := disjoint hi O a m b n
+  intro a m b _
+  obtain ⟨r,t,e⟩ := centralize hi a m b
+  rw [e]
+  apply (commute_mod L _ _).mpr
   let π := QuotientGroup.mk' L
   have z : π r = 1 := (QuotientGroup.eq_one_iff _).mpr t
-  have e := c.map π
-  rw [map_mul,map_mul,map_inv,z,one_mul,inv_one,mul_one] at e
-  exact (commute_mod L _ _).mpr e
+  change Commute (π a) (π r)
+  rw [z]
+  exact Commute.one_right _
 
 end QIso.Supplement.Simplicity

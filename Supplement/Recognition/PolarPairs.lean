@@ -1,5 +1,6 @@
 import Supplement.Recognition.PolarLeast
 import Supplement.Recognition.LinearLeast
+import Supplement.Simplicity.Transport
 
 /-!
 # Orbits of ordered pairs of singular points
@@ -62,7 +63,8 @@ theorem opposite (X : PolarPoint O) : ∃ Y, ¬ Orth X Y := by
   refine ⟨Y,fun h => one_ne_zero (e.symm.trans ?_)⟩
   exact (orth_rep n X.nz (Point.ofVec_mem K n (show Singular O _ from ⟨t,q⟩)) X.mem).mp h.flip
 
-variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V) {G : Type u} [Group G]
+section Pairs
+variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V) {G : Type u} [Group G]
   (C : Cover (Derived O) G)
 include hi
 
@@ -74,22 +76,43 @@ theorem polar_pairs (a : X ≠ Y) (b : Z ≠ W) (e : Orth X Y ↔ Orth Z W) :
   have m := Point.distinct b.symm
   rw [X.span_eq] at l
   rw [Z.span_eq] at m
-  obtain ⟨g,gx,gy⟩ := sing_two hi X.nz h X.good (Z.good.scale c) l
-    (scale_out m c) Y.good W.good t
-  obtain ⟨d,dx,dy⟩ := mimic_two O hi g X.vec Y.vec
-  exact ⟨_,C.hit _ d X.nz X.mem (by rw [dx,gx]; exact Z.line.smul_mem c Z.mem),
-    C.hit _ d Y.nz Y.mem (by rw [dy,gy]; exact W.mem)⟩
+  obtain ⟨g,tg,_,gx⟩ := Simplicity.match_one (O := O) hi (w := 0)
+    (y := X.vec) (z := c • Z.vec)
+    (by rw [span_zero_singleton,Submodule.mem_bot]; exact X.nz)
+    (by rwa [span_zero_singleton,Submodule.mem_bot])
+    (by rw [O.B.zero_right,O.B.zero_right])
+    ((Z.good.scale c).1.trans X.good.1.symm) ((Z.good.scale c).2.trans X.good.2.symm)
+  have ig := inside O (Simplicity.contained O tg)
+  have k : g Y.vec ∉ (K ∙ (c • Z.vec) : Submodule K V) := by
+    rw [←gx]
+    intro u
+    obtain ⟨j,p⟩ := mem_span_singleton.mp u
+    exact l (mem_span_singleton.mpr ⟨j,g.injective ((map_smul g j _).trans p)⟩)
+  obtain ⟨f,tf,fx,fy⟩ := Simplicity.match_one hi k (scale_out m c)
+    (t.trans (by rw [←gx,ig.1])) (by rw [ig.1,W.good.1,Y.good.1]) (by rw [ig.2,W.good.2,Y.good.2])
+  let d : Derived O := ⟨f*g,Simplicity.contained O ((Simplicity.elementary O).mul_mem tf tg)⟩
+  refine ⟨_,C.hit _ d X.nz X.mem ?_,C.hit _ d Y.nz Y.mem ?_⟩
+  · change f (g X.vec) ∈ Z.line
+    rw [gx,fx]
+    exact Z.line.smul_mem c Z.mem
+  exact fy.symm ▸ W.mem
+
+end Pairs
+
+variable [Finite K] [Finite V] (cap : 9 ≤ finrank K V) {G : Type u} [Group G]
+  (C : Cover (Derived O) G)
+include cap
 
 theorem adjacent (X : PolarPoint O) : ∃ Y, X ≠ Y ∧ Orth X Y := by
-  obtain ⟨y,h⟩ := extend_singular hi O X.line (by rw [X.span_eq]; exact (size_line K _).trans (by decide))
+  obtain ⟨y,h⟩ := extend_singular cap O X.line (by rw [X.span_eq]; exact (size_line K _).trans (by decide))
   let Y : PolarPoint O := Point.ofVec K h.nz h.good
   have m : y ∈ Y.line := Point.ofVec_mem K h.nz h.good
   exact ⟨Y,fun e => h.out (e.symm ▸ m),
     (orth_rep X.nz h.nz X.mem m).mpr (O.B.flip_zero (h.orth _ X.mem))⟩
 
 theorem polar_not_doubly : ¬ Doubly (polarAction C) := by
-  obtain ⟨X⟩ := has_points hi O
-  obtain ⟨Y,a,e⟩ := adjacent hi X
+  obtain ⟨X⟩ := has_points cap O
+  obtain ⟨Y,a,e⟩ := adjacent cap X
   obtain ⟨Z,b⟩ := opposite X
   intro t
   obtain ⟨g,m,n⟩ := t X Y X Z a (nonorth_ne b)

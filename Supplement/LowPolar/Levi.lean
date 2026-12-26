@@ -74,21 +74,6 @@ theorem detected (d : 2 ≤ n) : (project C large).ker ≠ ⊤ := by
 
 include C large in
 omit [Finite V] in
-theorem long [Finite T] (d : 2 ≤ n) (e : T ≃* Projectivization (fullGroup O)) :
-    ∃ t : T, Nat.card K - 1 ≤ 2 * orderOf t := by
-  let π := e.symm.toMonoidHom.comp (project C large)
-  have k : π.ker ≠ ⊤ := by
-    intro t
-    apply detected C large d
-    apply top_unique
-    intro a h
-    have r : e.symm (project C large a) = 1 :=
-      MonoidHom.mem_ker.mp (show a ∈ π.ker by rw [t]; exact h)
-    exact MonoidHom.mem_ker.mpr (e.symm.injective (r.trans (map_one _).symm))
-  exact SL.long_element k
-
-include C large in
-omit [Finite V] in
 theorem index [Finite T] [IsSimpleGroup T] (d : 3 ≤ n)
     (e : T ≃* Projectivization (fullGroup O)) : Nat.card K ^ (n-1) ≤ leastIndex T := by
   obtain ⟨X,_,ρ,k,m⟩ := Index.least T

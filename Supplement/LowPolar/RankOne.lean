@@ -58,7 +58,8 @@ theorem torus [Finite T] (P Q : Pair O) (u : P.u = Q.u) (v : P.v ≠ Q.v)
 
 theorem rank_one [Finite T] [IsSimpleGroup T] (P Q : Pair O) (u : P.u = Q.u)
     (v : P.v ≠ Q.v) (e : T ≃* Projectivization (fullGroup O))
-    (d : finrank K V ≤ 4) (r : finrank K V ≤ 3 ∨ ∀ x, O.s.σ x = x) : Threshold.Square T := by
+    (d : finrank K V ≤ 4) (r : finrank K V ≤ 3 ∨ ∀ x, O.s.σ x = x) :
+    ∃ t : T, Nat.card T ^ 3 ≤ Threshold.height t ^ 40 := by
   obtain ⟨t,z⟩ := torus P Q u v e
   have l : orderOf t ≤ Threshold.height t := le_trans (le_max_right _ _) (le_max_right _ _)
   have a : 2^40 ≤ Threshold.height t := le_max_left _ _
@@ -70,9 +71,9 @@ theorem rank_one [Finite T] [IsSimpleGroup T] (P Q : Pair O) (u : P.u = Q.u)
       exact y.trans (Nat.pow_le_pow_left ((field_square O.s).trans (Nat.pow_le_pow_left k _)) _)
     have y := triangular (d := 12) e ((Nat.mul_le_mul d (Nat.succ_le_succ d)).trans (by decide))
     exact y.trans (Nat.pow_le_pow_left ((field_size O.s p).trans k) _)
-  refine ⟨t,b.trans ?_⟩
-  rw [mul_pow,show 20 = 8+12 from rfl,pow_add]
-  exact Nat.mul_le_mul_right _ (le_trans (by decide : 5^12 ≤ 2^40)
-    (a.trans (Nat.le_self_pow (by decide) _)))
+  refine ⟨t,(Nat.pow_le_pow_left b _).trans ?_⟩
+  rw [←pow_mul,mul_pow,show (40 : ℕ) = 4+12*3 from rfl,pow_add]
+  exact Nat.mul_le_mul_right _ ((by decide : 5^(12*3) ≤ (2^40)^4).trans
+    (Nat.pow_le_pow_left a _))
 
 end QIso.Supplement.LowPolar

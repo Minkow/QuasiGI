@@ -90,6 +90,12 @@ example (a : AutCover.{v}) : ResidualTest.{v} := a.residual
 example (rest : SimpleOrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
       Threshold.Test T := rest T
+example {T K V : Type v} [Group T] [Finite T] [Field K] [Finite K]
+    [AddCommGroup V] [Module K V] [Finite V] {O : Polar.Model K V}
+    (A : Polar.Chart O 2) (large : 4 < Nat.card K)
+    (e : T ≃* Projectivization (fullGroup O)) :
+    ∃ t : T, (Nat.card K+1) * Nat.card (LowPolar.fixedUnits O.s) ≤ 16 * orderOf t :=
+  SmallRank.joint_order A large e
 example {T : Type v} [Group T] [IsSimpleGroup T] (h : SLImage T) (na : Diagonal.Nonabelian T) :
     ClassicalFrom 0 T := h.classical na
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (h : ClassicalFrom 0 T)
@@ -661,9 +667,10 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.LowPolar.three_four, `QIso.Supplement.LowPolar.five_six,
     `QIso.Supplement.LowPolar.derived, `QIso.Supplement.LowPolar.field_square,
     `QIso.Supplement.LowPolar.torus, `QIso.Supplement.LowPolar.distinct,
-    `QIso.Supplement.LowPolar.two_savings, `QIso.Supplement.LowPolar.level,
-    `QIso.Supplement.LowPolar.directions, `QIso.Supplement.LowPolar.index,
-    `QIso.Supplement.LowPolar.long, `QIso.Supplement.LowPolar.full_chart,
+    `QIso.Supplement.SmallRank.joint_order, `QIso.Supplement.SmallRank.Balanced.dvd,
+    `QIso.Supplement.SmallRank.nonsplit, `QIso.Supplement.SmallRank.quadratic,
+    `QIso.Supplement.SmallRank.short, `QIso.Supplement.LowPolar.index,
+    `QIso.Supplement.LowPolar.size_six, `QIso.Supplement.LowPolar.full_chart,
     `QIso.Supplement.LowPolar.twisted_null]
   let polarOrders := lowPolar ++ [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
     `QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin,
@@ -826,7 +833,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS polar two-generation from dimension 7, two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS joint projective element orders, polar two-generation from dimension 7, two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

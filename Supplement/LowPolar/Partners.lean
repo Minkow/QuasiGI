@@ -80,19 +80,17 @@ theorem split_two (d : finrank K V = 2) (s : SplitCase O)
     (PolarPair.singF C 0).1,by rw [PolarPair.FE,if_pos rfl],
     (PolarPair.singE C 0).2,(PolarPair.singF C 0).2⟩
   obtain ⟨P,Q,a,b⟩ := split_partner P s
-  exact rank_one P Q a b e (by omega) (Or.inl (by omega))
+  exact near_square (by decide : 2 ≤ 3) (rank_one P Q a b e (by omega) (Or.inl (by omega)))
 
 theorem three_four (lo : 3 ≤ finrank K V) (hi : finrank K V ≤ 4)
     (e : T ≃* Projectivization (fullGroup O)) : Threshold.Square T := by
   by_cases k : finrank K V ≤ 3 ∨ ∀ x, O.s.σ x = x
   · obtain ⟨P⟩ := PolarIndex.pair O lo
     obtain ⟨P,Q,a,b⟩ := complement P lo
-    exact rank_one P Q a b e hi k
+    exact near_square (by decide : 2 ≤ 3) (rank_one P Q a b e hi k)
   push_neg at k
-  rcases le_or_gt (Nat.card K) 3 with s|s
-  · exact small (by omega) e s
   obtain ⟨C⟩ := full_chart (O := O) (Or.inl k.2) 2 (by omega)
-  have z := triangular (d := 19) e ((Nat.mul_le_mul hi (Nat.succ_le_succ hi)).trans (by decide))
-  exact long_bound C s e (z.trans (Nat.le_mul_of_pos_left _ (by decide)))
+  apply near_square (by decide : 2 ≤ 5)
+  exact two_chart C e (by rw [show finrank K V = 4 by omega]; decide)
 
 end QIso.Supplement.LowPolar

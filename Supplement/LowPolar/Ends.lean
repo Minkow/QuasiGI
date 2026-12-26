@@ -1,13 +1,15 @@
 import Supplement.BinaryForm.Orthogonal
 import Supplement.LowPolar.Partners
+import Supplement.RankOne.Plane
+import Supplement.RankOne.Small
 import Supplement.LinearQuotient.Presentation
 
 /-!
 # Endpoints of the classical reduction
 
-A nonabelian projectivization requires two dimensions. In the
-linear case perfection identifies the derived group except for
-the small fields in dimension two, where counting matrices suffices.
+A nonabelian projectivization requires two dimensions. A plane
+with a nonabelian simple projectivization is covered by a special
+linear group, with the smallest fields excluded by solvability.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -50,20 +52,20 @@ theorem linear_image (e : T ≃* Projectivization (⊤ : Subgroup (V ≃ₗ[K] V
   obtain ⟨F,_,_,n,g,k⟩ := t
   exact ⟨F,inferInstance,inferInstance,n,e.symm.toMonoidHom.comp g,e.symm.surjective.comp k⟩
 
-theorem tiny [Finite T] [IsSimpleGroup T] (na : Diagonal.Nonabelian T) (e : T ≃* Projectivization J)
-    (n : finrank K V ≤ 2) (q : Nat.card K ≤ 3) : Threshold.Test T := by
+theorem plane [IsSimpleGroup T] (e : T ≃* Projectivization J) (a : Classical K V J)
+    (m : finrank K V = 2) (na : Diagonal.Nonabelian T) : SLImage T := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  letI : Finite (V →ₗ[K] V) := Module.finite_of_finite K
-  letI := Implementer.finiteLinear K V
-  have b : Nat.card T ≤ Nat.card (V →ₗ[K] V) := by
-    rw [Nat.card_congr e.toEquiv]
-    exact (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective (center (Derived J)))).trans
-      (Nat.card_le_card_of_injective (fun a : Derived J => a.val.toLinearMap)
-        (fun _ _ h => Subtype.ext (LinearEquiv.ext fun x => DFunLike.congr_fun h x)))
-  rw [Module.natCard_eq_pow_finrank (K := K) (V := V →ₗ[K] V),finrank_linearMap K K] at b
-  have k := (Nat.pow_le_pow_left q _).trans (Nat.pow_le_pow_right (by decide : 0 < 3)
-    (Nat.mul_le_mul n n))
-  exact SmallRank.small_test na (b.trans (k.trans (by decide)))
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  rcases a.presentation with r|⟨D,r⟩
+  · subst J
+    exact linear_image e (Or.inr (RankOne.linear_size m e na))
+  subst J
+  by_cases t : SplitCase D
+  · obtain ⟨C⟩ := full_chart t 1 (by omega)
+    exact RankOne.plane m t (RankOne.polar_size (SmallRank.planePair C 0) m e na) e
+  unfold SplitCase Hyperbolic.Twisted at t
+  push_neg at t
+  exact (BinaryForm.orthogonal m t.1 t.2 e na).elim
 
 theorem low [Finite T] [IsSimpleGroup T] (e : T ≃* Projectivization J)
     (a : Classical K V J) (h : finrank K V ≤ 6) (na : Diagonal.Nonabelian T) :
@@ -71,28 +73,15 @@ theorem low [Finite T] [IsSimpleGroup T] (e : T ≃* Projectivization J)
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have l := minimum e na
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  by_cases d : finrank K V = 2
+  · exact Or.inl (plane e a d na)
   rcases a.presentation with r|⟨D,r⟩
   · subst J
-    by_cases t : 2 < finrank K V ∨ 3 < Nat.card K
-    · exact Or.inl (linear_image e t)
-    push_neg at t
-    exact Or.inr (tiny na e t.1 t.2)
+    exact Or.inl (linear_image e (Or.inl (by omega)))
   subst J
   right
   rcases le_or_gt (Nat.card K) 4 with s|s
   · exact SmallRank.small_test na (tiny_field h e s)
-  by_cases d : 5 ≤ finrank K V
-  · exact five_six d h s e
-  by_cases u : 3 ≤ finrank K V
-  · exact three_four u (by omega) s e
-  have m : finrank K V = 2 := by omega
-  rcases le_or_gt (Nat.card K) 16 with z|z
-  · have b := triangular (d := 3) e (by rw [m])
-    exact SmallRank.small_test na (b.trans ((Nat.pow_le_pow_left z _).trans (by decide)))
-  by_cases t : SplitCase D
-  · exact split_two m t z e
-  unfold SplitCase Hyperbolic.Twisted at t
-  push_neg at t
-  exact (BinaryForm.orthogonal m t.1 t.2 e na).elim
+  exact bounded (by omega) h s e na
 
 end QIso.Supplement.LowPolar

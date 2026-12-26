@@ -54,19 +54,15 @@ theorem basis [Finite V] (dim : finrank K V = 2) (nx : x ≠ 0) (ny : y ∉ (K �
     (show finrank K (K × K) = finrank K V by rw [dim,finrank_prod,finrank_self])).mp u
   exact ⟨LinearEquiv.ofBijective f ⟨u,b⟩,fun _ _ => rfl⟩
 
-theorem cross (h : ∀ a, O.s.σ a = a) (nx : O.N x ≠ 0) (l : O.B x y ≠ 0) :
-    ∃ b : K, b ≠ 0 ∧ ∀ r s : K, O.N (r • x + s • y) =
-      r*r*O.N x + r*s*b + s*s*O.N y := by
+theorem polarization (h : ∀ a, O.s.σ a = a) (nx : O.N x ≠ 0) :
+    ∃ t : K, t ≠ 0 ∧ ∀ v w, O.N (v+w) = O.N v + O.N w + t * O.B v w := by
   have a : O.s.η = -1 := by
     have u := O.eigen x
     rw [h] at u
     exact neg_eq_iff_eq_neg.mp (mul_right_cancel₀ nx (u.trans (one_mul _).symm))
   cases t : O.marked with
   | true =>
-    refine ⟨_,l,fun r s => ?_⟩
-    simp only [Model.N,t,if_true,(O.extra t).2.2,(O.extra t).2.1,O.B.scale_left,
-      O.B.scale,O.twist,h]
-    ring
+    exact ⟨1,one_ne_zero,fun v w => by simp only [Model.N,t,if_true,(O.extra t).2.2,one_mul]⟩
   | false =>
     have two : (2 : K) ≠ 0 := by
       obtain ⟨w,b⟩ := (O.plain t).2 x
@@ -76,13 +72,30 @@ theorem cross (h : ∀ a, O.s.σ a = a) (nx : O.N x ≠ 0) (l : O.B x y ≠ 0) :
       apply nx
       rw [Model.N,t,if_neg (by decide)]
       linear_combination b - w*e
-    refine ⟨_,mul_ne_zero two l,fun r s => ?_⟩
+    refine ⟨2,two,fun v w => ?_⟩
     simp only [Model.N,t,Bool.false_eq_true,if_false]
-    rw [O.B.add_left,O.B.add,O.B.add,O.B.scale_left,O.B.scale_left,O.B.scale_left,
-      O.B.scale_left,O.B.scale,O.B.scale,O.B.scale,O.B.scale,O.swap x y]
-    simp only [O.twist,h,
-      show O.s.star (O.B x y) = -O.B x y by
-        change O.s.η*O.s.σ _ = _; rw [a,h,neg_one_mul]]
+    rw [O.B.add_left,O.B.add,O.B.add,O.swap v w]
+    change O.B v v + O.B v w + (-(O.s.η * O.s.σ (O.B v w)) + O.B w w) = _
+    rw [a,h]
     ring
+
+theorem cross (h : ∀ a, O.s.σ a = a) (nx : O.N x ≠ 0) (l : O.B x y ≠ 0) :
+    ∃ b : K, b ≠ 0 ∧ ∀ r s : K, O.N (r • x + s • y) =
+      r*r*O.N x + r*s*b + s*s*O.N y := by
+  obtain ⟨t,n,p⟩ := polarization h nx
+  refine ⟨_,mul_ne_zero n l,fun r s => ?_⟩
+  rw [p,O.homogeneous,O.homogeneous,O.B.scale_left,O.twist,O.B.scale,h,h]
+  ring
+
+theorem of_norm (h : ∀ a, O.s.σ a = a) (nx : O.N x ≠ 0)
+    {g : V ≃ₗ[K] V} (m : ∀ v, O.N (g v) = O.N v) : g ∈ fullGroup O := by
+  obtain ⟨t,n,p⟩ := polarization h nx
+  refine ⟨fun v w => ?_,fun v => ?_⟩
+  · have e := m (v+w)
+    rw [map_add,p,p,m,m] at e
+    exact mul_left_cancel₀ n (add_left_cancel e)
+  cases f : O.marked with
+  | true => simpa only [Model.N,f,if_true] using m v
+  | false => rw [(O.plain f).1]; rfl
 
 end QIso.Supplement.BinaryForm

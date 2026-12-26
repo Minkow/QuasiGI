@@ -89,9 +89,14 @@ theorem no_long [IsSimpleGroup T] (z : NoLong O) (r : 1 < Nat.card (fixedUnits O
   have a : f.range.normalizer = ⊤ := by
     refine SmallRank.cover (O := O) (Or.inl (by omega)) (MulEquiv.refl P) f.range.normalizer ?_
     change Ready (stabilizer C q) O
-    exact SmallRank.complete (linear_stable C q) (edges C q z r) le_rfl
-      (by have := C.rank; omega) (by decide : (0 : Fin 2) ≠ 1) s
-      ⟨_,(stabilizer C q).one_mem,zero_long _ _⟩
+    have ne : (0 : Fin 2) ≠ 1 := by decide
+    have l := linear_stable C q
+    have p := edges C q z r
+    obtain ⟨g,m,t⟩ := p.opposite ne l
+    refine solid C dim ((map_subtype_le _).trans (Recognition.inside O)) l
+      ((p.1 ne).grows _ (EE _ _ _)) ⟨0,s,_,(stabilizer C q).one_mem,zero_long _ _⟩ m ?_
+    rw [t,EF,if_pos rfl]
+    exact neg_ne_zero.mpr (eta_ne O)
   have onto : Function.Surjective f := by
     apply MonoidHom.range_eq_top.mp
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal _ (normalizer_eq_top_iff.mp a) with h | h

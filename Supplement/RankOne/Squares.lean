@@ -21,6 +21,17 @@ open LowPolar SmallRank Recognition Trim Hyperbolic
 variable {H : Subgroup (V ≃ₗ[K] V)} {P : Pair O}
   {w : V} {a d : K}
 
+theorem decompose {σ : K ≃+* K} (inv : ∀ t, σ (σ t) = t)
+    (h : σ a ≠ a) (c : K) : ∃ x y, σ x = x ∧ σ y = y ∧ x + y*a = c := by
+  let y := (σ c - c)/(σ a - a)
+  have r : y * (σ a - a) = σ c - c := div_mul_cancel₀ _ (sub_ne_zero.mpr h)
+  have f : σ y = y := by
+    unfold y
+    rw [map_div₀,map_sub,map_sub,inv,inv,←neg_sub (σ c) c,←neg_sub (σ a) a,neg_div_neg_eq]
+  refine ⟨c-y*a,y,?_,f,sub_add_cancel _ _⟩
+  rw [map_sub,map_mul,f]
+  linear_combination -r
+
 theorem squares [Finite K] (σ : K ≃+* K) (r : K) (f : σ r = r) :
     ∃ x y : K, σ x = x ∧ σ y = y ∧ x^2-y^2 = r := by
   let F := RingHom.eqLocusField σ.toRingHom (RingHom.id K)
@@ -40,12 +51,6 @@ theorem axes_of_generator (P : Pair O) {x : fixedUnits O.s}
   change axis P (x.val^2)^n ∈ H at b
   rw [←map_pow,←pow_mul,mul_comm,pow_mul,←Subgroup.coe_pow,e] at b
   exact b
-
-theorem axes [Finite K] (P : Pair O) :
-    ∃ t : Recognition.Derived O, ∀ H : Subgroup (V ≃ₗ[K] V), t.val ∈ H → Axes P H := by
-  obtain ⟨x,r⟩ := IsCyclic.exists_monoid_generator (α := fixedUnits O.s)
-  have j := LowPolar.derived P x.val ((divU_iff _ _).mp x.property)
-  exact ⟨⟨_,j⟩,fun _ m => axes_of_generator P r m⟩
 
 theorem negative [Finite V] (s : Singular O P.u) (m : HasSlide H O P.u w)
     (p : O.B P.u w = 0) : HasSlide H O P.u (-w) := by

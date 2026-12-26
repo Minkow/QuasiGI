@@ -1,4 +1,4 @@
-import Supplement.RankOne.Squares
+import Supplement.FixedPair.Field
 import Supplement.LowPolar.Split
 
 /-!
@@ -53,17 +53,9 @@ theorem ratio {t : K} (m : PolarPair.Admits O d) (k : PolarPair.Admits O t) :
     O.s.σ (t/d) = t/d := by
   rw [map_div₀,m.equation,k.equation,mul_div_mul_right _ _ (eta_ne O)]
 
-theorem long_at [Finite V] [Finite K] (P : Pair O) (large : 16 < Nat.card K)
+theorem long_at [Finite V] [Finite K] (P : Pair O) (r : FixedPair.Enough O.s)
     (m : PolarPair.Admits O d) : HasLong (Recognition.Derived O) O P.u d := by
-  have c := field_square O.s
-  obtain ⟨x,p⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := fixedUnits O.s)
-  have z : (x.val : K)^2 ≠ 1 := by
-    intro e
-    have n : x^2 = 1 := Subtype.ext (Units.ext (by
-      rw [Subgroup.coe_pow,Units.val_pow_eq_pow_val,e]; rfl))
-    have l : Nat.card (fixedUnits O.s) ≤ 2 :=
-      p.ge.trans (orderOf_le_of_pow_eq_one (by decide) n)
-    exact large.not_ge (c.trans ((Nat.pow_le_pow_left (Nat.succ_le_succ l) _).trans (by decide)))
+  obtain ⟨x,z⟩ := FixedPair.square_unit r
   have b := (divU_iff _ _).mp x.property
   let t := (x.val : K)^2 - 1
   have ft : O.s.σ t⁻¹ = t⁻¹ := by unfold t; rw [map_inv₀,map_sub,map_pow,b,map_one]

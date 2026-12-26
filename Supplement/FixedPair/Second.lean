@@ -27,36 +27,6 @@ variable {c b d : K}
 
 open Module
 
-theorem solid [Finite K] (C : Chart O 2) (dim : finrank K V = 4)
-    (sub : H ≤ fullGroup O) (l : ContainsLinear C H)
-    (y : E C 1 ∈ growth H (singE C 0))
-    (u : ∃ t, Seed O t ∧ HasLong H O (E C 1) t)
-    (m : g ∈ H) (z : O.B (E C 1) (g (E C 1)) ≠ 0) : Ready H O := by
-  obtain ⟨t,s,k⟩ := u
-  obtain ⟨h,r,v,e⟩ := l.send_E 1 0
-  have a := k.conj r v
-  rw [e] at a
-  have d : finrank K C.W = 0 := by have := C.rank; omega
-  have f : FullAt H O (E C 0) := by
-    refine ⟨nzE _ _,singE _ _,seed_all s (singE _ _) (l.scale_E le_rfl 0) a,?_⟩
-    apply perpendicular C
-    · intro i
-      by_cases b : i = 0
-      · subst i
-        exact own _ _
-      rw [show i = 1 by omega]
-      exact y
-    · intro i b
-      exact (l.positive b).grows _ (by rw [EF,if_neg b])
-    intro w
-    haveI : Subsingleton C.W := finrank_zero_iff.mp d
-    rw [Subsingleton.elim w 0,map_zero]
-    exact Submodule.zero_mem _
-  obtain ⟨h,r,v,e⟩ := l.send_E 0 1
-  have b := f.conj r (sub r)
-  rw [e] at b
-  exact ⟨_,b,g,m,z⟩
-
 theorem recover [Finite K] (C : Chart O 2) (dim : finrank K V = 4)
     (sub : H ≤ fullGroup O) (l : ContainsLinear C H)
     (x : fixedUnits O.s) (n : c ≠ 0) (k : c*((x.val : K)^2-1) = b) (m : b ≠ 0)

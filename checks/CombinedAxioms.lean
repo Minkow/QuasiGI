@@ -536,6 +536,20 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
   let fixedPairs := [
+    `QIso.Supplement.NormCircle.small, `QIso.Supplement.NormCircle.four,
+    `QIso.Supplement.NormCircle.nonsplit, `QIso.Supplement.NormCircle.Rotor.join,
+    `QIso.Supplement.NormCircle.separation, `QIso.Supplement.NormCircle.two_vectors,
+    `QIso.Supplement.NormCircle.rotate, `QIso.Supplement.NormCircle.basis,
+    `QIso.Supplement.NormCircle.preserve, `QIso.Supplement.BinaryForm.of_norm,
+    `QIso.Supplement.NormCircle.moves, `QIso.Supplement.NormCircle.period,
+    `QIso.Supplement.NormCircle.root, `QIso.Supplement.NormCircle.domain,
+    `QIso.Supplement.RankOne.three, `QIso.Supplement.RankOne.combine,
+    `QIso.Supplement.RankOne.single, `QIso.Supplement.RankOne.cyclic,
+    `QIso.Supplement.RankOne.one_line, `QIso.Supplement.RankOne.third,
+    `QIso.Supplement.RankOne.independent, `QIso.Supplement.RankOne.nonfixed,
+    `QIso.Supplement.RankOne.prescribe_ratio, `QIso.Supplement.RankOne.exchange_family,
+    `QIso.Supplement.RankOne.turn, `QIso.Supplement.RankOne.pivot_full,
+    `QIso.Supplement.RankOne.Flips.recover, `QIso.Supplement.RankOne.Flips.exchange,
     `QIso.Supplement.FixedPair.four, `QIso.Supplement.FixedPair.no_long,
     `QIso.Supplement.FixedPair.edges, `QIso.Supplement.FixedPair.commutes,
     `QIso.Supplement.FixedPair.at_point, `QIso.Supplement.SmallRank.cover,
@@ -683,29 +697,31 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.BinaryForm.abelian, `QIso.Supplement.BinaryForm.normalize,
     `QIso.Supplement.BinaryForm.orthogonal]
   let lowPolar := binaryForm ++ [`QIso.Supplement.LowPolar.low, `QIso.Supplement.LowPolar.minimum,
-    `QIso.Supplement.LowPolar.linear_image, `QIso.Supplement.LowPolar.split_two,
-    `QIso.Supplement.LowPolar.three_four, `QIso.Supplement.LowPolar.five_six,
+    `QIso.Supplement.LowPolar.linear_image, `QIso.Supplement.LowPolar.plane,
+    `QIso.Supplement.LowPolar.bounded, `QIso.Supplement.LowPolar.small_fixed,
     `QIso.Supplement.LowPolar.derived, `QIso.Supplement.LowPolar.field_square,
     `QIso.Supplement.LowPolar.torus, `QIso.Supplement.LowPolar.distinct,
     `QIso.Supplement.SmallRank.joint_order, `QIso.Supplement.SmallRank.Balanced.dvd,
     `QIso.Supplement.SmallRank.nonsplit, `QIso.Supplement.SmallRank.quadratic,
-    `QIso.Supplement.SmallRank.short, `QIso.Supplement.LowPolar.index,
-    `QIso.Supplement.LowPolar.size_six, `QIso.Supplement.LowPolar.full_chart,
+    `QIso.Supplement.SmallRank.short, `QIso.Supplement.LowPolar.rank_one,
+    `QIso.Supplement.LowPolar.two_chart, `QIso.Supplement.LowPolar.full_chart,
     `QIso.Supplement.LowPolar.twisted_null,
     `QIso.Supplement.SmallRank.small_test, `QIso.Supplement.SmallRank.forty_two,
     `QIso.Supplement.SmallRank.grow, `QIso.Supplement.SmallRank.Generated.bound,
     `QIso.Supplement.SmallRank.generates, `QIso.Supplement.SmallRank.reaches,
-    `QIso.Supplement.SmallRank.three, `QIso.Supplement.SmallRank.four,
-    `QIso.Supplement.SmallRank.around, `QIso.Supplement.SmallRank.translation,
+    `QIso.Supplement.SmallRank.three, `QIso.Supplement.NormCircle.small,
+    `QIso.Supplement.FixedPair.four, `QIso.Supplement.SmallRank.translation,
     `QIso.Supplement.SmallRank.slide, `QIso.Supplement.SmallRank.long,
     `QIso.Supplement.SmallRank.positive, `QIso.Supplement.SmallRank.negative,
     `QIso.Supplement.SmallRank.anisotropic_ready, `QIso.Supplement.SmallRank.separate,
-    `QIso.Supplement.RankOne.generators, `QIso.Supplement.RankOne.fills,
-    `QIso.Supplement.RankOne.plane, `QIso.Supplement.RankOne.all_long,
-    `QIso.Supplement.RankOne.nine, `QIso.Supplement.RankOne.counting,
-    `QIso.Supplement.RankOne.big_plane, `QIso.Supplement.RankOne.small_plane,
-    `QIso.Supplement.RankOne.det_one, `QIso.Supplement.RankOne.width_bound,
-    `QIso.Supplement.RankOne.width_one]
+    `QIso.Supplement.RankOne.three, `QIso.Supplement.NormCircle.nonsplit,
+    `QIso.Supplement.RankOne.plane, `QIso.Supplement.RankOne.linear_cover,
+    `QIso.Supplement.RankOne.transport_upper, `QIso.Supplement.RankOne.transport_lower,
+    `QIso.Supplement.RankOne.linear_size, `QIso.Supplement.RankOne.polar_size,
+    `QIso.Supplement.RankOne.slopes, `QIso.Supplement.RankOne.kernel,
+    `QIso.Supplement.RankOne.combine, `QIso.Supplement.RankOne.Flips.recover,
+    `QIso.Supplement.RankOne.line, `QIso.Supplement.RankOne.independent,
+    `QIso.Supplement.RankOne.det_one, `QIso.Supplement.RankOne.width_bound]
   inspect `QIso.Supplement.LowPolar.low true lowPolar.tail
     (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair, `QIso.Supplement.Index.aut_two])
   let polarOrders := lowPolar ++ [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
@@ -862,7 +878,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS split dimension four and fixed-field generation, residual hypotheses, primitive and projective laws, search, verification and color ranks, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS uniform small-dimensional order proof, generation in dimensions three through six, residual hypotheses, primitive and projective laws, search, verification and color ranks, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do

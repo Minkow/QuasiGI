@@ -2,12 +2,11 @@ import Supplement.SmallRank.Product
 import Supplement.SmallRank.Split
 
 /-!
-# An order comparison with room for three generators
+# Intrinsic order estimates on two pairs and over small fields
 
-The joint diagonal and nonsplit orders give a common bound on two
-hyperbolic pairs. A split chart in dimension six instead uses the
-minimum permutation degree of the special linear group on three
-coordinates.
+A pair of generators suffices for the joint order comparison
+through dimension six. The fallback with three generators is
+needed only over fields of size at most nine.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -76,31 +75,19 @@ theorem two_chart (A : Chart O 2) (e : T ≃* Projectivization (fullGroup O))
   rw [show (51 : ℕ) = 3*17 from rfl,pow_mul,show (34 : ℕ) = 2*17 from rfl,pow_mul]
   exact Nat.pow_le_pow_left r _
 
-theorem size_six (h : finrank K V = 6) (s : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) :
-    ∃ t : T, Nat.card T ^ 3 ≤ Threshold.height t ^ 40 := by
-  have d : ∃ t : T, Nat.card K ^ 2 ≤ 32 * Threshold.height t := by
-    by_cases u : SplitCase O
-    · obtain ⟨A⟩ := full_chart u 3 (by omega)
-      have l : Nat.card K ^ 2 ≤ Threshold.height (1 : T) :=
-        (index A (by omega) (by decide) e).trans ((le_max_left _ _).trans (le_max_right _ _))
-      exact ⟨1,by omega⟩
-    unfold SplitCase Hyperbolic.Twisted at u
-    push_neg at u
-    obtain ⟨A⟩ := PolarIndex.chart O 2 (by omega)
-    obtain ⟨t,l⟩ := basic_order A s e
-    exact ⟨t,by rw [sq]; exact (Nat.mul_le_mul_left _ (field_size _ u.1)).trans l⟩
-  obtain ⟨t,l⟩ := d
-  have w := Nat.pow_le_pow_left (triangular (d := 21) e (by rw [h])) 3
-  refine ⟨t,w.trans (le_trans ?_ ((Nat.pow_le_pow_left l 34).trans (absorb _)))⟩
-  rw [←pow_mul,←pow_mul]
-  exact Nat.pow_le_pow_right Nat.card_pos (by decide)
-
-theorem five_six (lo : 5 ≤ finrank K V) (hi : finrank K V ≤ 6)
-    (s : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) : Threshold.Test T := by
-  apply (SmallRank.three lo s e).test (le_refl _)
-  rcases hi.eq_or_lt with r|r
-  · exact size_six r s e
-  obtain ⟨A⟩ := PolarIndex.chart O 2 (by omega)
-  exact two_chart A e s (by rw [show finrank K V = 5 by omega]; decide)
+theorem small_fixed (hi : finrank K V ≤ 6)
+    (s : 4 < Nat.card K) (r : Nat.card (fixedUnits O.s) ≤ 2)
+    (e : T ≃* Projectivization (fullGroup O)) (na : Diagonal.Nonabelian T) :
+    Threshold.Test T := by
+  have j : Nat.card K ≤ 9 := (field_square O.s).trans
+    ((Nat.pow_le_pow_left (Nat.succ_le_succ r) _).trans (by decide))
+  rcases lt_or_ge 4 (finrank K V) with v|v
+  · apply (SmallRank.three v s e).test (le_refl _)
+    have t := (triangular (d := 21) e ((Nat.mul_le_mul hi (Nat.succ_le_succ hi)).trans
+      (by decide))).trans (Nat.pow_le_pow_left j _)
+    exact ⟨1,(Nat.pow_le_pow_left t _).trans ((by decide : (9^21)^3 ≤ (2^40)^40).trans
+      (Nat.pow_le_pow_left (le_max_left _ _) _))⟩
+  have t := triangular (d := 10) e ((Nat.mul_le_mul v (Nat.succ_le_succ v)).trans (by decide))
+  exact SmallRank.small_test na (t.trans ((Nat.pow_le_pow_left j _).trans (by decide)))
 
 end QIso.Supplement.LowPolar

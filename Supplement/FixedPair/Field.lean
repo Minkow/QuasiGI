@@ -1,4 +1,6 @@
-import Supplement.RankOne.Span
+import Supplement.RankOne.Squares
+import Supplement.SmallRank.Ready
+import Supplement.PolarPair.Nonzero
 
 /-!
 # Two generators on a quadratic field extension
@@ -20,6 +22,16 @@ def Enough (s : Shape K) := 2 < Nat.card (fixedUnits s)
 
 theorem unit_fixed (x : fixedUnits s) : s.σ x.val = (x.val : K) :=
   (divU_iff _ _).mp x.property
+
+theorem square_unit [Finite K] (r : Enough s) :
+    ∃ x : fixedUnits s, (x.val : K)^2 ≠ 1 := by
+  obtain ⟨x,p⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := fixedUnits s)
+  have n : (x.val : K)^2 ≠ 1 := by
+    intro z
+    have u : x^2 = 1 := Subtype.ext (Units.ext (by
+      rw [Subgroup.coe_pow,Units.val_pow_eq_pow_val,z]; rfl))
+    exact r.not_ge (p.ge.trans (orderOf_le_of_pow_eq_one (by decide) u))
+  exact ⟨x,n⟩
 
 theorem square [Finite K] (h : Twisted s) : ∃ a : K, s.σ (a^2) ≠ a^2 := by
   by_contra! f

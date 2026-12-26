@@ -39,16 +39,6 @@ theorem extract (b : SL.Signed A σ f) (y : O.s.σ t = (t : K)) (m : D C i t ∈
   convert divided C e z q using 2
   ring
 
-theorem square_unit [Finite K] (r : Enough s) :
-    ∃ x : fixedUnits s, (x.val : K)^2 ≠ 1 := by
-  obtain ⟨x,p⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := fixedUnits s)
-  have n : (x.val : K)^2 ≠ 1 := by
-    intro z
-    have u : x^2 = 1 := Subtype.ext (Units.ext (by
-      rw [Subgroup.coe_pow,Units.val_pow_eq_pow_val,z]; rfl))
-    exact r.not_ge (p.ge.trans (orderOf_le_of_pow_eq_one (by decide) u))
-  exact ⟨x,n⟩
-
 theorem ray [Finite K] (b : SL.Signed A σ f) (r : Enough O.s)
     (m : Axes (planePair C i) H) (h : X C e a * linear C A ∈ H) :
     Ray O.s (H.comap (linear C)) e a := by

@@ -1,7 +1,6 @@
 import Supplement.PolarIndex.Minimum
 import Supplement.PolarPair.Levi
 import Supplement.LinearPair.Derived
-import Supplement.Index.LinearDegree
 import Supplement.Threshold.Tests
 
 /-!
@@ -71,32 +70,5 @@ theorem detected (d : 2 ≤ n) : (project C large).ker ≠ ⊤ := by
   have e : i ≠ j := by intro u; exact Nat.zero_ne_one (congrArg Fin.val u)
   have t := kernel C large (show BlockTest.move K e 1 ∈ (project C large).ker by rw [h]; trivial)
   exact BlockTest.opposite (K := K) e (mem_center_iff.mp t (BlockTest.move K e.symm 1)).symm
-
-include C large in
-omit [Finite V] in
-theorem index [Finite T] [IsSimpleGroup T] (d : 3 ≤ n)
-    (e : T ≃* Projectivization (fullGroup O)) : Nat.card K ^ (n-1) ≤ leastIndex T := by
-  obtain ⟨X,_,ρ,k,m⟩ := Index.least T
-  let W := Fin n → K
-  have t : finrank K W = n := by simp [W]
-  have u : 2 < finrank K W := by omega
-  let l : SpecialLinearGroup (Fin n) K ≃* Recognition.Special K W := by
-    rw [Recognition.Special,special_derived u]
-    exact SL.coordinates (N := Fin n) (K := K)
-  let f := ((ρ.comp e.symm.toMonoidHom).comp (project C large)).comp l.symm.toMonoidHom
-  have h : f.ker ≤ center (Recognition.Special K W) := by
-    intro g r
-    have b : ρ (e.symm (project C large (l.symm g))) = 1 := MonoidHom.mem_ker.mp r
-    have q : project C large (l.symm g) = 1 :=
-      (k.comp e.symm.injective) (b.trans (by simp))
-    have x := kernel C large (MonoidHom.mem_ker.mpr q)
-    refine mem_center_iff.mpr fun y => l.symm.injective ?_
-    rw [map_mul,map_mul]
-    exact mem_center_iff.mp x _
-  obtain ⟨v,z⟩ := Recognition.outside (U := (⊥ : Submodule K W)) (by rw [finrank_bot]; omega)
-  obtain ⟨a,_,p⟩ := Recognition.functional z
-  have nz : a ≠ 0 := by intro eq; rw [eq,LinearMap.zero_apply] at p; exact zero_ne_one p
-  have s := Index.Linear.degree u f h nz
-  rwa [t,m] at s
 
 end QIso.Supplement.LowPolar

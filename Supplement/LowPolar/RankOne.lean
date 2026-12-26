@@ -1,4 +1,4 @@
-import Supplement.RankOne.Order
+import Supplement.LowPolar.Six
 
 /-!
 # The intrinsic order test from two distinct partners
@@ -55,19 +55,26 @@ theorem torus [Finite T] (P Q : Pair O) (u : P.u = Q.u) (v : P.v ≠ Q.v)
     exact eq_inv_iff_mul_eq_one.mp f
   exact ⟨t,b.ge.trans (orderOf_le_of_pow_eq_one (Nat.mul_pos (by decide) (orderOf_pos _)) s)⟩
 
-theorem rank_one [Finite T] [IsSimpleGroup T] (P Q : Pair O) (u : P.u = Q.u)
+theorem rank_one [Finite T] [Nontrivial T] (P Q : Pair O) (u : P.u = Q.u)
     (v : P.v ≠ Q.v) (e : T ≃* Projectivization (fullGroup O))
-    (lo : 2 ≤ finrank K V) (hi : finrank K V ≤ 4)
-    (r : finrank K V = 4 → (∀ x, O.s.σ x = x) ∧ ¬ FullDegree.Flat O) :
-    ∃ t : T, Nat.card T ^ 4 ≤ Threshold.height t ^ 40 := by
+    (hi : finrank K V ≤ 4) (r : finrank K V = 4 → ∀ x, O.s.σ x = x) :
+    ∃ t : T, Nat.card T ^ 2 ≤ Threshold.height t ^ 40 := by
   obtain ⟨t,z⟩ := torus P Q u v e
   have l : orderOf t ≤ Threshold.height t := le_trans (le_max_right _ _) (le_max_right _ _)
   have a : 2^40 ≤ Threshold.height t := le_max_left _ _
   have k : Nat.card (fixedUnits O.s)+1 ≤ 5*Threshold.height t := by omega
-  have b := (RankOne.nine P e lo hi r).trans (Nat.pow_le_pow_left k _)
-  refine ⟨t,(Nat.pow_le_pow_left b _).trans ?_⟩
-  rw [←pow_mul,mul_pow,show (40 : ℕ) = 4+9*4 from rfl,pow_add]
-  exact Nat.mul_le_mul_right _ ((by decide : 5^(9*4) ≤ (2^40)^4).trans
-    (Nat.pow_le_pow_left a _))
+  have b : Nat.card T ^ 2 ≤ (5*Threshold.height t)^24 := by
+    apply (PolarIndex.order e).trans
+    rcases hi.eq_or_lt with d|d
+    · rw [d]
+      exact (Nat.pow_le_pow_left ((field_size O.s (r d)).trans k) _).trans
+        (Nat.pow_le_pow_right (by omega) (by decide))
+    apply (Nat.pow_le_pow_left ((field_square O.s).trans (Nat.pow_le_pow_left k _)) _).trans
+    rw [←pow_mul]
+    exact Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left 2 ((Nat.mul_le_mul
+      (show finrank K V ≤ 3 by omega) (show finrank K V + 1 ≤ 4 by omega)).trans (by decide : 3*4 ≤ 12)))
+  refine ⟨t,b.trans ?_⟩
+  rw [mul_pow,show (40 : ℕ) = 16 + 24 from rfl,pow_add]
+  exact Nat.mul_le_mul_right _ ((by decide : 5^24 ≤ (2^40)^16).trans (Nat.pow_le_pow_left a _))
 
 end QIso.Supplement.LowPolar

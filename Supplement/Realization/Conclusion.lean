@@ -19,20 +19,29 @@ variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
 open Subgroup
 variable [Finite K] [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
-  (hi : 9 ≤ finrank K V)
+
+theorem polar_induces (low : 7 ≤ finrank K V) (O : Model K V)
+    (β : MulAut (Projectivization (fullGroup O))) (e : Equiv.Perm (PolarPoint O))
+    (m : Matches (polarAction (centralCover (Isometry.separated O low) β))
+      (polarAction (centralCover (Isometry.separated O low) (MulEquiv.refl _))) e) :
+    ∃ D : Coordinates K V K V, Induces (Recognition.Derived O).subtype D β := by
+  have t := collinear low low m
+  let f : JoinMap (polar O low) (polar O low) := ⟨e,polar_join low t⟩
+  obtain ⟨D,h⟩ := polar_coordinates (f := f) t
+  refine ⟨D,h.induces (polar_spans O low) _ β ?_⟩
+  intro a b k x y l
+  exact l.transport (h := polar_admits O) (k := polar_admits O) m a b k
+
+variable (hi : 9 ≤ finrank K V)
 include p hi
 
 theorem polar_case (O : Model K V) (s : Family)
     (β : MulAut (Projectivization (fullGroup O))) : β ∈ matrixGenerators (fullGroup O) s := by
   letI := Implementer.finiteLinear K V
-  let C := centralCover (Isometry.separated O hi) β
-  let E := centralCover (Isometry.separated O hi) (MulEquiv.refl _)
-  obtain ⟨e,m,t⟩ := polar_equivalence p hi hi C E
-  let f : JoinMap (polar O hi) (polar O hi) := ⟨e,polar_join hi t⟩
-  obtain ⟨D,h⟩ := polar_coordinates (f := f) t
-  refine Or.inl ⟨D,h.induces (polar_spans O hi) _ β ?_⟩
-  intro a b k x y l
-  exact l.transport (h := polar_admits O) (k := polar_admits O) m a b k
+  let C := centralCover (Isometry.separated O (by omega)) β
+  let E := centralCover (Isometry.separated O (by omega)) (MulEquiv.refl _)
+  obtain ⟨e,m,_⟩ := polar_equivalence p hi hi C E
+  exact Or.inl (polar_induces (by omega) O β e m)
 
 theorem generators {J : Subgroup (V ≃ₗ[K] V)} {s : Family} (r : Row K V J s) :
     Subgroup.closure (matrixGenerators J s) = ⊤ := by

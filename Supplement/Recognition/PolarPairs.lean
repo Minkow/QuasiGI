@@ -76,12 +76,7 @@ theorem polar_pairs (a : X ≠ Y) (b : Z ≠ W) (e : Orth X Y ↔ Orth Z W) :
   have m := Point.distinct b.symm
   rw [X.span_eq] at l
   rw [Z.span_eq] at m
-  obtain ⟨g,tg,_,gx⟩ := Simplicity.match_one (O := O) hi (w := 0)
-    (y := X.vec) (z := c • Z.vec)
-    (by rw [span_zero_singleton,Submodule.mem_bot]; exact X.nz)
-    (by rwa [span_zero_singleton,Submodule.mem_bot])
-    (by rw [O.B.zero_right,O.B.zero_right])
-    ((Z.good.scale c).1.trans X.good.1.symm) ((Z.good.scale c).2.trans X.good.2.symm)
+  obtain ⟨g,tg,gx⟩ := Simplicity.singular hi X.nz h X.good (Z.good.scale c)
   have ig := inside O (Simplicity.contained O tg)
   have k : g Y.vec ∉ (K ∙ (c • Z.vec) : Submodule K V) := by
     rw [←gx]

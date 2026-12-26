@@ -6,8 +6,10 @@ import Supplement.Realization.Triangle
 A common neighbour determines the relative normalization of two
 vectors, even when their own line is unavailable. A fresh direction
 joining two common neighbours shows independence of the choice.
-When no such direction exists, it suffices that the singular
-vectors already in the four-space are perpendicular there.
+For four independent vertices, either one diagonal is available
+for the triangle argument or we use a common perpendicular to
+both pairs. In a three-space without a fresh direction all edges
+between independent vertices are available.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -52,34 +54,61 @@ theorem compare_choices (h : Lift f x a) (k : Lift f y b) (l : Lift f z c)
   refine ⟨k,fun r d q p j w => ?_⟩
   let U := plane K x y ⊔ plane K z r
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  have size : finrank K U ≤ 4 :=
-    (finrank_add_le_finrank_add_finrank _ _).trans
-      ((Nat.add_le_add (plane_size K x y) (plane_size K z r)).trans (by decide))
   have mx : x ∈ U := Submodule.mem_sup_left (plane_L K _ _)
   have my : y ∈ U := Submodule.mem_sup_left (plane_R K _ _)
   have mz : z ∈ U := Submodule.mem_sup_right (plane_L K _ _)
   have mr : r ∈ U := Submodule.mem_sup_right (plane_R K _ _)
-  rcases S.fresh U size with fresh|⟨high,near⟩
-  case inr =>
-    by_cases xy : Apart K x y
-    · by_cases dep : r ∈ plane K x y
-      · have nx : z ∉ plane K x r :=
-          fun t => o (plane_le_of_both (plane_L K x y) dep t)
-        have ny : z ∉ plane K y r :=
-          fun t => o (plane_le_of_both (plane_R K x y) dep t)
-        exact through h k l j e i q p (near z mz e.snd.good mr) (off_rotate nx q.apart)
-          (off_rotate ny p.apart) s v w
-      have edge : Edge S x y := ⟨e.fst,i.fst,near x mx h.source.good my,xy⟩
-      exact h.triangle k j edge q p.rel dep (triangle_sum h k l e i edge o s v) w
-    have my : y ∈ plane K x z := Submodule.mem_sup_left (not_not.mp xy)
-    have nx : r ∉ plane K x z := by
-      intro m
-      have le : U ≤ plane K x z := sup_le (plane_le_of_both (plane_L K x z) my)
-        (plane_le_of_both (plane_R K x z) m)
-      exact high.not_ge ((Submodule.finrank_mono le).trans (plane_size K x z))
-    exact through h k l j e i q p (near z mz e.snd.good mr) nx
-      (fun m => nx (plane_le_of_both my (plane_R K x z) m)) s v w
-  obtain ⟨t,m⟩ : ∃ t, Fresh S U t := fresh
+  by_cases fresh : ∃ t, Fresh S U t
+  case neg =>
+    by_cases sz : finrank K U ≤ 3
+    case pos =>
+      obtain ⟨high,near⟩ := (S.fresh U sz).resolve_left fresh
+      by_cases xy : Apart K x y
+      · by_cases dep : r ∈ plane K x y
+        · have nx : z ∉ plane K x r :=
+            fun t => o (plane_le_of_both (plane_L K x y) dep t)
+          have ny : z ∉ plane K y r :=
+            fun t => o (plane_le_of_both (plane_R K x y) dep t)
+          exact through h k l j e i q p (near z mz e.snd.good mr) (off_rotate nx q.apart)
+            (off_rotate ny p.apart) s v w
+        have edge : Edge S x y := ⟨e.fst,i.fst,near x mx h.source.good my,xy⟩
+        exact h.triangle k j edge q p.rel dep (triangle_sum h k l e i edge o s v) w
+      have my : y ∈ plane K x z := Submodule.mem_sup_left (not_not.mp xy)
+      have nx : r ∉ plane K x z := by
+        intro m
+        have le : U ≤ plane K x z := sup_le (plane_le_of_both (plane_L K x z) my)
+          (plane_le_of_both (plane_R K x z) m)
+        exact high.not_ge ((Submodule.finrank_mono le).trans (plane_size K x z))
+      exact through h k l j e i q p (near z mz e.snd.good mr) nx
+        (fun m => nx (plane_le_of_both my (plane_R K x z) m)) s v w
+    have out (a b c : V) (k : U ≤ plane K a b ⊔ K ∙ c) : False := by
+      have r := (Submodule.finrank_mono k).trans (grow _ _)
+      exact sz (r.trans ((Nat.add_le_add_right (plane_size K a b) 1).trans (by decide)))
+    by_cases xy : y ∈ S.near x
+    · have n : Apart K x y := by
+        intro v
+        exact out z r x (sup_le
+          (plane_le_of_both (Submodule.mem_sup_right (mem_span_singleton_self _))
+            (Submodule.mem_sup_right v)) le_sup_left)
+      have u : r ∉ plane K x y := fun v => out x y z
+        (sup_le le_sup_left (plane_le_of_both (Submodule.mem_sup_right
+          (mem_span_singleton_self _)) (Submodule.mem_sup_left v)))
+      have edge : Edge S x y := ⟨e.fst,i.fst,xy,n⟩
+      exact h.triangle k j edge q p.rel u (triangle_sum h k l e i edge o s v) w
+    have zr : r ∈ S.near z := by
+      by_contra nr
+      exact fresh (S.four x y z r e.fst.good i.fst.good e.snd.good q.snd.good
+        e.rel q.rel i.rel p.rel xy nr)
+    have nx : r ∉ plane K x z := fun v => out x z y
+      (sup_le (plane_le_of_both (Submodule.mem_sup_left (plane_L K _ _))
+        (Submodule.mem_sup_right (mem_span_singleton_self _)))
+        (plane_le_of_both (Submodule.mem_sup_left (plane_R K _ _)) (Submodule.mem_sup_left v)))
+    have ny : r ∉ plane K y z := fun v => out y z x
+      (sup_le (plane_le_of_both (Submodule.mem_sup_right (mem_span_singleton_self _))
+        (Submodule.mem_sup_left (plane_L K _ _)))
+        (plane_le_of_both (Submodule.mem_sup_left (plane_R K _ _)) (Submodule.mem_sup_left v)))
+    exact through h k l j e i q p zr nx ny s v w
+  obtain ⟨t,m⟩ := fresh
   have xt := m.edge e.fst mx
   have yt := m.edge i.fst my
   obtain ⟨u,g,gu⟩ := h.complete xt
@@ -107,7 +136,7 @@ theorem Compatible.sum (k : Compatible f x a y b) (h : Lift f x a) (xy : Edge S 
 theorem compatible_sum (h : Lift f x a) (k : Compatible f x a y b)
     (l : Compatible f x a z c) (p : Compatible f x a (y+z) d) (e : Edge S y z) : d = b+c := by
   let U := plane K y z ⊔ K ∙ x
-  have size : finrank K U ≤ 4 := (grow _ _).trans (by have := plane_size K y z; omega)
+  have size : finrank K U ≤ 3 := (grow _ _).trans (by have := plane_size K y z; omega)
   have mx : x ∈ U := Submodule.mem_sup_right (mem_span_singleton_self _)
   have my : y ∈ U := Submodule.mem_sup_left (plane_L K _ _)
   have mz : z ∈ U := Submodule.mem_sup_left (plane_R K _ _)

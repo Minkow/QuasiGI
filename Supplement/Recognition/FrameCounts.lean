@@ -1,6 +1,7 @@
 import Supplement.Recognition.IndexStep
 import Supplement.Recognition.Chart
 import Supplement.Recognition.PolarLocal
+import Supplement.Simplicity.Transport
 
 /-!
 # Strict index bounds for higher-dimensional singular spaces
@@ -19,7 +20,7 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W : Submodule K V} {x y : V}
 
-variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
   {A : Subgroup (Derived O)}
 
 omit [Finite K] in
@@ -32,37 +33,38 @@ theorem index_positive (A : Subgroup (Derived O)) (W : Submodule K V) :
 include hi
 
 theorem after_one (s : Preserves A U) (t : Totally O U) (d : 1 < finrank K U)
+    (room : 2 * finrank K U + 2 ≤ finrank K V ∨ 9 ≤ finrank K V)
     (l : W ≤ U) (r : finrank K W ≤ 1) : Nat.card U ≤ A.relIndex (fixing (Derived O) W) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   rw [Module.natCard_eq_pow_finrank (K := K) (V := U)]
   have a := t.small
   obtain ⟨y,m,k⟩ := larger l (r.trans_lt d)
-  have b := index_step hi s t l (by omega) m k
+  have b := index_step hi s t l (Or.inl r) m k
   let D := W ⊔ K ∙ y
   have i : D ≤ U := sup_le l ((span_singleton_le_iff_mem y U).mpr m)
   have j : finrank K D ≤ 2 := (grow W y).trans (by omega)
   have p : 0 < Nat.card K := Nat.card_pos
-  by_cases h : finrank K U ≤ 2
+  by_cases h : 2 * finrank K U + 2 ≤ finrank K V
   · exact (Nat.pow_le_pow_right p (by omega)).trans
       ((Nat.le_mul_of_pos_left _ (index_positive A D)).trans b)
   obtain ⟨z,q,w⟩ := larger i (by omega)
-  have c := index_step hi s t i j q w
+  have c := index_step hi s t i (Or.inr ⟨room.resolve_left h,j⟩) q w
   have e := (Nat.le_mul_of_pos_left _ (index_positive A (D ⊔ K ∙ z))).trans c
   have v := (Nat.mul_le_mul_right _ e).trans b
   rw [←pow_add] at v
   exact (Nat.pow_le_pow_right p (by omega)).trans v
 
-theorem higher_index (s : Preserves A U) (t : Totally O U) (d : 1 < finrank K U) :
+theorem higher_index (s : Preserves A U) (t : Totally O U) (d : 1 < finrank K U)
+    (room : 2 * finrank K U + 2 ≤ finrank K V ∨ 9 ≤ finrank K V) :
     Nat.card (PolarPoint O) < A.index := by
   have u : U ≠ ⊥ := fun e => by rw [e,finrank_bot] at d; omega
   obtain ⟨x,m,n⟩ := Submodule.exists_mem_ne_zero_of_ne_bot u
   have l := (span_singleton_le_iff_mem x U).mpr m
-  have lower := after_one hi s t d l (size_line K x)
+  have lower := after_one hi s t d room l (size_line K x)
   have bound : Nat.card (PolarPoint O) ≤ Nat.card (images (⊤ : Subgroup (Derived O)) x) := by
     have hit (X : PolarPoint O) : X.vec ∈ images (⊤ : Subgroup (Derived O)) x := by
-      obtain ⟨g,e⟩ := sing_one hi n X.nz (t.singular m) X.good
-      obtain ⟨a,b,_⟩ := mimic_two O hi g x 0
-      exact ⟨⟨a,Subgroup.mem_top _⟩,b.trans e⟩
+      obtain ⟨g,p,e⟩ := Simplicity.singular hi n X.nz (t.singular m) X.good
+      exact ⟨⟨⟨g,Simplicity.contained O p⟩,Subgroup.mem_top _⟩,e⟩
     exact Nat.card_le_card_of_injective (fun X => ⟨X.vec,hit X⟩)
       (fun _ _ e => Point.vec_injective (congrArg Subtype.val e))
   have upper := restricted s (show (⊥ : Submodule K V) ≤ U from bot_le) m (by rwa [mem_bot])

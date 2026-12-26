@@ -1,13 +1,13 @@
 import Supplement.FullDegree.Levels
 import Supplement.FullDegree.Factor
-import Supplement.Recognition.Frames
+import Supplement.Simplicity.Transport
 
 /-!
 # Moving a parameter while fixing the hyperbolic plane
 
-An isometry matching the two level vectors can be replaced by
-a derived isometry agreeing on one ordered triple. The fixed pair
-bounds the radical even when four vectors must be constrained.
+A translation product fixes the plane pointwise. The plane is
+regular, so one more direction leaves enough room for a pivot
+already in dimension seven.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -51,24 +51,24 @@ theorem conjugate {g k : Derived O} (a : g.val P.u = P.u) (b : g.val P.v = P.v)
   rw [a] at e
   exact ⟨c,e⟩
 
-theorem reach [Finite V] [Finite K] (hi : 9 ≤ finrank K V) {y : R} (n : y ≠ 0)
+theorem reach [Finite V] [Finite K] (hi : 7 ≤ finrank K V) {y : R} (n : y ≠ 0)
     (z : Level P.residual y) :
     ∃ g : Derived O, g.val P.u = P.u ∧ g.val P.v = P.v ∧ g.val z.val.val = y.val := by
   have m (x : R) : x.val ∈ perp O.B (plane K P.u P.v) :=
     perp_plane (O.B.flip_zero (left P x)) (O.B.flip_zero (right P x))
-  have room (U : Submodule K V) (l : plane K P.u P.v ≤ U)
-      (d : finrank K U ≤ finrank K (plane K P.u P.v) + 2) :
-      ∃ A : Pair O, A.u ∈ perp O.B U ∧ A.v ∈ perp O.B U := by
+  have room : Simplicity.Room O (plane K P.u P.v) := by
+    intro t
+    let U := plane K P.u P.v ⊔ K ∙ t
+    have l : plane K P.u P.v ≤ U := le_sup_left
+    have d : finrank K U ≤ finrank K (plane K P.u P.v) + 1 := grow _ _
     have a : P.v ∈ U := l (Submodule.mem_sup_right (mem_span_singleton_self P.v))
     have b : P.u ∈ U := l (Submodule.mem_sup_left (mem_span_singleton_self P.u))
     have r := radical_bound O.B U a b P.vv (by rw [P.vu]; exact one_ne_zero)
     have k := plane_size K P.u P.v
     exact spare_of_radical O U (by omega)
-  obtain ⟨g,tg,f,e⟩ := match_spare O room (off P z.property.1)
-    (off P n) z.property.2.1.symm z.property.2.2.symm
-    (fun w h => (m _ _ h).trans (m _ _ h).symm)
-  obtain ⟨a,t,l,k⟩ := mimic_steps O hi tg P.u P.v z.val.val
-  exact ⟨a,t.trans (f _ (Submodule.mem_sup_left (mem_span_singleton_self P.u))),
-    l.trans (f _ (Submodule.mem_sup_right (mem_span_singleton_self P.v))),k.trans e⟩
+  obtain ⟨g,t,f,e⟩ := Simplicity.match_space hi room (off P z.property.1) (off P n)
+    (fun w h => (m _ _ h).trans (m _ _ h).symm) z.property.2.1.symm z.property.2.2.symm
+  exact ⟨⟨g,Simplicity.contained O t⟩,f _ (Submodule.mem_sup_left (mem_span_singleton_self P.u)),
+    f _ (Submodule.mem_sup_right (mem_span_singleton_self P.v)),e⟩
 
 end QIso.Supplement.FullDegree

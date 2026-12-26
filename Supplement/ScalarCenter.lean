@@ -20,7 +20,7 @@ theorem Classical.separates [Finite V] [Finite K] (h : Classical K V J)
   · rw [e]
     exact linear_separated (by omega)
   rw [e]
-  exact Isometry.separated O high
+  exact Isometry.separated O (by omega)
 
 theorem Separates.center_iff_scalar (h : Separates T) (z : T) :
     z ∈ center T ↔ ∃ c : K, ∀ x, z.val x = c • x := by

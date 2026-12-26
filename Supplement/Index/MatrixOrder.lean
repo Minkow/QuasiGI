@@ -57,7 +57,7 @@ theorem similitudes :
   let T := Recognition.Derived O
   choose f _ s using fun a : Matrices T => a.property
   choose c t using fun a => Implements.multiplier (s a) O.B
-    ((Recognition.inside O).trans inf_le_left) (separated O hi)
+    ((Recognition.inside O).trans inf_le_left) (separated O (by omega))
   have m (b : Matrices T) : c b ≠ 0 := by
     obtain ⟨u,n⟩ := exists_ne (0 : V)
     obtain ⟨v,l⟩ := O.unit n

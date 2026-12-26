@@ -1,4 +1,4 @@
-import Supplement.Realization.Combinations
+import Supplement.Realization.Rectangle
 
 /-!
 # A common domain for ordinary and singular points
@@ -25,8 +25,12 @@ structure Cone (K V : Type v) [Field K] [AddCommGroup V] [Module K V] where
   add : ∀ {x y}, P x → P y → y ∈ near x → P (x+y)
   self : ∀ {x}, P x → x ∈ near x
   flip : ∀ {x y}, y ∈ near x → x ∈ near y
-  fresh : ∀ U : Submodule K V, finrank K U ≤ 4 →
+  fresh : ∀ U : Submodule K V, finrank K U ≤ 3 →
     (∃ z ∉ U, P z ∧ U ≤ near z) ∨ (2 < finrank K U ∧ ∀ x ∈ U, P x → U ≤ near x)
+  four : ∀ x y z r, P x → P y → P z → P r →
+    z ∈ near x → r ∈ near x → z ∈ near y → r ∈ near y → y ∉ near x → r ∉ near z →
+      let U := plane K x y ⊔ plane K z r
+      ∃ t ∉ U, P t ∧ U ≤ near t
 
 def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
     (hi : 2 < finrank K V) : Cone K V where
@@ -42,8 +46,9 @@ def ordinary (K V : Type v) [Field K] [AddCommGroup V] [Module K V] [Finite V]
     · exact Or.inr ⟨h,fun _ _ _ _ _ => trivial⟩
     obtain ⟨x,n⟩ := outside (U := U) (by omega)
     exact Or.inl ⟨x,n,trivial,le_top⟩
+  four _ _ _ _ _ _ _ _ _ _ _ _ n := (n trivial).elim
 
-def polar [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) : Cone K V where
+def polar [Finite K] [Finite V] (O : Model K V) (hi : 7 ≤ finrank K V) : Cone K V where
   P := Singular O
   near x := LinearMap.ker (O.B.right x)
   zero := origin O
@@ -52,16 +57,26 @@ def polar [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) : Cone 
   self h := h.1
   flip m := O.B.flip_zero m
   fresh U d := by
-    by_cases k : finrank K U ≤ 3
-    · obtain ⟨x,h⟩ := extend_singular hi O U k
-      exact Or.inl ⟨x,h.out,h.good,fun _ m => h.orth _ m⟩
+    by_cases k : finrank K U ≤ 2
+    · obtain ⟨P,p,q⟩ := spare O U (by omega)
+      exact Or.inl ⟨P.u,fun n => one_ne_zero (P.vu.symm.trans (q _ n)),⟨P.uu,P.qu⟩,p⟩
     by_cases l : ∀ x ∈ U, Singular O x → ∀ y ∈ U, O.B x y = 0
     · exact Or.inr ⟨by omega,fun x hx e y hy => l x hx e y hy⟩
     push Not at l
     obtain ⟨x,m,s,y,r,b⟩ := l
     have a := radical_bound O.B U m r s.1 b
-    obtain ⟨P,p,q⟩ := spare_of_radical O U (by omega)
-    exact Or.inl ⟨P.u,fun n => one_ne_zero (P.vu.symm.trans (q _ n)),⟨P.uu,P.qu⟩,p⟩
+    obtain ⟨z,o,v,t⟩ := room (U := U) O (by omega)
+    exact Or.inl ⟨z,o,v,fun _ u => t _ u⟩
+  four x y z r s t h j a b c d p q := by
+    letI : FiniteDimensional K V := Module.Finite.of_finite
+    let L := plane K x y ⊔ plane K z r
+    have size : finrank K L ≤ 4 :=
+      (finrank_add_le_finrank_add_finrank _ _).trans
+        ((Nat.add_le_add (plane_size K x y) (plane_size K z r)).trans (by decide))
+    have rad : (perp O.B L ⊓ L : Submodule K V) = ⊥ :=
+      rectangle_radical s t h j a b c d p q
+    obtain ⟨w,o,v,f⟩ := room (U := L) O (by rw [rad,finrank_bot]; omega)
+    exact ⟨w,o,v,fun _ u => f _ u⟩
 
 abbrev Lines (S : Cone K V) := Point K S.P
 

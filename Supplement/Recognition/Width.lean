@@ -67,7 +67,7 @@ include hi hj h
 theorem Collineation.count (X Y : PolarPoint O) :
     Nat.card (SectionPts X Y) = Nat.card (SectionPts (f X) (f Y)) :=
   Nat.card_congr (f.subtypeEquiv fun Z =>
-    and_congr (h.between hi hj X Y Z) (not_congr f.injective.eq_iff.symm))
+    and_congr (h.between (by omega) (by omega) X Y Z) (not_congr f.injective.eq_iff.symm))
 
 theorem Collineation.field : Nat.card K = Nat.card L := by
   obtain ⟨X⟩ := has_points hi O

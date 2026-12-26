@@ -1,5 +1,7 @@
 import Supplement.ProjectiveLine.Direct
 import Supplement.Outer.Classical
+import Supplement.Faces.Semilinear
+import Supplement.Faces.Cosets
 
 /-!
 # The outer series for simple quotients of special linear groups
@@ -64,6 +66,24 @@ theorem line_series (dim : finrank K V = 2) (large : 3 < Nat.card K) :
   have all : ∀ a ∈ derivedSeries (LinearAut K V) 0, Direct T.subtype a :=
     fun a _ => ProjectiveLine.direct dim large a
   exact below_inner 1 (step (n := 0) (by_closed T ⊤) all (fun _ _ => linear_commutator p)) le_rfl
+
+theorem classical_five {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J)
+    (hi : 7 ≤ finrank K V) : derivedSeries (Factors.Out (Projectivization J)) 5 = ⊥ := by
+  by_cases high : 9 ≤ finrank K V
+  · exact bot_unique ((derivedSeries_antitone _ (by decide : 3 ≤ 5)).trans_eq
+      (classical_series r high))
+  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  rcases r.presentation with l|⟨O,h⟩
+  · subst J
+    exact bot_unique ((derivedSeries_antitone _ (by decide : 3 ≤ 5)).trans_eq
+      (ordinary_series (by omega : 2 < finrank K V)))
+  subst J
+  letI := Implementer.finiteLinear K V
+  exact polar_series O hi (j := 2) fun _ m => Faces.second _ (Faces.index hi O) m
+
+theorem classical_solvable {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J)
+    (hi : 7 ≤ finrank K V) : IsSolvable (Factors.Out (Projectivization J)) :=
+  ⟨5,classical_five r hi⟩
 
 end Outer
 

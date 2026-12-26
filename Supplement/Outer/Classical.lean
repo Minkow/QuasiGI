@@ -30,6 +30,22 @@ theorem realizations (p : ℕ) [Fact p.Prime] [CharP K p] :
   · exact Or.inl (h.lift pe)
   exact Or.inr (h.lift pe)
 
+omit r hi in
+theorem polar_series (O : Model K V) (room : 7 ≤ finrank K V)
+    {j : ℕ} (direct : ∀ a ∈ derivedSeries (MulAut (Projectivization (fullGroup O))) j,
+      Direct (Recognition.Derived O).subtype a) :
+    derivedSeries (Factors.Out (Projectivization (fullGroup O))) (j+3) = ⊥ := by
+  letI := Implementer.finiteLinear K V
+  obtain ⟨p,hp⟩ := CharP.exists K
+  letI := hp
+  letI := Fintype.ofFinite K
+  obtain ⟨_,prime,_⟩ := FiniteField.card K p
+  letI : Fact p.Prime := ⟨prime⟩
+  let T := Recognition.Derived O
+  have linear := step (n := j) (by_closed T ⊤) direct (fun _ _ => linear_commutator p)
+  have isometry := step (n := j+1) (by_closed T (fullGroup O)) linear (fun _ _ => polar_step O room)
+  exact below_inner (j+2) isometry le_rfl
+
 theorem classical_series :
     derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -53,11 +69,6 @@ theorem classical_series :
     · exact m
     have u := m.comp (dual_by_form O.B ((Recognition.inside O).trans inf_le_left))
     rwa [mul_one] at u
-  have linear := step (n := 0) (by_closed T ⊤) direct (fun _ _ => linear_commutator p)
-  have isometry := step (n := 1) (by_closed T (fullGroup O)) linear (fun _ _ => polar_step O hi)
-  exact below_inner 2 isometry le_rfl
-
-theorem classical_solvable : IsSolvable (Factors.Out (Projectivization J)) :=
-  ⟨3,classical_series r hi⟩
+  exact polar_series O (by omega) direct
 
 end QIso.Supplement.Outer

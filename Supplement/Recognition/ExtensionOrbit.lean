@@ -1,11 +1,13 @@
 import Supplement.Recognition.Frames
+import Supplement.Simplicity.Transport
 
 /-!
 # The orbit of the next singular vector
 
-Two singular extensions of the same subspace are connected by
-at most two rank-one changes. A nonzero pairing with both vectors
-can be prescribed without dividing by two.
+An isometry fixing the old subspace need not lie in the derived
+group. Instead use translations that fix this subspace pointwise.
+One extra direction fits in dimension seven, or two in dimension
+nine, including equal projective directions modulo that subspace.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -16,22 +18,8 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W : Submodule K V} {x y : V}
 
-variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
-include hi in
-theorem move_across (d : finrank K W ≤ 2) (a : Extends O W x)
-    (b : Extends O W y) (e : O.B y x ≠ 0) :
-    ∃ g : Derived O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
-  have neq : O.B y x ≠ O.B x x := by rwa [a.good.1]
-  obtain ⟨g,h,t,k,s⟩ := move O (b.good.1.trans a.good.1.symm)
-    (b.good.2.trans a.good.2.symm) neq
-  have z : x - y ≠ 0 := sub_ne_zero.mpr (fun p => neq (by rw [p]))
-  have c : finrank K (W ⊔ K ∙ x : Submodule K V) ≤ 3 := (grow W x).trans (by omega)
-  obtain ⟨u,r⟩ := cancel_line O hi ⟨g,h⟩ c z s
-  exact ⟨u,fun w m => (r w (Submodule.mem_sup_left m)).trans
-    (k w ((b.orth _ m).trans (a.orth _ m).symm)),
-    (r x (Submodule.mem_sup_right (mem_span_singleton_self x))).trans t⟩
+variable [Finite V]
 
-omit [Finite K] in
 theorem common_partner (O : Model K V) (a : x ∉ W) (b : y ∉ W) :
     ∃ v ∈ perp O.B W, O.B v x = 1 ∧ O.B v y ≠ 0 := by
   have one (z : V) (e : z ∉ W) : ∃ v ∈ perp O.B W, O.B v z = 1 := by
@@ -50,21 +38,13 @@ theorem common_partner (O : Model K V) (a : x ∉ W) (b : y ∉ W) :
       by rw [O.B.scale_left,m,q,mul_one]; exact inv_ne_zero l⟩
   exact ⟨v,h,p,e⟩
 
-include hi in
-theorem move_extension (d : finrank K W ≤ 2) (a : Extends O W x) (b : Extends O W y) :
+theorem move_extension [Finite K] (room : 7 ≤ finrank K V)
+    (d : finrank K W ≤ 1 ∨ 9 ≤ finrank K V ∧ finrank K W ≤ 2)
+    (a : Extends O W x) (b : Extends O W y) :
     ∃ g : Derived O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
-  by_cases e : O.B y x = 0
-  · obtain ⟨v,k,u,r⟩ := common_partner O a.out b.out
-    obtain ⟨c,s,p,q⟩ := O.adjust a.good.1 a.good.2 u
-    have ex : Extends O W (v+c•x) :=
-      ⟨fun m => one_ne_zero (s.symm.trans (O.B.flip_zero (a.orth _ m))),⟨p,q⟩,
-        (perp O.B W).add_mem k ((perp O.B W).smul_mem _ a.orth)⟩
-    have ne : O.B y (v+c•x) ≠ 0 := by
-      rw [O.B.add,O.B.scale,e,mul_zero,add_zero]
-      exact mt O.B.flip_zero r
-    obtain ⟨g,h,l⟩ := move_across hi d a ex (s.trans_ne one_ne_zero)
-    obtain ⟨f,t,i⟩ := move_across hi d ex b ne
-    exact ⟨f*g,fun w m => (congrArg f.val (h _ m)).trans (t w m),(congrArg f.val l).trans i⟩
-  exact move_across hi d a b e
+  obtain ⟨g,m,k,e⟩ := Simplicity.match_space room (Simplicity.room O (by omega))
+    a.out b.out (fun w t => (b.orth w t).trans (a.orth w t).symm)
+    (b.good.1.trans a.good.1.symm) (b.good.2.trans a.good.2.symm)
+  exact ⟨⟨g,Simplicity.contained O m⟩,k,e⟩
 
 end QIso.Supplement.Recognition

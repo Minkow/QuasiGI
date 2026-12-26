@@ -60,6 +60,6 @@ theorem separates [Finite K] [Finite V] (hi : 9 ≤ finrank K V) (r : Row K V J 
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   rcases present r with ⟨rfl,_⟩|⟨O,rfl,_⟩
   · exact linear_separated (by omega)
-  exact Isometry.separated O hi
+  exact Isometry.separated O (by omega)
 
 end QIso.Supplement.Recognition

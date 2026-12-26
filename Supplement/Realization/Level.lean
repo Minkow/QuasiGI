@@ -1,4 +1,5 @@
 import Supplement.Realization.Cone
+import Supplement.Recognition.Constraint
 
 /-!
 # Connecting a nonzero level of the pairing
@@ -34,15 +35,14 @@ theorem Level.nonempty (s : Singular O x) (n : x ≠ 0) : ∃ v, Level O x v := 
   have r : O.B x w ≠ 0 := fun g => one_ne_zero (t.symm.trans (O.B.flip_zero g))
   exact ⟨_,l.scale (O.B x w)⁻¹,by rw [O.B.scale,inv_mul_cancel₀ r]⟩
 
-variable [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
 include hi
 
 theorem level_aux {L U : Submodule K V} (d : finrank K L ≤ 3) (l : U ≤ L)
-    (n : x ∉ U) (m : x ∈ L) :
+    (n : x ∉ U) (m : x ∈ L) (p : Singular O x) :
     ∃ w, Level O x w ∧ w ∉ L ∧ w ∈ perp O.B U := by
   obtain ⟨f,u,e⟩ := functional n
-  obtain ⟨v,a,b,q,t⟩ := realize O hi L d 0 f
-  have s : Singular O v := ⟨b.trans (origin O).1,q.trans (origin O).2⟩
+  obtain ⟨v,a,s,t⟩ := realize_singular hi O d f m p (e.trans_ne one_ne_zero)
   have k : O.B x v ≠ 0 := fun h => one_ne_zero (((t x m).trans e).symm.trans (O.B.flip_zero h))
   refine ⟨_,⟨s.scale (O.B x v)⁻¹,by rw [O.B.scale,inv_mul_cancel₀ k]⟩,
     out_scale a (inv_ne_zero k),?_⟩
@@ -56,13 +56,13 @@ theorem level_connected {A : Type u} (g : V → A)
     let L := plane K i j ⊔ K ∙ x
     have dx : finrank K L ≤ 3 := (grow _ _).trans (by have := plane_size K i j; omega)
     obtain ⟨w,h,_,k⟩ := level_aux (O := O) hi dx le_sup_left d
-      (Submodule.mem_sup_right (mem_span_singleton_self _))
+      (Submodule.mem_sup_right (mem_span_singleton_self _)) s
     exact (step _ _ r h (O.B.flip_zero (k _ (plane_L K _ _)))).trans
       (step _ _ h t (k _ (plane_R K _ _)))
   let L := plane K y z ⊔ K ∙ x
   have d : finrank K L ≤ 3 := (grow _ _).trans (by have := plane_size K y z; omega)
   have mx : x ∈ L := Submodule.mem_sup_right (mem_span_singleton_self _)
-  obtain ⟨v,h,k,_⟩ := level_aux (O := O) hi d bot_le (by rwa [mem_bot]) mx
+  obtain ⟨v,h,k,_⟩ := level_aux (O := O) hi d bot_le (by rwa [mem_bot]) mx s
   have hy : v ∉ plane K x y := fun m => k (plane_le_of_both mx
     (Submodule.mem_sup_left (plane_L K _ _)) m)
   have hz : v ∉ plane K x z := fun m => k (plane_le_of_both mx

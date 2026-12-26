@@ -16,14 +16,14 @@ open Module Submodule Polar Isometry Recognition
 universe u v
 variable {K V W : Type v} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup W] [Module K W]
-  [Finite V] [Finite K] {O : Model K V} {hi : 9 ≤ finrank K V}
+  [Finite V] [Finite K] {O : Model K V} {hi : 7 ≤ finrank K V}
   {f : JoinMap (polar O hi) (polar O hi)} {x y z : V}
 
-theorem separates_vectors (hi : 9 ≤ finrank K V)
+theorem separates_vectors (hi : 7 ≤ finrank K V)
     (t : ∀ x, Vertex (polar O hi) x → O.B x z = 0) : z = 0 := by
   by_contra n
   obtain ⟨r,_,e⟩ := functional (K := K) (U := ⊥) (x := z) (by rwa [mem_bot])
-  obtain ⟨v,k,a,b,h⟩ := realize O hi (K ∙ z) ((size_line K _).trans (by decide)) 0 r
+  obtain ⟨v,k,a,b,h⟩ := realize_in O (K ∙ z) (by have := size_line K z; omega) 0 r
   have u : Vertex (polar O hi) v :=
     ⟨⟨a.trans (origin O).1,b.trans (origin O).2⟩,fun q => k (by rw [q]; exact Submodule.zero_mem _)⟩
   exact one_ne_zero (((h _ (mem_span_singleton_self _)).trans e).symm.trans (t v u))

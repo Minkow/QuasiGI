@@ -28,7 +28,7 @@ theorem polar_equivalence {O : Model K V} {D : Model L W}
   letI := has_points hi O
   letI := has_points hj D
   obtain ⟨f,h⟩ := (polar_least hi C p).compare (polar_least hj E p) (polar_sharp hj E p)
-  exact ⟨f,h,collinear hi hj h⟩
+  exact ⟨f,h,collinear (by omega) (by omega) h⟩
 
 theorem common_quotient {J : Subgroup (V ≃ₗ[K] V)} {A : Subgroup (W ≃ₗ[L] W)}
     {s t : Family} (r : Row K V J s) (q : Row L W A t)

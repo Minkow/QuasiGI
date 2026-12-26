@@ -40,7 +40,7 @@ theorem orbit (hi : 9 ≤ finrank K V) (h : ¬ Flat O) [Finite Z] [Finite X]
         (show f 0 * f 0 = f 0 * 1 by rw [←l,zero_add,mul_one])
       rw [u,Submodule.coe_zero,O.B.zero_left,l0]
       rfl
-    obtain ⟨g,a,b,e⟩ := reach P hi nz ⟨z.val,u,z.property⟩
+    obtain ⟨g,a,b,e⟩ := reach P (by omega) nz ⟨z.val,u,z.property⟩
     have norm (k : Derived O) (hk : k ∈ group P) : g*k*g⁻¹ ∈ group P := by
       obtain ⟨u,s⟩ := data P ⟨k,hk⟩
       exact ⟨_,conjugate P a b s⟩

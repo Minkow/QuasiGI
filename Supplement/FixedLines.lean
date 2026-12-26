@@ -1,12 +1,13 @@
 import Supplement.ClassicalPresentation
 import Supplement.ProjectiveLines
+import Supplement.Simplicity.Transport
 
 /-!
 # The common fixed points of a one-vector stabilizer
 
-A second vector outside the prescribed line is moved by a commutator.
-For a form we use one rank-one movement and cancel a conjugate which
-fixes both vectors. The linear case uses two shears.
+Choose a new vector with the same norm, quadratic value and pairing
+against the prescribed line. Transport by translations moves the
+second vector to it. The linear case uses two shears.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -22,44 +23,18 @@ def Separates (T : Subgroup (V ≃ₗ[K] V)) : Prop :=
 
 namespace Isometry
 
-theorem separated [Finite V] [Finite K] (O : Model K V) (high : 9 ≤ finrank K V) :
+theorem separated [Finite V] [Finite K] (O : Model K V) (high : 7 ≤ finrank K V) :
     Separates (⁅fullGroup O,fullGroup O⁆ : Subgroup _) := by
   intro x _ y ne
   let U := plane K x y
-  have ux : x ∈ U := Submodule.mem_sup_left (mem_span_singleton_self x)
   have uy : y ∈ U := Submodule.mem_sup_right (mem_span_singleton_self y)
-  let L : Submodule K V := K ∙ x
-  obtain ⟨f,fx,fy⟩ := LinearMap.exists_extend_of_notMem ((O.B.right y).comp L.subtype)
-    ne (O.B y y + 1)
-  obtain ⟨w,nw,b,q,t⟩ := realize O high U ((plane_size K x y).trans (by decide)) y f
-  have ny : O.B w y ≠ O.B y y := by rw [t y uy,fy]; simp
-  obtain ⟨r,hr,hit,fix,small⟩ := move O b q ny
-  have hx := fix x ((t x ux).trans (DFunLike.congr_fun fx ⟨x,mem_span_singleton_self _⟩))
-  obtain ⟨e,he,m,_⟩ := relocate_two O high (U := U)
-    (by have : finrank K U ≤ 2 := plane_size K _ _; omega) (y-w) 0
-  let a : fullGroup O := ⟨e,he⟩
-  let d : fullGroup O := ⟨r,hr⟩
-  let c := a*d*a⁻¹
-  have p : ∀ z, delta c.val z ∈ perp O.B U := by
-    apply plane_image (g := d) (u := y-w) (v := 0)
-      (fun z => Submodule.mem_sup_left (small z)) a m
-    rw [map_zero]
-    exact Submodule.zero_mem _
-  have stationary (z : V) (hz : z ∈ U) : c.val.symm z = z := by
-    apply c.val.symm_apply_eq.mpr
-    exact (fixed_of_orth c.property z (fun v => p v z hz)).symm
-  have eq : ⁅r,e⁆ = r*c.val⁻¹ := by
-    change ⁅r,e⁆ = r*(e*r*e⁻¹)⁻¹
-    rw [commutatorElement_def]
-    group
-  refine ⟨_,Subgroup.commutator_mem_commutator hr he,?_,?_⟩
-  · rw [eq]
-    change r (c.val.symm x) = x
-    rw [stationary x ux,hx]
-  rw [eq]
-  change r (c.val.symm y) ≠ y
-  rw [stationary y uy,hit]
-  exact fun h => nw (h.symm ▸ uy)
+  obtain ⟨w,n,b,q,t⟩ := realize_in O U
+    (by have : finrank K U ≤ 2 := plane_size K _ _; omega) y (O.B.right y)
+  obtain ⟨g,m,a,h⟩ := Simplicity.independent high
+    (Simplicity.room O (by have := size_line K x; omega)) ne n
+    (fun w v => t _ (Submodule.mem_sup_left v)) b q
+  exact ⟨g,Simplicity.contained O m,a _ (mem_span_singleton_self _),
+    fun e => n ((h.symm.trans e).symm ▸ uy)⟩
 
 end Isometry
 

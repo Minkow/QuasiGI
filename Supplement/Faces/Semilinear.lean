@@ -1,0 +1,78 @@
+import Supplement.Faces.Count
+import Supplement.Realization.Conclusion
+import Supplement.Outer.Duality
+import Supplement.IsometryPerfect
+
+/-!
+# The subgroup of semilinear automorphisms has index at most three
+
+Two twists of the point action are equivalent only if their
+relative automorphism is semilinear. The subgroup need not be
+normal.
+-/
+noncomputable section
+set_option autoImplicit false
+open scoped Classical
+namespace QIso.Supplement.Faces
+open Module Submodule Polar Isometry Recognition
+universe u v w
+variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
+  {O : Model K V} {U W L : Submodule K V} {x y z r : V}
+
+open Outer
+abbrev Aut (O : Model K V) := MulAut (Projectivization (fullGroup O))
+variable [Finite V] [Finite K]
+
+def semi (O : Model K V) : Subgroup (Aut O) := by
+  letI := Implementer.finiteLinear K V
+  let T := Recognition.Derived O
+  have c := direct_closed T.subtype
+  exact { carrier := {a | Direct T.subtype a}
+          one_mem' := c.one
+          mul_mem' := c.mul
+          inv_mem' := c.inv }
+
+variable (hi : 7 ≤ finrank K V)
+
+abbrev twist (hi : 7 ≤ finrank K V) (O : Model K V) (a : Aut O) :=
+  centralCover (Isometry.separated O hi) a
+
+include hi
+
+theorem relative (a b : Aut O) (e : Equiv.Perm (PolarPoint O))
+    (m : Matches (polarAction (twist hi O a)) (polarAction (twist hi O b)) e) :
+    b⁻¹*a ∈ semi O := by
+  let D := twist hi O (b⁻¹*a)
+  let E := twist hi O 1
+  let A := twist hi O a
+  let B := twist hi O b
+  have u : Matches (polarAction D) (polarAction E) e := by
+    intro t X
+    obtain ⟨g,rfl⟩ := D.onto t
+    obtain ⟨f,h⟩ := E.onto (D.π g)
+    have k : B.π f = A.π g := by
+      change QuotientGroup.mk f = b⁻¹ (a (QuotientGroup.mk g)) at h
+      change b (QuotientGroup.mk f) = a (QuotientGroup.mk g)
+      rw [h,MulAut.apply_inv_self]
+    have l := m (A.π g) X
+    unfold polarAction at l ⊢
+    rw [A.act_eq,←k,B.act_eq] at l
+    rw [D.act_eq,←h,E.act_eq]
+    exact l
+  obtain ⟨_,h⟩ := Realization.polar_induces hi O (b⁻¹*a) e u
+  exact h.lift (Isometry.perfect O hi)
+
+theorem index (O : Model K V) : (semi O).index ≤ 3 := by
+  letI := Implementer.finiteLinear K V
+  obtain ⟨p,hp⟩ := CharP.exists K
+  letI := hp
+  letI := Fintype.ofFinite K
+  obtain ⟨_,prime,_⟩ := FiniteField.card K p
+  letI : Fact p.Prime := ⟨prime⟩
+  choose f h using (QuotientGroup.mk_surjective (s := semi O))
+  rw [Subgroup.index_eq_card]
+  apply count hi (twist hi O 1) (fun i => twist hi O (f i)) p
+  rintro i j ⟨e,m⟩
+  exact (h i).symm.trans ((QuotientGroup.eq.mpr (relative hi _ _ e m)).symm.trans (h j))
+
+end QIso.Supplement.Faces

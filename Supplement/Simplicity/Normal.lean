@@ -13,13 +13,31 @@ open scoped Classical
 namespace QIso.Supplement.Simplicity
 open Module Submodule Subgroup Recognition Isometry PolarPair
 open Polar hiding step
-universe v w
+universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
 variable [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
   (N : Subgroup (group O)) [N.Normal]
 include hi
+
+theorem walk {G : Type u} [Group G] (C : Cover (group O) G)
+    {U W X Y : PolarPoint O} (k : U ≠ W) (e : X ≠ Y) :
+    ∃ Z : PolarPoint O, ∃ a b : G,
+      polarAction C a U = X ∧ polarAction C a W = Z ∧
+      polarAction C b U = Z ∧ polarAction C b W = Y := by
+  have both : ∃ Z : PolarPoint O, X ≠ Z ∧ Z ≠ Y ∧
+      (Orth U W ↔ Orth X Z) ∧ (Orth U W ↔ Orth Z Y) := by
+    by_cases l : Orth U W
+    · obtain ⟨Z,i,j,h,t⟩ := common_orthogonal hi X Y
+      exact ⟨Z,i,j.symm,iff_of_true l h,iff_of_true l t.flip⟩
+    obtain ⟨Z,i,j⟩ := common_opposite hi e
+    exact ⟨Z,nonorth_ne i,(nonorth_ne j).symm,iff_of_false l i,
+      iff_of_false l (fun h => j h.flip)⟩
+  obtain ⟨Z,i,j,h,t⟩ := both
+  obtain ⟨a,r,s⟩ := polar_pairs hi C k i h
+  obtain ⟨b,m,n⟩ := polar_pairs hi C k j t
+  exact ⟨Z,a,b,r,s,m,n⟩
 
 theorem transitive (nc : ¬ N ≤ Subgroup.center (group O)) (X Y : PolarPoint O) :
     ∃ g ∈ N, action O g X = Y := by
@@ -30,26 +48,22 @@ theorem transitive (nc : ¬ N ≤ Subgroup.center (group O)) (X Y : PolarPoint O
   obtain ⟨U,v⟩ := not_forall.mp moved
   let W := action O a U
   have k : U ≠ W := Ne.symm v
-  have send (B C : PolarPoint O) (d : B ≠ C) (p : Orth U W ↔ Orth B C) :
-      ∃ g ∈ N, action O g B = C := by
-    obtain ⟨g,b,c⟩ := polar_pairs hi (identity O) k d p
-    refine ⟨g*a*g⁻¹,Subgroup.Normal.conj_mem inferInstance _ m g,?_⟩
-    change action O g U = B at b
-    rw [←b,map_mul,map_mul,map_inv,Equiv.Perm.mul_apply,Equiv.Perm.inv_apply_self,
+  obtain ⟨Z,g,f,r,s,t,u⟩ := walk hi (identity O) k e
+  have send (h : group O) :
+      action O (h*a*h⁻¹) (action O h U) = action O h W := by
+    rw [map_mul,map_mul,map_inv,Equiv.Perm.mul_apply,Equiv.Perm.inv_apply_self,
       Equiv.Perm.mul_apply]
-    exact c
-  have both : ∃ Z : PolarPoint O, X ≠ Z ∧ Y ≠ Z ∧
-      (Orth U W ↔ Orth X Z) ∧ (Orth U W ↔ Orth Y Z) := by
-    by_cases l : Orth U W
-    · obtain ⟨Z,i,j,h,t⟩ := common_orthogonal hi X Y
-      exact ⟨Z,i,j,iff_of_true l h,iff_of_true l t⟩
-    obtain ⟨Z,i,j⟩ := common_opposite hi e
-    exact ⟨Z,nonorth_ne i,nonorth_ne j,iff_of_false l i,iff_of_false l j⟩
-  obtain ⟨Z,i,j,h,t⟩ := both
-  obtain ⟨g,mg,eg⟩ := send X Z i h
-  obtain ⟨f,mf,ef⟩ := send Y Z j t
-  refine ⟨f⁻¹*g,N.mul_mem (N.inv_mem mf) mg,?_⟩
-  rw [map_mul,map_inv,Equiv.Perm.mul_apply,eg,←ef,Equiv.Perm.inv_apply_self]
+  have b := send g
+  have c := send f
+  change action O g U = X at r
+  change action O g W = Z at s
+  change action O f U = Z at t
+  change action O f W = Y at u
+  rw [r,s] at b
+  rw [t,u] at c
+  refine ⟨(f*a*f⁻¹)*(g*a*g⁻¹),N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ m f)
+    (Subgroup.Normal.conj_mem inferInstance _ m g),?_⟩
+  rw [map_mul,Equiv.Perm.mul_apply,b,c]
 
 theorem move_point (nc : ¬ N ≤ Subgroup.center (group O)) (s : Singular O x) (n : x ≠ 0)
     (u : Singular O y) (k : y ≠ 0) :

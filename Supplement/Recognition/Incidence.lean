@@ -42,8 +42,8 @@ theorem Collineation.symm {f : PolarPoint O ≃ PolarPoint D} (h : Collineation 
   rw [h,f.apply_symm_apply,f.apply_symm_apply]
 
 variable {C : Cover (Derived O) G} {E : Cover (Derived D) G} {f : PolarPoint O ≃ PolarPoint D}
-  [Finite K] [Finite V] (hi : 9 ≤ finrank K V)
-  [Finite L] [Finite W] (hj : 9 ≤ finrank L W)
+  [Finite K] [Finite V] (hi : 7 ≤ finrank K V)
+  [Finite L] [Finite W] (hj : 7 ≤ finrank L W)
 
 include hi hj in
 theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
@@ -82,11 +82,13 @@ theorem Collineation.between (h : Collineation f) (X Y Z : PolarPoint O) :
     exact b T
   exact fun b S a c => (h S Z).mpr (b _ ((h S X).mp a) ((h S Y).mp c))
 
-theorem ordinary_ne_polar (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p] [Finite G]
+omit hi hj in
+theorem ordinary_ne_polar (left : 9 ≤ finrank K V) (right : 9 ≤ finrank L W)
+    (p : ℕ) [Fact p.Prime] [CharP K p] [CharP L p] [Finite G]
     (B : Cover (Special K V) G) (E : Cover (Derived D) G) : False := by
   letI := ordinary_nonempty (by omega : 2 < finrank K V)
-  letI := has_points hj D
-  obtain ⟨e,m⟩ := (ordinary_least B p (by omega : 2 < finrank K V)).compare (polar_least hj E p) (polar_sharp hj E p)
-  exact polar_not_doubly hj E ((ordinary_doubly p (by omega : 2 < finrank K V) B).map m)
+  letI := has_points right D
+  obtain ⟨e,m⟩ := (ordinary_least B p (by omega : 2 < finrank K V)).compare (polar_least right E p) (polar_sharp right E p)
+  exact polar_not_doubly right E ((ordinary_doubly p (by omega : 2 < finrank K V) B).map m)
 
 end QIso.Supplement.Recognition

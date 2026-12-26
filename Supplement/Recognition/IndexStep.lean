@@ -30,7 +30,7 @@ theorem cancel_sizes {q r j n a b : ℕ} (p : 0 < q) (small : 2*r ≤ n) (d : j 
   rw [pow_succ,←mul_assoc] at e
   exact Nat.le_of_mul_le_mul_right e p
 
-variable [Finite V] [Finite K] (hi : 9 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : 7 ≤ finrank K V)
   {A : Subgroup (Derived O)}
 
 omit [Finite K] in
@@ -40,7 +40,7 @@ theorem dimension_lt (l : W ≤ U) (m : x ∈ U) (n : x ∉ W) : finrank K W < f
 
 include hi
 
-theorem big_orbit (s : Totally O U) (l : W ≤ U) (d : finrank K W ≤ 2)
+theorem big_orbit (s : Totally O U) (l : W ≤ U) (d : finrank K W ≤ 1 ∨ 9 ≤ finrank K V ∧ finrank K W ≤ 2)
     (m : x ∈ U) (n : x ∉ W) :
     Nat.card (perp O.B W) ≤ Nat.card (perp O.B U) +
       Nat.card (images (fixing (Derived O) W) x) * Nat.card K := by
@@ -54,7 +54,7 @@ theorem big_orbit (s : Totally O U) (l : W ≤ U) (d : finrank K W ≤ 2)
   exact ⟨⟨g,h⟩,e⟩
 
 theorem index_step (a : Preserves A U) (s : Totally O U) (l : W ≤ U)
-    (d : finrank K W ≤ 2) (m : x ∈ U) (n : x ∉ W) :
+    (d : finrank K W ≤ 1 ∨ 9 ≤ finrank K V ∧ finrank K W ≤ 2) (m : x ∈ U) (n : x ∉ W) :
     A.relIndex (fixing (Derived O) (W ⊔ K ∙ x)) *
       Nat.card K ^ (finrank K V - finrank K U - finrank K W - 1) ≤
         A.relIndex (fixing (Derived O) W) := by

@@ -103,7 +103,7 @@ theorem common_opposite {X Y : PolarPoint O} (n : X ≠ Y) :
     have k := Point.distinct n.symm
     rw [X.span_eq] at k
     rwa [plane,span_zero_singleton,bot_sup_eq]
-  obtain ⟨z,s,p,q,_⟩ := pivot hi a b O
+  obtain ⟨z,s,p,q,_⟩ := pivot (room O (by have := size_line K (0 : V); omega)) a b
   have nz : z ≠ 0 := fun e => zero_ne_one ((O.B.zero_left _).symm.trans (e ▸ p))
   let Z : PolarPoint O := Point.ofVec K nz s
   have m : z ∈ Z.line := Point.ofVec_mem K nz s

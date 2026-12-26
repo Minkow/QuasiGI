@@ -73,7 +73,7 @@ example {T X : Type v} [Group T] [Finite X] (c : ClassicalFrom 9 T)
     (ρ : T →* Equiv.Perm X) (k : Function.Injective ρ) :
     25 ≤ Nat.card X ∧ Factors.bits (MulAut T) ≤ Primitive.budget (Nat.card X) :=
   c.order ρ k
-example {T : Type v} [Group T] (h : ClassicalFrom 9 T) :
+example {T : Type v} [Group T] (h : ClassicalFrom 7 T) :
     IsSolvable (Factors.Out T) := h.solvable
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
@@ -130,7 +130,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
-    ¬ ClassicalFrom 9 G → IsSolvable (Factors.Out G) := a G
+    ¬ ClassicalFrom 7 G → IsSolvable (Factors.Out G) := a G
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 9 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
@@ -215,6 +215,13 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
     (hi : 9 ≤ Module.finrank K V) :
     derivedSeries (Factors.Out (Projectivization J)) 3 = ⊥ := Outer.classical_series r hi
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {J : Subgroup (V ≃ₗ[K] V)} (r : QIso.Supplement.Classical K V J)
+    (hi : 7 ≤ Module.finrank K V) :
+    derivedSeries (Factors.Out (Projectivization J)) 5 = ⊥ := Outer.classical_five r hi
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    (O : Polar.Model K V) (hi : 7 ≤ Module.finrank K V) :
+    (Faces.semi O).index ≤ 3 := Faces.index hi O
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : RepresentationInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
 example (p : ℕ) (old : NonalternatingInput.{v} p) : RepresentationInput.{v} p := old.restrict
@@ -451,7 +458,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Recognition.polar_minimal, `QIso.Supplement.Recognition.symmetry_bound,
     `QIso.Supplement.Recognition.derived_root, `QIso.Supplement.Recognition.flag_p,
     `QIso.Supplement.Recognition.after_one, `QIso.Supplement.Recognition.move_extension,
-    `QIso.Supplement.Recognition.index_step, `QIso.Supplement.Recognition.cancel_line,
+    `QIso.Supplement.Recognition.index_step, `QIso.Supplement.Simplicity.match_space,
     `QIso.Supplement.Recognition.ordinary_ne_polar,
     `QIso.Supplement.Recognition.orth_forward, `QIso.Supplement.Recognition.between_iff,
     `QIso.Supplement.Recognition.Collineation.field, `QIso.Supplement.Recognition.unit_count,
@@ -469,7 +476,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Realization.compatible_sum, `QIso.Supplement.Realization.Lifted.on_line,
     `QIso.Supplement.Realization.Lifted.field, `QIso.Supplement.Realization.level_connected,
     `QIso.Supplement.Realization.pairing_rule, `QIso.Supplement.Realization.extend_lift,
-    `QIso.Supplement.Realization.Implements.induces]
+    `QIso.Supplement.Realization.Implements.induces, `QIso.Supplement.Realization.rectangle_radical,
+    `QIso.Supplement.Recognition.realize_singular, `QIso.Supplement.Realization.polar_induces]
   inspect `QIso.Supplement.Realization.generators true realization
     (external ++ [`QIso.Supplement.MatrixAutomorphismInput, `QIso.Supplement.SimpleImage])
   let projective := recognition ++ realization ++ [`QIso.Supplement.recognize_rows,
@@ -570,7 +578,11 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
     `QIso.Supplement.AltAction.repeated, `QIso.Supplement.AltAction.Family.common,
     `QIso.Supplement.AltAction.Family.letters, `QIso.Supplement.AltAction.Via.commutator]
-  let classicalOut := [`QIso.Supplement.Simplicity.centralize, `QIso.Supplement.Simplicity.mixed,
+  let classicalOut := [`QIso.Supplement.Outer.classical_five, `QIso.Supplement.Faces.second,
+    `QIso.Supplement.Faces.index, `QIso.Supplement.Faces.relative, `QIso.Supplement.Faces.count,
+    `QIso.Supplement.Faces.Label.matches, `QIso.Supplement.Faces.coatom, `QIso.Supplement.Faces.two,
+    `QIso.Supplement.Faces.among_three, `QIso.Supplement.Faces.outside_pair,
+    `QIso.Supplement.Simplicity.centralize, `QIso.Supplement.Simplicity.mixed,
     `QIso.Supplement.Simplicity.seeing, `QIso.Supplement.Recognition.index_step,
     `QIso.Supplement.Outer.classical_series, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.Outer.direct_series, `QIso.Supplement.Outer.field_comm,
@@ -648,7 +660,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.FullDegree.central_commutator, `QIso.Supplement.FullDegree.dual,
     `QIso.Supplement.FullDegree.reach, `QIso.Supplement.FullDegree.class_two,
     `QIso.Supplement.FullDegree.exists_param, `QIso.Supplement.Index.Isometric.count_chart,
-    `QIso.Supplement.FullDegree.binary_shell, `QIso.Supplement.Recognition.mimic_steps,
+    `QIso.Supplement.FullDegree.binary_shell, `QIso.Supplement.Simplicity.independent,
     `QIso.Supplement.PolarIndex.pair,
     `QIso.Supplement.Index.Columns.return_pivot, `QIso.Supplement.Index.Cross.lift_row, `QIso.Supplement.Index.Isometric.Axes.paired,
     `QIso.Supplement.Index.Isometric.Axes.central, `QIso.Supplement.Index.double_bound,
@@ -878,7 +890,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS uniform small-dimensional order proof, generation in dimensions three through six, residual hypotheses, primitive and projective laws, search, verification and color ranks, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS pointwise subspace transport, outer groups from dimension seven, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -949,6 +961,8 @@ run_cmd do
 #print axioms QIso.Supplement.LinearImage.model
 #print axioms QIso.Supplement.AltAction.pair
 #print axioms QIso.Supplement.AltAction.solvable
+#print axioms QIso.Supplement.Faces.index
+#print axioms QIso.Supplement.Outer.classical_five
 #print axioms QIso.Supplement.Outer.classical_series
 #print axioms QIso.Supplement.SmallPolar.pair
 #print axioms QIso.Supplement.PairInput.full

@@ -33,7 +33,7 @@ theorem singular_span [Finite K] [Finite V] (O : Model K V) (hi : 5 ≤ finrank 
   exact ⟨v+(P.v+a•P.u),P.v,a•P.u,⟨b.trans (origin O).1,t.trans (origin O).2⟩,
     ⟨P.vv,P.qv⟩,s.scale a,(add_sub_cancel_right _ _).symm⟩
 
-theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 9 ≤ finrank K V) :
+theorem polar_spans [Finite K] [Finite V] (O : Model K V) (hi : 7 ≤ finrank K V) :
     Spanning (polar O hi) := singular_span O (by omega)
 
 variable {S : Cone K V} {T : Cone K W} {f : JoinMap S T}

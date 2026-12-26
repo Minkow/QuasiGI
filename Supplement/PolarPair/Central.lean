@@ -24,19 +24,17 @@ variable {n : ℕ} {C : Chart O n} {i j : Fin n}
 variable {m : 3 ≤ n}
 
 namespace Packet
-variable (B : Packet C m)
-local notation "j₂" => site m 2
-local notation "L" => E C j₂
-local notation "R" => F C j₂
 
-variable [Finite V] (l : ContainsLinear C H) (h : B.matrix ∈ H)
-include B l h
-
-theorem stored (sub : H ≤ fullGroup O) (b : FullDegree.Flat O) : HasLong H O R B.d := by
+theorem stored_at [Finite V] (B : Packet C i) (h : B.matrix ∈ H)
+    (b : FullDegree.Flat O)
+    (x : ∀ {j}, i ≠ j → Roots H O (E C i) (E C j))
+    (z : ∀ {j}, i ≠ j → Roots H O (F C i) (F C j)) :
+    HasLong H O (F C i) B.d := by
   rcases B.branch with ⟨_,_,_,_,t,_⟩|⟨j,r,u,v,a,e⟩
   · exact (t (b _)).elim
-  have pos := B.positive l h sub (low_away (m := m) 2 r) 1
-  have neg := B.negative l h sub (low_away (m := m) 2 r) 1
+  have ne : i ≠ j := fun k => r.ne (congrArg Fin.val k)
+  have pos := x ne 1
+  have neg := z ne 1
   rw [one_smul] at neg pos
   have s := B.fst
   have t := B.snd
@@ -46,42 +44,56 @@ theorem stored (sub : H ≤ fullGroup O) (b : FullDegree.Flat O) : HasLong H O R
   have r : B.r ∈ H := (H.mul_mem_cancel_left m).mp
     ((H.mul_mem_cancel_right (H.inv_mem m)).mp h)
   obtain ⟨g,k,p⟩ := neg
-  obtain ⟨f,_,w⟩ := B.seed.good.realize (singF C j₂)
+  obtain ⟨f,_,w⟩ := B.seed.good.realize (singF C i)
   have z := w.slide.mul p.slide (singF C _) (O.B.zero_right _) (FF C _ _)
   rw [zero_add,O.B.zero_left,mul_zero,add_zero,add_zero] at z
   have e : B.r = f*g := LinearEquiv.ext (fun i => (t i).trans (z i).symm)
   rw [e] at r
   exact ⟨f,(H.mul_mem_cancel_right k).mp r,w⟩
 
-theorem gets_central (sub : H ≤ fullGroup O) : HasLong H O (E C (site m 0)) B.d := by
-  have d := apart m (by decide : (0 : Fin 3) ≠ 2)
-  by_cases b : FullDegree.Flat O
-  · obtain ⟨g,t,p⟩ := to_other d (B.positive l h sub d) (B.negative l h sub d)
-    have u := (B.stored l h sub b).conj (H.inv_mem t) (sub (H.inv_mem t))
-    rwa [show g⁻¹ R = E C (site m 0) from g.symm_apply_eq.mpr p.symm] at u
-  obtain ⟨a,r⟩ := FullDegree.coefficient B.seed.good b
-  have t := l.positive d 1
-  rw [one_smul] at t
-  obtain ⟨g,mg,k⟩ := t
-  obtain ⟨j,mj,p⟩ := B.positive l h sub d a
-  refine ⟨⁅g,j⁆,?_,FullDegree.scalar_formula (singE C _) (by rw [EF,if_neg d])
-    (by rw [O.B.scale,EE,mul_zero]) k.slide p.slide ?_ r⟩
-  · rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem mg mj) (H.inv_mem mg)) (H.inv_mem mj)
+theorem central_at (ne : j ≠ i) (l : ContainsLinear C H)
+    (p : E C i ∈ growth H (singE C j)) (b : ¬ FullDegree.Flat O) {t : K}
+    (m : Admits O t) : HasLong H O (E C j) t := by
+  obtain ⟨a,r⟩ := FullDegree.coefficient m b
+  have f := l.positive ne 1
+  rw [one_smul] at f
+  obtain ⟨g,mg,k⟩ := f
+  obtain ⟨w,mw,_,q⟩ := p.2 a
+  refine ⟨_,closed mg mw,FullDegree.scalar_formula (singE C _) (by rw [EF,if_neg ne])
+    (by rw [O.B.scale,EE,mul_zero]) k.slide q ?_ r⟩
   rw [O.B.scale,FE,if_pos rfl,mul_one]
 
-theorem points (sub : H ≤ fullGroup O) :
-    FullAt H O (E C (site m 0)) ∧ FullAt H O (F C (site m 0)) := by
-  have p : FullAt H O (E C (site m 0)) :=
-    ⟨nzE _ _,singE _ _,seed_all B.seed (singE _ _) (l.scale_E (by omega) _)
-      (B.gets_central l h sub),B.grows l h sub⟩
-  refine ⟨p,?_⟩
-  obtain ⟨f,u,v,s⟩ := l.send_E (site m 0) j₂
-  have q := p.conj u v
-  rw [s] at q
-  have ne := apart m (by decide : (2 : Fin 3) ≠ 0)
-  obtain ⟨g,k,u⟩ := to_other ne (B.positive l h sub ne) (B.negative l h sub ne)
-  exact u ▸ q.conj k (sub k)
+def Edges (C : Chart O n) (H : Subgroup (V ≃ₗ[K] V)) : Prop :=
+  (∀ {i j}, i ≠ j → Roots H O (E C i) (E C j)) ∧
+  (∀ {i j}, i ≠ j → Roots H O (F C i) (F C j))
+
+theorem Edges.opposite (e : Edges C H) (ne : i ≠ j) (l : ContainsLinear C H) :
+    ∃ g ∈ H, g (E C j) = F C j := by
+  obtain ⟨f,t,_,s⟩ := l.send_E j i
+  obtain ⟨g,m,u⟩ := to_other ne (e.1 ne) (e.2 ne)
+  exact ⟨g*f,H.mul_mem m t,show g (f (E C j)) = F C j by rw [s,u]⟩
+
+variable [Finite V] (B : Packet C i) (l : ContainsLinear C H) (h : B.matrix ∈ H)
+include B l h
+
+theorem gets_central (sub : H ≤ fullGroup O) (d : j ≠ i) (e : Edges C H) :
+    HasLong H O (E C j) B.d := by
+  by_cases b : FullDegree.Flat O
+  · obtain ⟨g,t,p⟩ := to_other d (e.1 d) (e.2 d)
+    have u := (B.stored_at h b e.1 e.2).conj (H.inv_mem t) (sub (H.inv_mem t))
+    rwa [show g⁻¹ (F C i) = E C j from g.symm_apply_eq.mpr p.symm] at u
+  exact central_at d l ((e.1 d).grows _ (EE _ _ _)) b B.seed.good
+
+theorem full (sub : H ≤ fullGroup O) (r : j.val < i.val) (e : Edges C H) :
+    FullAt H O (E C j) := by
+  have d : j ≠ i := fun h => r.ne (congrArg Fin.val h)
+  have a (k : Fin n) : E C k ∈ growth H (singE C j) := by
+    by_cases eq : j = k
+    · subst k
+      exact own _ _
+    exact (e.1 eq).grows _ (EE _ _ _)
+  exact ⟨nzE _ _,singE _ _,seed_all B.seed (singE _ _) (l.scale_E (by omega) _)
+      (B.gets_central l h sub d e),B.at_point l h r a⟩
 
 end Packet
 

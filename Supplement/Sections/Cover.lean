@@ -1,5 +1,5 @@
 import Supplement.Sections.Profile
-import Supplement.Threshold.Residual
+import Supplement.Threshold.Input
 
 /-!
 # Alternative hypotheses using ordinary group orders and sections
@@ -20,7 +20,7 @@ def SectionCover : Prop :=
 
 def AutCover : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T → ¬ ClassicalFrom 7 T →
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
       Profile T (Nat.card (MulAut T)) 2
 
 theorem SectionCover.order (a : SectionCover.{v}) (p : PairInput.{v}) :
@@ -30,7 +30,7 @@ theorem SectionCover.order (a : SectionCover.{v}) (p : PairInput.{v}) :
   have c : ¬ ClassicalFrom 7 T := fun s => cl (s.weaken (Nat.zero_le _))
   exact (a T na alt cl).square.of_bound (Index.aut_pair (p T na alt sl c))
 
-theorem AutCover.residual (a : AutCover.{v}) : ResidualTest.{v} :=
-  fun T _ _ _ na alt sl cl => (a T na alt sl cl).test
+theorem AutCover.residual (a : AutCover.{v}) : SimpleOrderInput.{v} :=
+  fun T _ _ _ na alt cl => (a T na alt cl).test
 
 end QIso.Supplement

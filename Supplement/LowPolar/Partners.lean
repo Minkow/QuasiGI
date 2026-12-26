@@ -1,4 +1,7 @@
 import Supplement.LowPolar.RankOne
+import Supplement.RankOne.Plane
+import Supplement.RankOne.Generators
+import Supplement.SmallRank.Four
 
 /-!
 # Two partners for one singular vector
@@ -58,39 +61,37 @@ theorem scalar_partner (P : Pair O) {a : K} (n : a ≠ 0) (s : Admissible O a) :
   change P.v ≠ P.v + a • P.u
   exact fun e => (smul_ne_zero n (pair_nz P).1) (add_eq_left.mp e.symm)
 
-omit [Finite K] [Finite V] in
-theorem split_partner (P : Pair O) (t : SplitCase O) : Partners O := by
-  rcases t with ⟨c,h⟩|t
-  · have r : ¬ O.s.Skew := fun l => h (l.identity c)
-    unfold Parabolic.Shape.Skew at r
-    push_neg at r
-    obtain ⟨a,p⟩ := r
-    exact scalar_partner P p ⟨by rw [map_add,O.s.star_star,add_comm],
-      fun m => (h ((O.extra m).1.identity c)).elim⟩
-  have s := O.vanishes (t (P.v + (1 : K) • P.u))
-  exact scalar_partner P one_ne_zero
-    ((admissible_iff (O := O) ⟨P.uu,P.qu⟩ ⟨P.vv,P.qv⟩ P.vu 1).mp s)
-
 variable [Finite T] [IsSimpleGroup T]
 
-theorem split_two (d : finrank K V = 2) (s : SplitCase O)
-    (e : T ≃* Projectivization (fullGroup O)) : Threshold.Square T := by
+theorem split_two (d : finrank K V = 2) (s : SplitCase O) (large : 16 < Nat.card K)
+    (e : T ≃* Projectivization (fullGroup O)) : Threshold.Test T := by
   obtain ⟨C⟩ := full_chart s 1 (by omega)
-  let P : Pair O := ⟨PolarPair.E C 0,PolarPair.F C 0,(PolarPair.singE C 0).1,
-    (PolarPair.singF C 0).1,by rw [PolarPair.FE,if_pos rfl],
-    (PolarPair.singE C 0).2,(PolarPair.singF C 0).2⟩
-  obtain ⟨P,Q,a,b⟩ := split_partner P s
-  exact near_square (by decide : 2 ≤ 3) (rank_one P Q a b e (by omega) (Or.inl (by omega)))
+  obtain ⟨_,p,l⟩ := RankOne.partner_parameter (SmallRank.planePair C 0) s
+  obtain ⟨P,Q,a,b⟩ := scalar_partner (SmallRank.planePair C 0) p l
+  exact (RankOne.plane C d s large e).test le_rfl
+    (rank_one P Q a b e d.ge (by omega) (by omega))
+
+theorem four_chart (C : Chart O 2) (dim : finrank K V = 4)
+    (large : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) : Threshold.Test T :=
+  (SmallRank.four C dim large e).test le_rfl (two_chart C e large (by rw [dim]; decide))
 
 theorem three_four (lo : 3 ≤ finrank K V) (hi : finrank K V ≤ 4)
-    (e : T ≃* Projectivization (fullGroup O)) : Threshold.Square T := by
-  by_cases k : finrank K V ≤ 3 ∨ ∀ x, O.s.σ x = x
-  · obtain ⟨P⟩ := PolarIndex.pair O lo
-    obtain ⟨P,Q,a,b⟩ := complement P lo
-    exact near_square (by decide : 2 ≤ 3) (rank_one P Q a b e hi k)
-  push_neg at k
-  obtain ⟨C⟩ := full_chart (O := O) (Or.inl k.2) 2 (by omega)
-  apply near_square (by decide : 2 ≤ 5)
-  exact two_chart C e (by rw [show finrank K V = 4 by omega]; decide)
+    (large : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) : Threshold.Test T := by
+  by_cases t : finrank K V = 4 ∧ Hyperbolic.Twisted O.s
+  · obtain ⟨A⟩ := full_chart (O := O) (Or.inl t.2) 2 (by omega)
+    exact four_chart A t.1 large e
+  obtain ⟨n,C,few,ani⟩ := PolarPair.maximal_chart O
+  have z := C.rank
+  by_cases h : n = 2
+  · subst n
+    exact four_chart C (by omega) large e
+  have y : n = 1 := by omega
+  subst n
+  have k := RankOne.generators C (by omega) few ani
+    (fun b => by have : finrank K V ≠ 4 := fun u => t ⟨u,b⟩; omega) large e
+  obtain ⟨P,Q,a,b⟩ := complement (SmallRank.planePair C 0) lo
+  apply k.test le_rfl (rank_one P Q a b e (by omega) hi ?_)
+  intro r
+  exact ⟨fun x => by_contradiction fun c => t ⟨r,x,c⟩,fun f => by have := ani.empty f; omega⟩
 
 end QIso.Supplement.LowPolar

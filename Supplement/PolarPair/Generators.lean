@@ -27,10 +27,15 @@ theorem pair_chart [Finite K] [Finite V]
     (ani : Anisotropic C) :
     ∃ a b : Recognition.Derived O, Subgroup.closure {a,b} = ⊤ := by
   letI := Fintype.ofFinite K
-  obtain ⟨B⟩ := packet C m hi few ani
+  obtain ⟨B⟩ := packet C (site m 2) (Or.inl hi)
+    (fun z => by change 2+1 < n; have := C.rank; omega) few ani
   apply criterion hi m B.reserved B.mem B.power
   intro H l h s
-  obtain ⟨x,y⟩ := B.points l h s
+  have e : Packet.Edges C H := ⟨B.positive l h s,B.negative l h s⟩
+  have x := B.full l h s (j := site m 0) (by change 0 < 2; decide) e
+  obtain ⟨g,t,u⟩ := e.opposite (apart m (by decide : (2 : Fin 3) ≠ 0)) l
+  have y := x.conj t (s t)
+  rw [u] at y
   exact ⟨_,_,by simp [FE],y,x⟩
 
 theorem derived_pair [Finite K] [Finite V]

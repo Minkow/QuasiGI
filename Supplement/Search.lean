@@ -7,9 +7,8 @@ import Supplement.Sections.Cover
 # From finite group inputs to the frozen search specification
 
 The projective law has no external parameters. For the primitive
-law we use an order bound only on the small classical groups and
-the remaining automorphism estimate. The two-generation input
-supplies the former bound.
+law the only assumption is the residual automorphism estimate,
+which excludes every classical model.
 The search also uses an almost simple order bound, from which we
 derive the primitive permutation alternative, and the residual
 outer-group assumption.
@@ -50,7 +49,7 @@ theorem of_full (size : Factors.PrimitiveSize.{v}) (two : Factors.PairGeneration
     (fun p _ => (rest p).restrict)
 
 theorem representations (h : Inputs.{v}) : Tensor.Problem.ClassicalFacts.{v,v,v} 40 where
-  primitive p _ := primitive_of_low p (LowAutInput.of_pairs h.pair) (h.nonalternating p)
+  primitive p _ := primitive_of_automorphisms p (h.nonalternating p)
   graphs p _ := projective_law p
 
 theorem laws (h : Inputs.{v}) : KnownBoard.Laws.{v} 40 :=

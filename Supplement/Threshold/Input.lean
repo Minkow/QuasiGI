@@ -6,8 +6,8 @@ import Quasigroup.PrimeBridgePull
 # Residual automorphism bound
 
 The quantitative hypothesis excludes every classical model and
-requires failure of the intrinsic test. It follows from the previous
-group-order input and two-generation.
+requires failure of the intrinsic test. The older order hypothesis
+and two-generation are one sufficient way to obtain it.
 A sufficient alternative concerns only abstract simple groups, with
 no quantifiers over representations or fields.
 -/

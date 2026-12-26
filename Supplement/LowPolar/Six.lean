@@ -1,4 +1,5 @@
 import Supplement.SmallRank.Product
+import Supplement.SmallRank.Split
 
 /-!
 # An order comparison with room for three generators
@@ -56,7 +57,7 @@ theorem basic_order (A : Chart O 2) (large : 4 < Nat.card K)
   omega
 
 theorem two_chart (A : Chart O 2) (e : T ≃* Projectivization (fullGroup O))
-    {k : ℕ} (h : finrank K V * (finrank K V + 1) * k ≤ 102) :
+    (s : 4 < Nat.card K) {k : ℕ} (h : finrank K V * (finrank K V + 1) * k ≤ 102) :
     ∃ t : T, Nat.card T ^ k ≤ Threshold.height t ^ 40 := by
   have z : Nat.card T ^ k ≤ Nat.card K ^ 51 := by
     have u := Nat.pow_le_pow_left (PolarIndex.order e) k
@@ -65,10 +66,6 @@ theorem two_chart (A : Chart O 2) (e : T ≃* Projectivization (fullGroup O))
     have r := Nat.pow_lt_pow_left l (by decide : 2 ≠ 0)
     rw [←pow_mul,←pow_mul] at r
     exact r.not_ge (u.trans (Nat.pow_le_pow_right Nat.card_pos h))
-  rcases le_or_gt (Nat.card K) 4 with s|s
-  · have b : 2^40 ≤ Threshold.height (1 : T) := le_max_left _ _
-    exact ⟨1,z.trans ((Nat.pow_le_pow_left s _).trans ((by decide : 4^51 ≤ (2^40)^40).trans
-      (Nat.pow_le_pow_left b _)))⟩
   obtain ⟨t,l⟩ := basic_order A s e
   have r : Nat.card K ^ 3 ≤ (32 * Threshold.height t)^2 := by
     rw [show (3 : ℕ) = 2+1 from rfl,pow_succ]
@@ -79,12 +76,8 @@ theorem two_chart (A : Chart O 2) (e : T ≃* Projectivization (fullGroup O))
   rw [show (51 : ℕ) = 3*17 from rfl,pow_mul,show (34 : ℕ) = 2*17 from rfl,pow_mul]
   exact Nat.pow_le_pow_left r _
 
-theorem size_six (h : finrank K V = 6) (e : T ≃* Projectivization (fullGroup O)) :
+theorem size_six (h : finrank K V = 6) (s : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) :
     ∃ t : T, Nat.card T ^ 3 ≤ Threshold.height t ^ 40 := by
-  rcases le_or_gt (Nat.card K) 4 with s|s
-  · have b : 2^40 ≤ Threshold.height (1 : T) := le_max_left _ _
-    exact ⟨1,(Nat.pow_le_pow_left (tiny_field h.le e s) _).trans
-      ((by decide : (2^42)^3 ≤ (2^40)^40).trans (Nat.pow_le_pow_left b _))⟩
   have d : ∃ t : T, Nat.card K ^ 2 ≤ 32 * Threshold.height t := by
     by_cases u : SplitCase O
     · obtain ⟨A⟩ := full_chart u 3 (by omega)
@@ -102,20 +95,12 @@ theorem size_six (h : finrank K V = 6) (e : T ≃* Projectivization (fullGroup O
   rw [←pow_mul,←pow_mul]
   exact Nat.pow_le_pow_right Nat.card_pos (by decide)
 
-theorem near_square {k : ℕ} (p : 2 ≤ k)
-    (s : ∃ t : T, Nat.card T ^ k ≤ Threshold.height t ^ 40) : Threshold.Square T := by
-  obtain ⟨t,l⟩ := s
-  refine ⟨t,le_of_not_gt (fun h => ?_)⟩
-  have u := Nat.pow_lt_pow_left h (by decide : 2 ≠ 0)
-  rw [←pow_mul] at u
-  exact u.not_ge ((Nat.pow_le_pow_right Nat.card_pos p).trans l)
-
 theorem five_six (lo : 5 ≤ finrank K V) (hi : finrank K V ≤ 6)
-    (e : T ≃* Projectivization (fullGroup O)) : Threshold.Square T := by
-  apply near_square (by decide : 2 ≤ 3)
+    (s : 4 < Nat.card K) (e : T ≃* Projectivization (fullGroup O)) : Threshold.Test T := by
+  apply (SmallRank.three lo s e).test (le_refl _)
   rcases hi.eq_or_lt with r|r
-  · exact size_six r e
+  · exact size_six r s e
   obtain ⟨A⟩ := PolarIndex.chart O 2 (by omega)
-  exact two_chart A e (by rw [show finrank K V = 5 by omega]; decide)
+  exact two_chart A e s (by rw [show finrank K V = 5 by omega]; decide)
 
 end QIso.Supplement.LowPolar

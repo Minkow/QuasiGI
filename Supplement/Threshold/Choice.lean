@@ -1,4 +1,4 @@
-import Supplement.Threshold.Residual
+import Supplement.Threshold.Input
 import Supplement.Normalizer.Index
 
 /-!
@@ -17,7 +17,7 @@ universe v
 open Diagonal Factors
 namespace Threshold
 theorem known_pair {T : Type v} [Group T]
-    (h : (∃ n, Alternating T n) ∨ SLImage T ∨ ClassicalFrom 7 T) :
+    (h : (∃ n, Alternating T n) ∨ SLImage T ∨ LargeClassical T) :
     ∃ x y : T, Subgroup.closure {x,y} = ⊤ := by
   rcases h with ⟨n,k,⟨e⟩⟩|c|c
   · exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
@@ -43,7 +43,7 @@ theorem large_of_aut
   rw [←pow_mul,←pow_succ] at l
   exact strict.not_ge (l.trans (Nat.pow_le_pow_right Nat.card_pos (by decide : 19*2+1 ≤ 40)))
 
-theorem choice (input : ResidualBound.{v} p) (q : Quasi G) (faith : Function.Injective ρ)
+theorem choice (input : AutOrderInput.{v} p) (q : Quasi G) (faith : Function.Injective ρ)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) (d : Dense ρ D)
     (dim : 40 ≤ finrank D V)
     (strict : Nat.card V ^ 40 < Nat.card (MulAut (G ⧸ center G)) * Nat.card Dˣ) :
@@ -52,9 +52,14 @@ theorem choice (input : ResidualBound.{v} p) (q : Quasi G) (faith : Function.Inj
   have fail : ¬ Test (G ⧸ center G) :=
     fun t => strict.not_ge (Test.bound faith lin d dim t)
   have known : (∃ n, Alternating (G ⧸ center G) n) ∨ SLImage (G ⧸ center G) ∨
-      ClassicalFrom 7 (G ⧸ center G) := by
-    by_contra! bad
-    exact strict.not_ge (input G D V ρ q faith lin d dim bad.1 bad.2.1 bad.2.2 fail)
+      LargeClassical (G ⧸ center G) := by
+    by_cases a : ∃ n, Alternating (G ⧸ center G) n
+    · exact Or.inl a
+    right
+    have c : ClassicalFrom 0 (G ⧸ center G) := by
+      by_contra r
+      exact strict.not_ge (input G D V ρ q faith lin d dim (fun n h => a ⟨n,h⟩) r fail)
+    exact (c.split (PrimeBridge.nonabelian q)).imp_right (fun h => h.resolve_right fail)
   have b := Index.aut_pair (known_pair known)
   have order := large_of_aut b strict
   apply alternatives_of q faith lin d (by omega) order
@@ -65,8 +70,7 @@ theorem choice (input : ResidualBound.{v} p) (q : Quasi G) (faith : Function.Inj
   rcases known with ⟨n,h⟩|h|h
   · exact (alt n h).elim
   · exact (allSL h).elim
-  exact (((h.weaken (Nat.zero_le _)).split b (PrimeBridge.nonabelian q)).elim allSL
-    (fun z => z.elim cl fail)).elim
+  exact (cl h).elim
 
 end Threshold
 end QIso.Supplement

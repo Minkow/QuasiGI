@@ -18,7 +18,7 @@ universe v
 open Clifford Tensor Tensor.Problem Tensor.Problem.NaturalAction
 universe u w
 
-theorem primitive_of_residual (p : ℕ) [Fact p.Prime] (input : ResidualBound.{v} p) :
+theorem primitive_of_automorphisms (p : ℕ) [Fact p.Prime] (input : AutOrderInput.{v} p) :
     PrimitiveLaw.{u,v,w} p 40 := by
   intro Q pos irr prim big
   letI : Nontrivial Q.X := finrank_pos_iff.mp pos
@@ -46,17 +46,8 @@ theorem primitive_of_residual (p : ℕ) [Fact p.Prime] (input : ResidualBound.{v
   let E : Embedded R := ⟨U,ρ,ι,inj,hit⟩
   exact ⟨⟨R,n,q,index⟩,constituent_of E q faith lin d (by change 35 < finrank D U; omega) a⟩
 
-theorem primitive_of_test (p : ℕ) [Fact p.Prime] (test : ResidualTest.{v}) :
+theorem primitive_of_test (p : ℕ) [Fact p.Prime] (test : SimpleOrderInput.{v}) :
     PrimitiveLaw.{u,v,w} p 40 :=
-  primitive_of_residual p (test.bound p)
-
-theorem primitive_of_low (p : ℕ) [Fact p.Prime] (low : LowAutInput.{v})
-    (input : AutOrderInput.{v} p) : PrimitiveLaw.{u,v,w} p 40 :=
-  primitive_of_residual p (input.residual low)
-
-theorem primitive_of_automorphisms (p : ℕ) [Fact p.Prime]
-    (two : Factors.PairGeneration.{v}) (input : AutOrderInput.{v} p) :
-    PrimitiveLaw.{u,v,w} p 40 :=
-  primitive_of_low p (LowAutInput.of_pairs (PairInput.of_full two)) input
+  primitive_of_automorphisms p (test.bound p)
 
 end QIso.Supplement

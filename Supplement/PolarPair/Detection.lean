@@ -5,7 +5,7 @@ import Supplement.PolarPair.Values
 
 For an anisotropic parameter a displacement with nonzero parameter
 coordinate cannot be singular. In the split case use the opposite
-endpoint of the fourth pair as a test vector.
+endpoint of the extra pair as a test vector.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -19,17 +19,17 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 open Trim
 variable {n : ℕ} {C : Chart O n} {i j : Fin n}
-variable {m : 3 ≤ n}
+variable {k : Fin n}
 
 namespace Packet
-variable (B : Packet C m)
-local notation "j₂" => site m 2
+variable (B : Packet C k)
+local notation "j₂" => k
 local notation "L" => E C j₂
 local notation "R" => F C j₂
 
 theorem tail_visible (a : ¬ Singular O B.v) (nz : B.f ≠ 0) :
     O.B L (B.matrix L) ≠ 0 ∧ O.B R (B.matrix R) ≠ 0 := by
-  have u := B.clear j₂ (by change 2 < 3; decide)
+  have u := B.clear j₂ le_rfl
   have d : O.B (B.a R) R ≠ 0 := by
     have e : O.B L R ≠ 0 := by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)
     rw [B.fst,step,O.B.flip_zero u.2.1,mul_zero,zero_smul,add_zero,O.B.add_left,O.B.add_left,
@@ -43,10 +43,10 @@ theorem tail_visible (a : ¬ Singular O B.v) (nz : B.f ≠ 0) :
   exact ⟨B.slide.detect_anisotropic B.iso s (singE C _) B.orth (B.unit.trans_ne one_ne_zero) n,
     B.slide.detect_anisotropic B.iso s (singF C _) B.orth d n⟩
 
-theorem split_visible {j : Fin n} (r : 3 ≤ j.val) (p : B.u = E C j) (q : B.v = F C j)
+theorem split_visible {j : Fin n} (r : k.val < j.val) (p : B.u = E C j) (q : B.v = F C j)
     (a : B.f = 0) :
     O.B (E C j) (B.matrix L) ≠ 0 ∧ O.B (F C j) (B.matrix R) ≠ 0 := by
-  have k := low_away (m := m) 2 r
+  have k : k ≠ j := fun h => r.ne (congrArg Fin.val h)
   have s : B.a R = R + (-O.s.η) • E C j := by
     rw [B.fst,step,p,a,EF,if_pos rfl,EF,if_neg k.symm,mul_zero,zero_smul,add_zero,zero_mul,
       zero_smul,add_zero]
@@ -67,11 +67,11 @@ theorem split_visible {j : Fin n} (r : 3 ≤ j.val) (p : B.u = E C j) (q : B.v =
   rw [B.slide.perp b,O.B.add,O.B.scale,FF,zero_add]
   exact mul_ne_zero (mul_ne_zero ((map_ne_zero O.s.σ).mpr (eta_ne O)) B.visible) z
 
-theorem hit : ∃ j : Fin n, 2 ≤ j.val ∧ O.B (E C j) (B.matrix L) ≠ 0 ∧
+theorem hit : ∃ j : Fin n, k.val ≤ j.val ∧ O.B (E C j) (B.matrix L) ≠ 0 ∧
     O.B (F C j) (B.matrix R) ≠ 0 := by
   rcases B.branch with ⟨_,_,_,_,a,b⟩ | ⟨j,r,p,q,a,_⟩
   · exact ⟨j₂,le_rfl,B.tail_visible a b⟩
-  exact ⟨j,by omega,B.split_visible r p q a⟩
+  exact ⟨j,r.le,B.split_visible r p q a⟩
 
 end Packet
 

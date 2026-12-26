@@ -1,5 +1,4 @@
-import Supplement.LowPolar.Fixed
-import Supplement.LowPolar.Six
+import Supplement.RankOne.Order
 
 /-!
 # The intrinsic order test from two distinct partners
@@ -58,22 +57,17 @@ theorem torus [Finite T] (P Q : Pair O) (u : P.u = Q.u) (v : P.v ≠ Q.v)
 
 theorem rank_one [Finite T] [IsSimpleGroup T] (P Q : Pair O) (u : P.u = Q.u)
     (v : P.v ≠ Q.v) (e : T ≃* Projectivization (fullGroup O))
-    (d : finrank K V ≤ 4) (r : finrank K V ≤ 3 ∨ ∀ x, O.s.σ x = x) :
-    ∃ t : T, Nat.card T ^ 3 ≤ Threshold.height t ^ 40 := by
+    (lo : 2 ≤ finrank K V) (hi : finrank K V ≤ 4)
+    (r : finrank K V = 4 → (∀ x, O.s.σ x = x) ∧ ¬ FullDegree.Flat O) :
+    ∃ t : T, Nat.card T ^ 4 ≤ Threshold.height t ^ 40 := by
   obtain ⟨t,z⟩ := torus P Q u v e
   have l : orderOf t ≤ Threshold.height t := le_trans (le_max_right _ _) (le_max_right _ _)
   have a : 2^40 ≤ Threshold.height t := le_max_left _ _
   have k : Nat.card (fixedUnits O.s)+1 ≤ 5*Threshold.height t := by omega
-  have b : Nat.card T ≤ (5*Threshold.height t)^12 := by
-    rcases r with p|p
-    · have y := triangular (d := 6) e ((Nat.mul_le_mul p (Nat.succ_le_succ p)).trans (by decide))
-      rw [show 12 = 2*6 from rfl,pow_mul]
-      exact y.trans (Nat.pow_le_pow_left ((field_square O.s).trans (Nat.pow_le_pow_left k _)) _)
-    have y := triangular (d := 12) e ((Nat.mul_le_mul d (Nat.succ_le_succ d)).trans (by decide))
-    exact y.trans (Nat.pow_le_pow_left ((field_size O.s p).trans k) _)
+  have b := (RankOne.nine P e lo hi r).trans (Nat.pow_le_pow_left k _)
   refine ⟨t,(Nat.pow_le_pow_left b _).trans ?_⟩
-  rw [←pow_mul,mul_pow,show (40 : ℕ) = 4+12*3 from rfl,pow_add]
-  exact Nat.mul_le_mul_right _ ((by decide : 5^(12*3) ≤ (2^40)^4).trans
+  rw [←pow_mul,mul_pow,show (40 : ℕ) = 4+9*4 from rfl,pow_add]
+  exact Nat.mul_le_mul_right _ ((by decide : 5^(9*4) ≤ (2^40)^4).trans
     (Nat.pow_le_pow_left a _))
 
 end QIso.Supplement.LowPolar

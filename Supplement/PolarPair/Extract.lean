@@ -26,7 +26,25 @@ theorem low_ne {j : Fin n} {k : Fin 3} (a : k.val < 2) (h : 2 ≤ j.val) : site 
   fun e => a.not_ge (h.trans_eq (congrArg Fin.val e).symm)
 
 namespace Packet
-variable (B : Packet C m)
+
+variable {i : Fin n}
+
+theorem at_point (B : Packet C i) (l : ContainsLinear C H) (h : B.matrix ∈ H)
+    (lt : j.val < i.val) (e : ∀ k, E C k ∈ growth H (singE C j)) :
+    ∀ w, O.B (E C j) w = 0 → w ∈ growth H (singE C j) := by
+  let U := growth H (singE C j)
+  have f (k : Fin n) (r : j ≠ k) : F C k ∈ U :=
+    (l.positive r).grows _ (by rw [EF,if_neg r])
+  apply perpendicular C j e f
+  have p := f i (fun h => lt.ne (congrArg Fin.val h))
+  obtain ⟨r,t⟩ := B.slide.read (e i) p B.unit B.cross B.visible
+    (fun _ b => grow_move b h B.iso (B.before lt).1)
+  have q := read_extra B.fst (e i) (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) p r
+  apply B.span U q
+  rw [B.fst.perp (B.clear i le_rfl).2.2.1] at t
+  exact (U.add_mem_iff_left (U.smul_mem _ (e i))).mp t
+
+variable (B : Packet C (site m 2))
 local notation "j₂" => site m 2
 local notation "L" => E C j₂
 local notation "R" => F C j₂
@@ -63,24 +81,6 @@ theorem negative (ne : i ≠ j) : Roots H O (F C i) (F C j) := by
   exact u.probe (l.positive (low_ne (m := m) (k := 1) (by decide) r).symm) (singF _ _) ((singE _ _).image B.iso)
     (s 0 (by decide)) (by rw [FE,if_neg (low_ne (m := m) (k := 0) (by decide) r)]) (FF _ _ _)
     (O.B.flip_zero (s 1 (by decide))) t sub
-
-theorem grows : ∀ w, O.B (E C (site m 0)) w = 0 → w ∈ growth H (singE C (site m 0)) := by
-  let U := growth H (singE C (site m 0))
-  have e (j : Fin n) : E C j ∈ U := by
-    by_cases eq : site m 0 = j
-    · subst j
-      exact own _ _
-    exact (B.positive l h sub eq).grows _ (EE _ _ _)
-  have f (j : Fin n) (r : site m 0 ≠ j) : F C j ∈ U :=
-    (l.positive r).grows _ (by rw [EF,if_neg r])
-  apply perpendicular C (site m 0) e f
-  have p := f j₂ (apart m (by decide))
-  obtain ⟨r,t⟩ := B.slide.read (e j₂) p B.unit B.cross B.visible
-    (fun _ b => grow_move b h B.iso (B.fix_E (by decide)))
-  have q := read_extra B.fst (e j₂) (by rw [EF,if_pos rfl]; exact neg_ne_zero.mpr (eta_ne O)) p r
-  apply B.span U q
-  rw [B.fst.perp (B.clear j₂ (by change 2 < 3; decide)).2.2.1] at t
-  exact (U.add_mem_iff_left (U.smul_mem _ (e j₂))).mp t
 
 end Packet
 

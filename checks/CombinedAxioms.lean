@@ -79,14 +79,20 @@ example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finit
     [AddCommGroup V] [Module K V] [Finite V] {J : Subgroup (V ≃ₗ[K] V)}
     (h : Module.finrank K V ≤ 6) (e : T ≃* Projectivization J)
     (c : Classical K V J) (na : Diagonal.Nonabelian T) :
-    SLImage T ∨ Threshold.Square T := LowPolar.low e c h na
+    SLImage T ∨ Threshold.Test T := LowPolar.low e c h na
+example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
+    (na : Diagonal.Nonabelian T) (h : Nat.card T ≤ 2^42) : Threshold.Test T :=
+  SmallRank.small_test na h
+example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
+    (c : ClassicalFrom 0 T) (na : Diagonal.Nonabelian T) :
+    SLImage T ∨ LargeClassical T ∨ Threshold.Test T := c.split na
 example {T : Type w} [Group T] [Nontrivial T] {G : Type v} [Group G] [Finite G]
     [IsSimpleGroup G] (H : Subgroup G) (f : H →* T) (p : Function.Surjective f) :
     Overlap.leastIndex T ≤ Overlap.leastIndex G :=
   Sections.Occurs.le ⟨H,f,p⟩
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (cover : SectionCover.{v}) : Inputs.{v} := Inputs.of_sections size two out cover
-example (a : AutCover.{v}) : ResidualTest.{v} := a.residual
+example (a : AutCover.{v}) : SimpleOrderInput.{v} := a.residual
 example (rest : SimpleOrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
       Threshold.Test T := rest T
@@ -98,9 +104,6 @@ example {T K V : Type v} [Group T] [Finite T] [Field K] [Finite K]
   SmallRank.joint_order A large e
 example {T : Type v} [Group T] [IsSimpleGroup T] (h : SLImage T) (na : Diagonal.Nonabelian T) :
     ClassicalFrom 0 T := h.classical na
-example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (h : ClassicalFrom 0 T)
-    (two : Factors.PairGeneration.{v}) (na : Diagonal.Nonabelian T) :
-    SLImage T ∨ LargeClassical T ∨ Threshold.Test T := h.reduce two na
 example {T K V : Type v} [Group T] [Finite T] [IsSimpleGroup T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {O : Polar.Model K V}
     (h : 7 ≤ Module.finrank K V) (d : Module.finrank K V ≤ 31)
@@ -145,13 +148,11 @@ example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (rest : ∀ p : ℕ, [Fact p.Prime] → AutOrderInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
 example (p : ℕ) [Fact p.Prime] (a : ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T],
-    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ SLImage T →
-    ¬ ClassicalFrom 7 T → ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
+    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
+    ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_test p a
-example (p : ℕ) [Fact p.Prime] (low : LowAutInput.{v}) (rest : AutOrderInput.{v} p) :
-    Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_low p low rest
-example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : AutOrderInput.{v} p) :
-    Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_automorphisms p two rest
+example (p : ℕ) [Fact p.Prime] (rest : AutOrderInput.{v} p) :
+    Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_automorphisms p rest
 example {T : Type v} [Group T] [Nontrivial T] :
     Threshold.Test T ↔ ∃ t : T, Nat.card (MulAut T) ≤
       (max (2^40) (max (Overlap.leastIndex T) (orderOf t))) ^ 40 := Iff.rfl
@@ -517,8 +518,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Rotation.unit_edge, `QIso.Supplement.SL.weights,
     `QIso.Supplement.PolarPair.Packet.positive,
     `QIso.Supplement.PolarPair.Packet.negative, `QIso.Supplement.PolarPair.Packet.gets_central,
-    `QIso.Supplement.PolarPair.Slide.read, `QIso.Supplement.PolarPair.Packet.points,
-    `QIso.Supplement.PolarPair.paired_parameters, `QIso.Supplement.PolarPair.Packet.stored,
+    `QIso.Supplement.PolarPair.Slide.read, `QIso.Supplement.PolarPair.Packet.full,
+    `QIso.Supplement.PolarPair.paired_parameters, `QIso.Supplement.PolarPair.Packet.stored_at,
     `QIso.Supplement.PolarPair.FullAt.escape, `QIso.Supplement.PolarPair.everywhere,
     `QIso.Supplement.PolarPair.criterion, `QIso.Supplement.PolarPair.by_points,
     `QIso.Supplement.PolarPair.FullAt.contains]
@@ -650,7 +651,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Index.line_lower, `QIso.Supplement.FullDegree.gain]
   inspect `QIso.Supplement.Sections.Profile.height true sectionData.tail (retired ++ external)
   inspect `QIso.Supplement.AutCover.residual true (sectionData ++ [
-    `QIso.Supplement.Sections.Profile.test, `QIso.Supplement.AutCover]) (retired ++ external)
+    `QIso.Supplement.Sections.Profile.test, `QIso.Supplement.AutCover, `QIso.Supplement.SimpleOrderInput])
+    (retired ++ external.erase `QIso.Supplement.SimpleOrderInput)
   inspect `QIso.Supplement.Inputs.of_sections true (sectionData ++ [`QIso.Supplement.SectionCover,
     `QIso.Supplement.SectionCover.order, `QIso.Supplement.Sections.Profile.square,
     `QIso.Supplement.Threshold.Square.of_bound, `QIso.Supplement.Index.aut_pair,
@@ -671,7 +673,23 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallRank.nonsplit, `QIso.Supplement.SmallRank.quadratic,
     `QIso.Supplement.SmallRank.short, `QIso.Supplement.LowPolar.index,
     `QIso.Supplement.LowPolar.size_six, `QIso.Supplement.LowPolar.full_chart,
-    `QIso.Supplement.LowPolar.twisted_null]
+    `QIso.Supplement.LowPolar.twisted_null,
+    `QIso.Supplement.SmallRank.small_test, `QIso.Supplement.SmallRank.forty_two,
+    `QIso.Supplement.SmallRank.grow, `QIso.Supplement.SmallRank.Generated.bound,
+    `QIso.Supplement.SmallRank.generates, `QIso.Supplement.SmallRank.reaches,
+    `QIso.Supplement.SmallRank.three, `QIso.Supplement.SmallRank.four,
+    `QIso.Supplement.SmallRank.around, `QIso.Supplement.SmallRank.translation,
+    `QIso.Supplement.SmallRank.slide, `QIso.Supplement.SmallRank.long,
+    `QIso.Supplement.SmallRank.positive, `QIso.Supplement.SmallRank.negative,
+    `QIso.Supplement.SmallRank.anisotropic_ready, `QIso.Supplement.SmallRank.separate,
+    `QIso.Supplement.RankOne.generators, `QIso.Supplement.RankOne.fills,
+    `QIso.Supplement.RankOne.plane, `QIso.Supplement.RankOne.all_long,
+    `QIso.Supplement.RankOne.nine, `QIso.Supplement.RankOne.counting,
+    `QIso.Supplement.RankOne.big_plane, `QIso.Supplement.RankOne.small_plane,
+    `QIso.Supplement.RankOne.det_one, `QIso.Supplement.RankOne.width_bound,
+    `QIso.Supplement.RankOne.width_one]
+  inspect `QIso.Supplement.LowPolar.low true lowPolar.tail
+    (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair, `QIso.Supplement.Index.aut_two])
   let polarOrders := lowPolar ++ [`QIso.Supplement.PolarIndex.medium, `QIso.Supplement.PolarIndex.direct,
     `QIso.Supplement.PolarIndex.order, `QIso.Supplement.PolarIndex.margin,
     `QIso.Supplement.PolarIndex.aut_margin, `QIso.Supplement.Index.polar_order,
@@ -679,12 +697,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Index.Isometric.lower, `QIso.Supplement.PolarIndex.null,
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
     `QIso.Supplement.Threshold.Square.of_bound]
-  inspect `QIso.Supplement.ClassicalFrom.reduce true polarOrders
-    (retired ++ [`QIso.Supplement.AutOrderInput, `QIso.Supplement.LinearOrderInput,
-      `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.RepresentationInput,
-      `QIso.Supplement.OrderInput, `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput])
+  inspect `QIso.Supplement.ClassicalFrom.split true (polarOrders ++ polarPairs) (retired ++ external)
   let current := descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
-    `QIso.Supplement.ResidualBound, `QIso.Supplement.Threshold.choice,
+    `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.Threshold.bounds, `QIso.Supplement.Threshold.repeated,
     `QIso.Supplement.Threshold.bound, `QIso.Supplement.Threshold.scalars,
     `QIso.Supplement.Threshold.ambient, `QIso.Supplement.Threshold.faithful,
@@ -697,6 +712,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Isometry.universal_support, `QIso.Supplement.Isometry.derived_count,
     `QIso.Supplement.Isometry.support_bound, `QIso.Supplement.Threshold.known_pair,
     `QIso.Supplement.Index.aut_pair, `QIso.Supplement.Threshold.large_of_aut,
+    `QIso.Supplement.LargeClassical.pair,
     `QIso.Supplement.ClassicalFrom.pair, `QIso.Supplement.AltAction.pair, `QIso.Supplement.SLImage.pair,
     `QIso.Supplement.constituent_of, `QIso.Supplement.Deletion.alt_copy,
     `QIso.Supplement.LargeClassical.representation, `QIso.Supplement.Alternating.large_deleted,
@@ -708,22 +724,16 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.small_index,
     `QIso.Supplement.primitive_of_classification, `QIso.Supplement.primitive_of_index,
     `QIso.Supplement.Implementer.classified, `QIso.Supplement.constituent]
-  let fromTest := current ++ [`QIso.Supplement.primitive_of_residual]
-  let noPairs := retired ++ previous ++ [`QIso.Supplement.Index.aut_two,
-    `QIso.Supplement.ClassicalFrom.reduce, `QIso.Supplement.LargeSection.rough,
-    `QIso.Supplement.PairInput.full, `QIso.Supplement.Threshold.Square.test]
-  inspect `QIso.Supplement.primitive_of_test true (fromTest ++ [
-    `QIso.Supplement.ResidualTest, `QIso.Supplement.ResidualTest.bound])
-    (noPairs ++ external ++ [`QIso.Supplement.LowAutInput])
-  let fromLow := fromTest ++ [`QIso.Supplement.AutOrderInput, `QIso.Supplement.LowAutInput,
-    `QIso.Supplement.LowAutInput.exclude, `QIso.Supplement.AutOrderInput.residual]
-  inspect `QIso.Supplement.primitive_of_low true fromLow
-    (noPairs ++ [`QIso.Supplement.PairInput, `QIso.Factors.PairGeneration,
-      `QIso.Supplement.ResidualTest, `QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
-  inspect `QIso.Supplement.primitive_of_automorphisms true fromLow
-    (retired ++ previous ++ [`QIso.Supplement.ComponentInput, `QIso.Supplement.OrderInput,
-      `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
-  let reduced := fromLow ++ [`QIso.Supplement.primitive_of_low, `QIso.Supplement.LowAutInput.of_pairs] ++
+  let noPairs := retired ++ previous ++ external ++ [`QIso.Supplement.Index.aut_two,
+    `QIso.Supplement.LargeSection.rough, `QIso.Supplement.PairInput.full,
+    `QIso.Supplement.Threshold.Square.test]
+  let allowed := noPairs.erase `QIso.Supplement.AutOrderInput
+  inspect `QIso.Supplement.primitive_of_automorphisms true current allowed
+  inspect `QIso.Supplement.primitive_of_test true (current ++ [
+    `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
+    `QIso.Supplement.SimpleOrderInput.bound])
+    (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
+  let reduced := current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.SLImage.solvable,
@@ -752,7 +762,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Colors.Tagged.answer]
   inspect `QIso.Supplement.Inputs.certified true (route ++ [
     `QIso.Supplement.Inputs.colored, `QIso.Supplement.Inputs.representations,
-    `QIso.Supplement.primitive_of_low, `QIso.Supplement.Threshold.choice,
+    `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.projective_law, `QIso.Supplement.recognize_rows,
     `QIso.Supplement.matrix_automorphisms,
     `QIso.Supplement.Colors.ordinary_correct, `QIso.Supplement.Colors.latin_correct,
@@ -826,14 +836,14 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Ranking.readSquare false (active ++ filtered) (hidden ++ omitRanks)
   inspect `QIso.Supplement.Inputs.finiteColors true (reduced ++ projective ++ compiled ++ arrays ++
     labels ++ [
-    `QIso.Supplement.primitive_of_low, `QIso.Supplement.Threshold.choice,
+    `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.projective_law, `QIso.Supplement.recognize_rows,
     `QIso.Supplement.matrix_automorphisms,
     `QIso.Supplement.Inputs.grids, `QIso.Supplement.Paper.bound_eq,
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS joint projective element orders, polar two-generation from dimension 7, two-coordinate recovery in all characteristics, polar simplicity from dimension 7, generation before the central quotient, simplicity of the projective matrix sections, order tests from sections, single residual test for the primitive law, unconditional centralizer descent, polar actions and outer groups from dimension 9 and intrinsic orders in every classical dimension, sharp normalizer threshold, projective scalar counts, all-rank linear orders, generation and outer groups, projective element orders, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
+  IO.println "PATHS PASS primitive law from one nonclassical order hypothesis, projective law without hypotheses, all classical order comparisons, polar generation, faithful actions, outer groups, linear degrees and orders, numerical reduction, classical orders, primitive reduction, alternating, linear and polar representations, linear and polar generation, outer groups, normalizer, recognition, realization, six search results, readers, array checks and stored color ranks"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -878,9 +888,8 @@ run_cmd do
 #print axioms QIso.Supplement.SL.pair
 #print axioms QIso.Supplement.ClassicalFrom.order
 #print axioms QIso.Supplement.ClassicalFrom.solvable
-#print axioms QIso.Supplement.ClassicalFrom.reduce
+#print axioms QIso.Supplement.ClassicalFrom.split
 #print axioms QIso.Supplement.primitive_of_test
-#print axioms QIso.Supplement.primitive_of_low
 #print axioms QIso.Supplement.primitive_of_automorphisms
 #print axioms QIso.Supplement.Threshold.height_bound
 #print axioms QIso.Supplement.Inputs.of_linear_order

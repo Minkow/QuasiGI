@@ -6,8 +6,8 @@ import Supplement.LowPolar.Ends
 /-!
 # Classical quotients below the natural-module threshold
 
-The comparison with the least index uses two-generation only
-where the automorphism group has not already been bounded directly.
+All generation estimates in the comparison are proved here.
+In particular, no assumption on abstract simple groups is used.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -26,11 +26,10 @@ theorem SLImage.classical (c : SLImage T) (na : Diagonal.Nonabelian T) :
     inferInstance,⊤,.linear,Nat.zero_le _,⟨e⟩⟩
 
 theorem ClassicalFrom.split (c : ClassicalFrom 0 T)
-    (b : Nat.card (MulAut T) ≤ Nat.card T ^ 2)
     (na : Diagonal.Nonabelian T) : SLImage T ∨ LargeClassical T ∨ Threshold.Test T := by
   obtain ⟨K,V,_,_,_,_,_,J,r,_,⟨e⟩⟩ := c
   by_cases z : finrank K V ≤ 6
-  · exact (LowPolar.low e r z na).imp id (fun w => Or.inr (w.of_bound b))
+  · exact (LowPolar.low e r z na).imp id Or.inr
   have h : 7 ≤ finrank K V := by omega
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
@@ -46,11 +45,8 @@ theorem ClassicalFrom.split (c : ClassicalFrom 0 T)
   have l : leastIndex T ≤ Threshold.height (1 : T) := le_trans (le_max_left _ _) (le_max_right _ _)
   by_cases d : 9 ≤ finrank K V
   · exact ⟨1,(PolarIndex.direct d (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
+  have b := Index.aut_pair (pair_transport e.symm (PolarPair.pair (O := O) h))
   apply Threshold.Square.of_bound _ b
   exact ⟨1,(PolarIndex.medium h (by omega) e).trans (Nat.pow_le_pow_left l _)⟩
-
-theorem ClassicalFrom.reduce (c : ClassicalFrom 0 T) (two : Factors.PairGeneration.{v})
-    (na : Diagonal.Nonabelian T) : SLImage T ∨ LargeClassical T ∨ Threshold.Test T :=
-  c.split (Index.aut_two two na) na
 
 end QIso.Supplement

@@ -138,9 +138,22 @@ example {T : Type w} [Group T] [Nontrivial T] {G : Type v} [Group G] [Finite G]
   Sections.Occurs.le ⟨H,f,p⟩
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (cover : SectionCover.{v}) : Inputs.{v} := Inputs.of_sections size two out cover
+example (F : Type v) [Field F] [Finite F] [CharP F 2] (s : Suzuki.Twist F) :
+    ∃ g h : Suzuki.group s, Subgroup.closure {g,h} = ⊤ := Suzuki.generators s
+example (F : Type v) [Field F] [Finite F] [CharP F 2] (s : Suzuki.Twist F) :
+    Nat.card (Suzuki.group s) = (Nat.card F ^ 2 + 1) * (Nat.card F ^ 2 * (Nat.card F - 1)) :=
+  Suzuki.order s
+example (T : Type v) [Group T] [IsSimpleGroup T] (s : Suzuki.Image T) :
+    IsSolvable (Factors.Out T) := s.outer
+example (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] (s : Suzuki.Image T) :
+    Threshold.Test T := s.test
+example {T : Type v} [Group T] [IsSimpleGroup T] (s : Suzuki.Image T)
+    {X : Type w} [Finite X] (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) :
+    ∃ n : ℕ, 2^n ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ (2^n)^6 := s.estimate ρ i
+example (T : Type v) [Group T] : ExplicitModel T ↔ ClassicalFrom 0 T ∨ Suzuki.Image T := Iff.rfl
 example (a : BaseInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T]
     (na : Diagonal.Nonabelian T) (alt : ∀ n, ¬ Factors.Alternating T n)
-    (cl : ¬ ClassicalFrom 0 T) (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J)
+    (cl : ¬ ExplicitModel T) (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J)
     (gt : 2^26 < Nat.card J) (X : Type v) [Finite X] [Nontrivial X] [MulAction J X]
     (m : MulAction.IsPreprimitive J X) (f : Function.Injective (MulAction.toPermHom J X)) :
     ∃ S : Set X, S.ncard ≤ (if Nat.card X ≤ 24 then 7 else if Nat.card X < 32 then 5 else 6) ∧
@@ -151,7 +164,7 @@ example (a : BaseInput.{v}) : OrderInput.{v} := a.order
 example (a : BaseInput.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := a.test p
 example (a : AutCover.{v}) : SimpleOrderInput.{v} := a.residual
 example (rest : SimpleOrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
+    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T →
       Threshold.Test T := rest T
 example {T K V : Type v} [Group T] [Finite T] [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [Finite V] {O : Polar.Model K V}
@@ -187,7 +200,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-    ¬ ClassicalFrom 0 G → IsSolvable (Factors.Out G) := a G
+    ¬ ExplicitModel G → IsSolvable (Factors.Out G) := a G
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
     (r : ClassicalFrom 0 T) (h : Diagonal.Nonabelian T) : IsSolvable (Factors.Out T) :=
   r.outer h
@@ -196,7 +209,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (s : LowPolar.SplitCase O) : Nonempty (fullGroup O ≃* Equiv.Perm (Fin 6)) :=
   BinaryFour.symmetric O d q s
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ ClassicalFrom 0 T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ ExplicitModel T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → 2^26 < Nat.card J →
           Primitive.ComponentCost B.index (Factors.bits J) := a T
@@ -213,7 +226,7 @@ example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (rest : ∀ p : ℕ, [Fact p.Prime] → AutOrderInput.{v} p) :
     Inputs.{v} := ⟨size,two,out,rest⟩
 example (p : ℕ) [Fact p.Prime] (a : ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T],
-    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
+    Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T →
     ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_test p a
 example (p : ℕ) [Fact p.Prime] (rest : AutOrderInput.{v} p) :
@@ -264,7 +277,7 @@ example {G : Type v} [Group G] (l : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ ClassicalFrom 0 G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+      ¬ ExplicitModel G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
     (na : Diagonal.Nonabelian G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
@@ -328,7 +341,7 @@ example (p : ℕ) (rest : AutOrderInput.{v} p)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
     (d : Dense ρ D) (dim : 40 ≤ Module.finrank D V)
     (alt : ∀ l, ¬ Factors.Alternating (G ⧸ Subgroup.center G) l)
-    (large : ¬ ClassicalFrom 0 (G ⧸ Subgroup.center G))
+    (large : ¬ ExplicitModel (G ⧸ Subgroup.center G))
     (test : letI := q.simple; ¬ Threshold.Test (G ⧸ Subgroup.center G)) :
     Nat.card (MulAut (G ⧸ Subgroup.center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40 :=
   rest G D V ρ q faith lin d dim alt large test
@@ -753,6 +766,36 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.ClassicalFrom.reduced, `QIso.Supplement.ClassicalFrom.pair,
      `QIso.Supplement.small_generators, `QIso.Supplement.SLImage.pair,
      `QIso.Supplement.AltAction.pair]) (retired ++ external)
+  let suzukiPair := [
+    `QIso.Supplement.Suzuki.generators, `QIso.Supplement.Ovoid.seed,
+    `QIso.Supplement.Suzuki.first, `QIso.Supplement.Suzuki.fill,
+    `QIso.Supplement.Suzuki.U_square, `QIso.Supplement.Suzuki.wt_onto,
+    `QIso.Supplement.Ovoid.flip_torus, `QIso.Supplement.Suzuki.reverse_norm,
+    `QIso.Supplement.Suzuki.Image.pair]
+  let suzukiAction := [
+    `QIso.Supplement.Suzuki.pair, `QIso.Supplement.Suzuki.Scales.rigid,
+    `QIso.Supplement.Suzuki.Scales.axes, `QIso.Supplement.Suzuki.Scales.leading,
+    `QIso.Supplement.Suzuki.scales, `QIso.Supplement.Ovoid.Pairing.invariant,
+    `QIso.Supplement.Ovoid.Pairing.flip_kernel, `QIso.Supplement.Suzuki.reverse_gap,
+    `QIso.Supplement.Suzuki.translate_gap, `QIso.Supplement.Suzuki.rigid,
+    `QIso.Supplement.Suzuki.Fixed.scalar, `QIso.Supplement.Suzuki.Fixed.central_zero,
+    `QIso.Supplement.Suzuki.wt_not_add, `QIso.Supplement.RootAction.order,
+    `QIso.Supplement.RootAction.moves, `QIso.Supplement.RootAction.first_iff,
+    `QIso.Supplement.RootAction.inner, `QIso.Supplement.RootAction.normalizer,
+    `QIso.Supplement.RootAction.index, `QIso.Supplement.Unital.determined]
+  let suzukiOut := suzukiAction ++ [
+    `QIso.Supplement.Suzuki.Image.outer, `QIso.Supplement.Suzuki.solvable,
+    `QIso.Supplement.RootAction.solvable, `QIso.Supplement.RootAction.abelian,
+    `QIso.Supplement.Unital.to_outer]
+  let suzukiBounds := suzukiAction ++ [
+    `QIso.Supplement.Suzuki.Image.estimate, `QIso.Supplement.Suzuki.bound,
+    `QIso.Supplement.Suzuki.degree, `QIso.Supplement.RootAction.automorphisms,
+    `QIso.Supplement.RootAction.count, `QIso.Supplement.Index.Linear.support_bound]
+  inspect `QIso.Supplement.Suzuki.Image.pair true suzukiPair (retired ++ external)
+  inspect `QIso.Supplement.Suzuki.Image.outer true suzukiOut (retired ++ external)
+  inspect `QIso.Supplement.Suzuki.Image.estimate true suzukiBounds (retired ++ external)
+  inspect `QIso.Supplement.PairInput.full true (suzukiPair ++ [`QIso.Supplement.ClassicalFrom.generators])
+    (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
@@ -928,7 +971,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.solvable
   ]
   inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
-  inspect `QIso.Supplement.SchreierInput.full true classicalSchreier
+  inspect `QIso.Supplement.SchreierInput.full true (suzukiOut ++ classicalSchreier)
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
   let fourOrder := [
     `QIso.Supplement.RankTwo.Image.component, `QIso.Supplement.RankTwo.symplectic,
@@ -977,7 +1020,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallDegree.cut, `QIso.Supplement.SmallDegree.difference_nonzero]
   inspect `QIso.Supplement.ClassicalFrom.component true (smallClassical ++ sizes)
     (retired ++ external)
-  inspect `QIso.Supplement.OrderInput.full true (fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
+  inspect `QIso.Supplement.OrderInput.full true (suzukiBounds ++ [`QIso.Supplement.Suzuki.Image.component] ++ fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
     `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.ClassicalFrom.order]) (retired ++ other ++ [
     `QIso.Supplement.ComponentInput.of_full, `QIso.Supplement.OrderInput.of_full])
@@ -1104,7 +1147,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
     `QIso.Supplement.Index.similitudes]
   inspect `QIso.Supplement.ClassicalFrom.split true polarOrders (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
-  let current := descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
+  let current := suzukiBounds ++ [`QIso.Supplement.Suzuki.Image.test] ++ descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
     `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.Threshold.bounds, `QIso.Supplement.Threshold.repeated,
     `QIso.Supplement.Threshold.bound, `QIso.Supplement.Threshold.scalars,
@@ -1139,7 +1182,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
+  let reduced := suzukiPair ++ suzukiOut ++ [`QIso.Supplement.Suzuki.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
@@ -1250,7 +1293,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS primitive bases and classical generation, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS Suzuki actions and primitive bases, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1296,6 +1339,12 @@ run_cmd do
 #print axioms QIso.Supplement.SL.pair
 #print axioms QIso.Supplement.ClassicalFrom.order
 #print axioms QIso.Supplement.BinaryFour.alternating
+#print axioms QIso.Supplement.Suzuki.generators
+#print axioms QIso.Supplement.Suzuki.order
+#print axioms QIso.Supplement.Suzuki.Image.outer
+#print axioms QIso.Supplement.Suzuki.Image.estimate
+#print axioms QIso.Supplement.Suzuki.Image.test
+#print axioms QIso.Supplement.Suzuki.Image.component
 #print axioms QIso.Supplement.ClassicalFrom.outer
 #print axioms QIso.Supplement.ClassicalFrom.solvable
 #print axioms QIso.Supplement.ClassicalFrom.split

@@ -1,5 +1,6 @@
 import Supplement.Index.SmallClassical
 import Supplement.RankTwo.Component
+import Supplement.Suzuki.Cost
 import Supplement.Residual
 import Supplement.Primitive.Compatibility
 
@@ -8,7 +9,8 @@ import Supplement.Primitive.Compatibility
 
 On classical models restrict the faithful coset action to the inner
 group. Small orders are treated on the actual acting subgroup.
-Only nonclassical, nonalternating groups above the cutoff remain.
+The Suzuki models use the same restriction. Only groups outside
+these families and the alternating groups above the cutoff remain.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -18,7 +20,7 @@ universe u
 
 def OrderInput : Prop :=
   ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ l, ¬ Factors.Alternating T l) → ¬ ClassicalFrom 0 T →
+    (∀ l, ¬ Factors.Alternating T l) → ¬ ExplicitModel T →
       ∀ (J : Subgroup (MulAut T)) (h : ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → 2^26 < Nat.card J → ComponentCost B.index (bits J)
 
@@ -35,7 +37,10 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
       · exact u.component na J h f inj v
       · exact (other 6 a).elim
       exact r.component na J h f inj v
-    exact a T na other c J h B m miss v
+    by_cases s : Suzuki.Image T
+    · rw [B.index_eq_card]
+      exact s.component na J h f inj v
+    exact a T na other (fun k => k.elim c s) J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b
   norm_num at b

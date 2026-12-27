@@ -5,7 +5,7 @@ import Quasigroup.PrimeBridgePull
 /-!
 # Residual automorphism bound
 
-The quantitative hypothesis excludes every classical model and
+The quantitative hypothesis excludes classical and Suzuki models and
 requires failure of the intrinsic test. The older order hypothesis
 and two-generation are one sufficient way to obtain it.
 A sufficient alternative concerns only abstract simple groups, with
@@ -24,13 +24,13 @@ def AutOrderInput (p : ℕ) : Prop :=
     [AddCommGroup V] [Module D V] [Finite V] [Nontrivial V] (ρ : G →* AddAut V)
     (q : Quasi G), Function.Injective ρ → (∀ g (c : D) x, ρ g (c • x) = c • ρ g x) →
     Dense ρ D → 40 ≤ finrank D V → (∀ l, ¬ Factors.Alternating (G ⧸ center G) l) →
-    ¬ ClassicalFrom 0 (G ⧸ center G) →
+    ¬ ExplicitModel (G ⧸ center G) →
     (letI := q.simple; ¬ Threshold.Test (G ⧸ center G)) →
     Nat.card (MulAut (G ⧸ center G)) * Nat.card Dˣ ≤ Nat.card V ^ 40
 
 def SimpleOrderInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T → Threshold.Test T
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T → Threshold.Test T
 
 theorem SimpleOrderInput.bound (a : SimpleOrderInput.{v}) (p : ℕ) : AutOrderInput.{v} p := by
   intro G D V _ _ _ _ _ _ _ _ _ ρ q _ _ _ _ alt cl t
@@ -42,11 +42,11 @@ theorem LinearOrderInput.aut {p : ℕ} (a : LinearOrderInput.{v} p) (two : Facto
   intro G D V _ _ _ _ _ _ _ _ _ ρ q inj lin d dim alt cl t
   letI := q.simple
   have na := Factors.PrimeBridge.nonabelian q
-  have sl : ¬ SLImage (G ⧸ center G) := fun l => cl (l.classical na)
+  have sl : ¬ SLImage (G ⧸ center G) := fun l => cl (Or.inl (l.classical na))
   have old : ¬ OrderTest (G ⧸ center G) :=
     fun e => t ((Threshold.square_of_order e).test two na)
   have big : ¬ LargeClassical (G ⧸ center G) :=
-    fun c => cl (ClassicalFrom.weaken c (by decide))
+    fun c => cl (Or.inl (ClassicalFrom.weaken c (by decide)))
   have b := a G D V ρ q inj lin d (by omega) alt sl big old
   have c := (Index.aut_two two na).trans (Nat.pow_le_pow_left
     ((Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective (center G))).trans b) 2)

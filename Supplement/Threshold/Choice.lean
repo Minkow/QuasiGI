@@ -1,4 +1,5 @@
 import Supplement.Threshold.Input
+import Supplement.Suzuki.Cost
 import Supplement.Normalizer.Index
 
 /-!
@@ -58,7 +59,9 @@ theorem choice (input : AutOrderInput.{v} p) (q : Quasi G) (faith : Function.Inj
     right
     have c : ClassicalFrom 0 (G ⧸ center G) := by
       by_contra r
-      exact strict.not_ge (input G D V ρ q faith lin d dim (fun n h => a ⟨n,h⟩) r fail)
+      have no : ¬ ExplicitModel (G ⧸ center G) :=
+        fun k => k.elim r (fun s => fail s.test)
+      exact strict.not_ge (input G D V ρ q faith lin d dim (fun n h => a ⟨n,h⟩) no fail)
     exact (c.split (PrimeBridge.nonabelian q)).imp_right (fun h => h.resolve_right fail)
   have b := Index.aut_pair (known_pair known)
   have order := large_of_aut b strict

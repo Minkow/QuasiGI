@@ -16,11 +16,11 @@ universe v
 
 def SectionCover : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T → Profile T (Nat.card T) 1
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T → Profile T (Nat.card T) 1
 
 def AutCover : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T →
       Profile T (Nat.card (MulAut T)) 2
 
 theorem SectionCover.order (a : SectionCover.{v}) (p : PairInput.{v}) :

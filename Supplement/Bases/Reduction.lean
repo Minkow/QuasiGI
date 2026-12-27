@@ -4,7 +4,7 @@ import Supplement.Bases.Minimum
 # A common external premise for the two order estimates
 
 The premise concerns only faithful primitive actions with socle
-outside the alternating and classical families. It is an explicit
+outside the alternating, classical and Suzuki families. It is an explicit
 hypothesis, not a proof of the classification of short bases.
 -/
 noncomputable section
@@ -15,7 +15,7 @@ universe v
 
 def BaseInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ l, ¬ Factors.Alternating T l) → ¬ ClassicalFrom 0 T →
+    (∀ l, ¬ Factors.Alternating T l) → ¬ ExplicitModel T →
       ∀ J : Subgroup (MulAut T), ContainsInner J → 2^26 < Nat.card J →
         ∀ (X : Type v) [Finite X] [Nontrivial X] [MulAction J X],
           MulAction.IsPreprimitive J X → Function.Injective (MulAction.toPermHom J X) →
@@ -23,7 +23,7 @@ def BaseInput : Prop :=
 
 theorem BaseInput.cosets (a : BaseInput.{v}) {T : Type v} [Group T] [Finite T]
     [IsSimpleGroup T] (na : Nonabelian T) (other : ∀ l, ¬ Factors.Alternating T l)
-    (cl : ¬ ClassicalFrom 0 T) {J : Subgroup (MulAut T)} (h : ContainsInner J)
+    (cl : ¬ ExplicitModel T) {J : Subgroup (MulAut T)} (h : ContainsInner J)
     {B : Subgroup J} (m : IsCoatom B) (k : ¬ (inside h).range ≤ B)
     (y : 2^26 < Nat.card J) : Bases.HasBase J (J ⧸ B) (Bases.length (Nat.card (J ⧸ B))) := by
   have d := coset_degree h na k
@@ -38,7 +38,7 @@ theorem BaseInput.order (a : BaseInput.{v}) : OrderInput.{v} := by
 
 theorem BaseInput.minimum (a : BaseInput.{v}) {T : Type v} [Group T] [Finite T]
     [IsSimpleGroup T] (na : Nonabelian T) (other : ∀ l, ¬ Factors.Alternating T l)
-    (cl : ¬ ClassicalFrom 0 T) (b : 2^26 < Nat.card T) :
+    (cl : ¬ ExplicitModel T) (b : 2^26 < Nat.card T) :
     Nat.card T ≤ leastIndex T ^ 7 := by
   obtain ⟨J,h,B,m,k,n,d⟩ := Bases.inner_action na
   have y := (a.cosets na other cl h m k (by rwa [n])).order

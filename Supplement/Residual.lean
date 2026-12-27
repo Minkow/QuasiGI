@@ -9,6 +9,7 @@ import Supplement.NormCircle.Conclusion
 import Supplement.Unital.Result
 import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
+import Supplement.Suzuki.Image
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -64,14 +65,18 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
   · exact Mirror.five_small m t.2 e
   exact MinusSix.six (by omega) e
 
+/-- Nonalternating models with direct proofs for all four reductions.
+Membership only requires a presentation, not a result about its automorphisms. -/
+def ExplicitModel (G : Type v) [Group G] : Prop := ClassicalFrom 0 G ∨ Suzuki.Image G
+
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ClassicalFrom 0 G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ClassicalFrom 0 G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -157,7 +162,9 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases c : ClassicalFrom 0 G
   · exact c.generators na
-  exact a G na (fun n w => h ⟨n,w⟩) c
+  by_cases s : Suzuki.Image G
+  · exact s.pair
+  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c s)
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -175,7 +182,9 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases c : ClassicalFrom 0 G
   · exact c.outer na
-  exact a G na (fun n w => h ⟨n,w⟩) c
+  by_cases s : Suzuki.Image G
+  · exact s.outer
+  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c s)
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ => a G na

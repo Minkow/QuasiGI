@@ -75,12 +75,15 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 Membership only requires a presentation, not a result about its automorphisms. -/
 def ExplicitModel (G : Type v) [Group G] : Prop :=
   ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G ∨
-    SimplyLaced.Model G
+    SimplyLaced.Model G ∨ TwoLengths.Presented G
+
+theorem TwoLengths.Presented.explicit {G : Type v} [Group G] (h : TwoLengths.Presented G) :
+    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G →
-      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G → ¬ TwoLengths.Presented G →
+      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G →
         ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -173,9 +176,7 @@ theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
   · exact f.pair
   by_cases m : MixedPair.Pinned G
   · exact m.pair
-  by_cases p : TwoLengths.Presented G
-  · exact p.pair
-  exact a G na alt c h f m p
+  exact a G na alt c h f m
 
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
@@ -192,8 +193,10 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact z.covered.pinned.pair
   by_cases b : SimplyLaced.Model G
   · exact b.pair
+  by_cases p : TwoLengths.Presented G
+  · exact p.pair
   exact a.residual G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun t => t.elim z b))))
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun t => t.elim z (fun u => u.elim b p)))))
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -217,16 +220,18 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact r.outer
   by_cases b : SimplyLaced.Model G
   · exact b.outer
+  by_cases p : TwoLengths.Presented G
+  · exact p.outer
   by_cases y : Hexagon.Covered G
   · exact y.solvable
   by_cases z : Panels.Covered G
   · exact z.solvable
   exact a G na (fun n w => h ⟨n,w⟩)
     (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r
-      (fun t => t.elim (fun d => y d.covered) b)))) y z
+      (fun t => t.elim (fun d => y d.covered) (fun u => u.elim b p))))) y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na

@@ -259,9 +259,11 @@ example [Finite G] [IsSimpleGroup G] : Threshold.Test G := W.test T
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
-      SimplyLaced.Model T := Iff.rfl
+      SimplyLaced.Model T ∨ TwoLengths.Presented T := Iff.rfl
 example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
-    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr m)))
+    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (.inl m))))
+example {T : Type v} [Group T] (m : TwoLengths.Presented T) :
+    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (.inr m))))
 example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
     ∃ x y : T, Subgroup.closure {x,y} = ⊤ := m.pair
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (m : SimplyLaced.Model T) :
@@ -346,6 +348,33 @@ example {P : TwoLengths.Frame F F G} (T : TwoLengths.Data P) (c : TwoLengths.Spl
 example [Algebra F K] {P : TwoLengths.Frame F K G} (T : TwoLengths.Data P)
     (d : Module.finrank F K = 2) (c : (TwoLengths.axes P).Twisted) :
     ∃ E : Panels.Chambers P (ringChar F), E.Sizes (Nat.card F) 36 6 := T.twisted_sizes d c
+end
+section
+variable {G F K : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+    [Field F] [Finite F] [Field K] [Finite K]
+example (T : TwoLengths.Presented G) :
+    Nat.card (MulAut G) ≤ Overlap.leastIndex G ^ 24 := T.index_bound
+example (T : TwoLengths.Presented G) : Threshold.Test G := T.test
+example {P : TwoLengths.Frame F K G} (T : TwoLengths.Data P) (m : TwoLengths.Multipliers P)
+    (p : ℕ) [CharP F p] [CharP K p] : Nonempty T.Family := T.family m p
+example {P : TwoLengths.Frame F F G} (T : TwoLengths.Data P) (c : TwoLengths.Split P)
+    (q : 8 ≤ Nat.card F) : Fusion.Power G (Nat.card (MulAut G)) := T.split_large c q
+example [Algebra F K] {P : TwoLengths.Frame F K G} (T : TwoLengths.Data P)
+    (d : Module.finrank F K = 2) (c : (TwoLengths.axes P).Twisted) (q : 32 ≤ Nat.card F) :
+    Fusion.Power G (Nat.card (MulAut G)) := T.twisted_large d c q
+end
+section
+variable {G F K : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+    [Field F] [Finite F] [Field K] [Finite K]
+example (h : TwoLengths.Presented G) : ExplicitModel G := h.explicit
+example (h : TwoLengths.Presented G) : Fusion.Power G (Nat.card (MulAut G)) := h.power
+example {P : TwoLengths.Frame F F G} (T : TwoLengths.Data P) (s : TwoLengths.Split P) :
+    Fusion.Power G (Nat.card (MulAut G)) := T.split_power s
+example [CharP F 2] {P : TwoLengths.Frame F F G} (T : TwoLengths.Data P)
+    (s : TwoLengths.Split P) (r : T.Family) : (r.coords s).Moves := r.moves s
+example [Algebra F K] {P : TwoLengths.Frame F K G} (T : TwoLengths.Data P)
+    (d : Module.finrank F K = 2) (s : (TwoLengths.axes P).Twisted) :
+    Fusion.Power G (Nat.card (MulAut G)) := T.twisted_power d s
 end
 section
 open PairedForms Multiplicative
@@ -486,7 +515,8 @@ example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     Inputs.{v} := ⟨size,two,out,rest⟩
 example (p : ℕ) [Fact p.Prime] (a : ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T],
     Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T →
-    ¬ Hexagon.Covered T → ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
+    ¬ Hexagon.Covered T →
+      ∃ t : T, Nat.card (MulAut T) ≤ Threshold.height t ^ 40) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_test p a
 example (p : ℕ) [Fact p.Prime] (rest : AutOrderInput.{v} p) :
     Tensor.Problem.NaturalAction.PrimitiveLaw.{u,v,w} p 40 := primitive_of_automorphisms p rest
@@ -544,7 +574,7 @@ example {K F G : Type v} [Field F] [Field K] [Algebra F K] [Finite K] [Finite F]
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
       ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ¬ SimplyLaced.Pinned G →
-        ¬ MixedPair.Pinned G → ¬ TwoLengths.Presented G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+        ¬ MixedPair.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
     (na : Diagonal.Nonabelian G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
@@ -1143,7 +1173,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.MixedPair.Axes.Path.pair_binary true mixedBinary
     (noMixedShortcut ++ mixedRegular)
   inspect `QIso.Supplement.PairInput.residual true (mixedPath ++
-    [`QIso.Supplement.TwoLengths.Presented.pair, `QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.SimplyLaced.Pinned.pair])
+    [`QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.SimplyLaced.Pinned.pair])
     (retired ++ [`QIso.Factors.PairGeneration, `QIso.Supplement.PairInput.full])
   let pinnedPair := [
     `QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.Hexagon.Pinning.generators,
@@ -2049,6 +2079,127 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.TwoLengths.Data.twisted true (twoOrders ++ nondegenerate ++ [
     `QIso.Supplement.TwoLengths.Data.twisted_sizes, `QIso.Supplement.Panels.Chambers.Sizes.twisted,
     `QIso.Supplement.TwoLengths.quadratic_size]) noTwoShortcut
+  let halfspaces := [
+    `QIso.Supplement.RootSystem.Chart.partition, `QIso.Supplement.RootSystem.Chart.discard,
+    `QIso.Supplement.RootSystem.Chart.erase, `QIso.Supplement.RootSystem.Chart.common,
+    `QIso.Supplement.RootSystem.Chart.constrain, `QIso.Supplement.RootSystem.Chart.retains,
+    `QIso.Supplement.RootSystem.Chart.product,
+    `QIso.Supplement.TwoLengths.Data.orient, `QIso.Supplement.TwoLengths.V.progress,
+    `QIso.Supplement.TwoLengths.V.weak, `QIso.Supplement.TwoLengths.Data.constrain,
+    `QIso.Supplement.TwoLengths.Data.bracket]
+  let polarLine := halfspaces ++ [
+    `QIso.Supplement.TwoLengths.V.orthogonal, `QIso.Supplement.TwoLengths.V.total,
+    `QIso.Supplement.TwoLengths.V.determine, `QIso.Supplement.TwoLengths.V.estimate,
+    `QIso.Supplement.TwoLengths.V.Layer.strict, `QIso.Supplement.TwoLengths.Data.central,
+    `QIso.Supplement.TwoLengths.Data.off, `QIso.Supplement.TwoLengths.Data.central_range,
+    `QIso.Supplement.TwoLengths.Data.wing, `QIso.Supplement.TwoLengths.Data.seed,
+    `QIso.Supplement.TwoLengths.upper_value, `QIso.Supplement.TwoLengths.StringPair.value,
+    `QIso.Supplement.TwoLengths.StringPair.add, `QIso.Supplement.TwoLengths.StringPair.full,
+    `QIso.Supplement.TwoLengths.StringPair.scale, `QIso.Supplement.TwoLengths.StringPair.product,
+    `QIso.Supplement.TwoLengths.StringPair.transitive, `QIso.Supplement.TwoLengths.Data.transport,
+    `QIso.Supplement.TwoLengths.Data.silent, `QIso.Supplement.TwoLengths.LongPair.action,
+    `QIso.Supplement.TwoLengths.LongPair.match_index, `QIso.Supplement.TwoLengths.Data.family]
+  let longPairs := polarLine ++ [
+    `QIso.Supplement.TwoLengths.Data.five,
+    `QIso.Supplement.PairedForms.Pairs.line, `QIso.Supplement.Fusion.Directions.bound,
+    `QIso.Supplement.Fusion.Directions.index, `QIso.Supplement.Fusion.Directions.pairing]
+  let noBlocks := noTwoShortcut ++ [
+    `QIso.Supplement.TwoLengths.Data.even, `QIso.Supplement.TwoLengths.Data.odd,
+    `QIso.Supplement.TwoLengths.Data.twisted, `QIso.Supplement.TwoLengths.Presented.pair,
+    `QIso.Supplement.PairedForms.Pairs.join, `QIso.Supplement.Index.aut_pair]
+  inspect `QIso.Supplement.TwoLengths.Data.five true longPairs noBlocks
+  let longCosts := longPairs ++ twoOrders
+  inspect `QIso.Supplement.TwoLengths.Data.split_large true (longCosts ++ [
+    `QIso.Supplement.TwoLengths.Data.split_bound, `QIso.Supplement.Fusion.power_of_field]) noBlocks
+  inspect `QIso.Supplement.TwoLengths.Data.twisted_large true (longCosts ++ [
+    `QIso.Supplement.TwoLengths.Data.twisted_bound, `QIso.Supplement.Fusion.power_of_field]) noBlocks
+  let rankFourTest := longCosts ++ [
+    `QIso.Supplement.TwoLengths.Data.split_bound, `QIso.Supplement.TwoLengths.Data.twisted_bound,
+    `QIso.Supplement.TwoLengths.Presented.index_bound, `QIso.Supplement.TwoLengths.Presented.test,
+    `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least]
+  inspect `QIso.Supplement.TwoLengths.Presented.test true rankFourTest
+    (noBlocks ++ [`QIso.Supplement.Fusion.Power.test])
+  inspect `QIso.Supplement.TwoLengths.Presented true [
+    `QIso.Supplement.TwoLengths.Data, `QIso.Supplement.TwoLengths.Split,
+    `QIso.Supplement.MixedPair.Axes.Twisted, `QIso.Supplement.MixedPair.Axes.Cartan]
+    (retired ++ external ++ [`QIso.Supplement.TwoLengths.DoubleString,
+      `QIso.Supplement.TwoLengths.Data.Family, `QIso.Supplement.PairedForms.Blocks,
+      `QIso.Supplement.CentralCoordinates.Array.Moves, `QIso.Supplement.Threshold.Test,
+      `QIso.Supplement.Fusion.Power, `QIso.Supplement.Panels.Covered])
+  inspect `QIso.Supplement.ExplicitModel true [
+    `QIso.Supplement.TwoLengths.Presented, `QIso.Supplement.SimplyLaced.Model,
+    `QIso.Supplement.Hexagon.RootModel, `QIso.Supplement.Ree.Image,
+    `QIso.Supplement.Suzuki.Image, `QIso.Supplement.ClassicalFrom] (retired ++ external)
+  let twoStrings := twoOrders ++ polarLine ++ [
+    `QIso.Supplement.TwoLengths.V.axis_top, `QIso.Supplement.TwoLengths.Data.short_terms,
+    `QIso.Supplement.TwoLengths.Data.double, `QIso.Supplement.TwoLengths.Data.direction_pos,
+    `QIso.Supplement.TwoLengths.Data.direction_up, `QIso.Supplement.TwoLengths.Data.direction_side,
+    `QIso.Supplement.TwoLengths.Data.scalar_action, `QIso.Supplement.TwoLengths.Data.partial_silent,
+    `QIso.Supplement.TwoLengths.endWeight, `QIso.Supplement.TwoLengths.DoubleString.downward,
+    `QIso.Supplement.TwoLengths.DoubleString.remainder, `QIso.Supplement.TwoLengths.DoubleString.components,
+    `QIso.Supplement.TwoLengths.DoubleString.expand, `QIso.Supplement.TwoLengths.DoubleString.separate,
+    `QIso.Supplement.TwoLengths.Data.Family.turn, `QIso.Supplement.TwoLengths.Data.Family.part_mem,
+    `QIso.Supplement.TwoLengths.Data.Family.cross, `QIso.Supplement.TwoLengths.Data.Family.blocks,
+    `QIso.Supplement.TwoLengths.Data.Family.apart_long, `QIso.Supplement.TwoLengths.ShortPair.match_index,
+    `QIso.Supplement.TwoLengths.V.unlike]
+  let polarSteps := twoStrings ++ nondegenerate ++ [
+    `QIso.Supplement.TwoLengths.Data.Family.diagonal]
+  let splitPolar := polarSteps ++ [
+    `QIso.Supplement.TwoLengths.Data.odd_power, `QIso.Supplement.TwoLengths.Data.odd,
+    `QIso.Supplement.TwoLengths.Coefficient.split, `QIso.Supplement.TwoLengths.Split.all,
+    `QIso.Supplement.PairedForms.Pairs.scalar, `QIso.Supplement.PairedForms.Pairs.seven]
+  let quadraticSteps := polarSteps ++ [
+    `QIso.Supplement.TwoLengths.Data.twisted_power, `QIso.Supplement.TwoLengths.Data.twisted,
+    `QIso.Supplement.TwoLengths.Quadratic.formula, `QIso.Supplement.TwoLengths.Quadratic.polar,
+    `QIso.Supplement.TwoLengths.Coefficient.twisted,
+    `QIso.Supplement.PairedForms.Pairs.quadratic, `QIso.Supplement.PairedForms.Involution.quadratic,
+    `QIso.Supplement.PairedForms.Pairs.ten]
+  let noRankShortcut := noTwoShortcut ++ [
+    `QIso.Supplement.TwoLengths.Presented.pair, `QIso.Supplement.TwoLengths.Data.split_large,
+    `QIso.Supplement.TwoLengths.Data.twisted_large, `QIso.Supplement.TwoLengths.Presented.test]
+  inspect `QIso.Supplement.TwoLengths.Data.odd_power true splitPolar noRankShortcut
+  inspect `QIso.Supplement.TwoLengths.Data.twisted_power true quadraticSteps noRankShortcut
+  let binaryMotion := [
+    `QIso.Supplement.TwoLengths.Data.Family.moves, `QIso.Supplement.TwoLengths.Data.Family.preserves,
+    `QIso.Supplement.TwoLengths.Data.Family.interchange, `QIso.Supplement.TwoLengths.Data.Family.covers,
+    `QIso.Supplement.TwoLengths.Data.Family.companion_commute, `QIso.Supplement.TwoLengths.Data.Family.companion_add,
+    `QIso.Supplement.TwoLengths.Data.Family.product_reverse, `QIso.Supplement.TwoLengths.Data.Family.scaled,
+    `QIso.Supplement.TwoLengths.Data.Family.shear, `QIso.Supplement.TwoLengths.Data.Family.last_swap,
+    `QIso.Supplement.TwoLengths.Data.Family.last_twist, `QIso.Supplement.TwoLengths.Data.Family.linear_y,
+    `QIso.Supplement.TwoLengths.Data.Family.linear_x, `QIso.Supplement.TwoLengths.Data.Family.transfer,
+    `QIso.Supplement.TwoLengths.Data.Family.target, `QIso.Supplement.TwoLengths.Data.Family.ordered,
+    `QIso.Supplement.TwoLengths.Data.Family.swapC, `QIso.Supplement.TwoLengths.Data.Family.swapD,
+    `QIso.Supplement.TwoLengths.Data.Family.high_C, `QIso.Supplement.TwoLengths.Data.Family.high_B,
+    `QIso.Supplement.TwoLengths.Data.Family.upper_character, `QIso.Supplement.TwoLengths.through_turn,
+    `QIso.Supplement.TwoLengths.entry_weight, `QIso.Supplement.TwoLengths.low_weight,
+    `QIso.Supplement.TwoLengths.square_unit, `QIso.Supplement.TwoLengths.middle_value,
+    `QIso.Supplement.TwoLengths.Data.cut, `QIso.Supplement.TwoLengths.Data.short_cut,
+    `QIso.Supplement.TwoLengths.Data.negative_terms, `QIso.Supplement.TwoLengths.Data.short_end,
+    `QIso.Supplement.TwoLengths.Data.single, `QIso.Supplement.TwoLengths.V.over_short,
+    `QIso.Supplement.TwoLengths.V.over_long, `QIso.Supplement.TwoLengths.Data.orthogonal,
+    `QIso.Supplement.TwoLengths.Data.transport_zero, `QIso.Supplement.TwoLengths.Data.at_rest,
+    `QIso.Supplement.TwoLengths.Data.stationary,
+    `QIso.Supplement.CentralCoordinates.Array.Carries.transfer, `QIso.Supplement.CentralCoordinates.Array.Carries.twist,
+    `QIso.Supplement.CentralCoordinates.Array.Exchanges.reverse]
+  inspect `QIso.Supplement.TwoLengths.Data.Family.moves true binaryMotion noRankShortcut
+  let splitEven := twoStrings ++ binaryMotion ++ dualParameters ++ ambient ++ [
+    `QIso.Supplement.TwoLengths.Data.even_power, `QIso.Supplement.TwoLengths.Data.even,
+    `QIso.Supplement.TwoLengths.Data.Family.long_x, `QIso.Supplement.TwoLengths.Data.Family.long_y,
+    `QIso.Supplement.TwoLengths.Data.Family.coordinates_commute,
+    `QIso.Supplement.CentralCoordinates.Array.Moves.certificate, `QIso.Supplement.Fusion.power_of_labels]
+  inspect `QIso.Supplement.TwoLengths.Data.even_power true splitEven (noRankShortcut ++ [
+    `QIso.Supplement.TwoLengths.Data.odd_power, `QIso.Supplement.TwoLengths.Data.twisted_power])
+  let rankFourPower := splitPolar ++ quadraticSteps ++ splitEven ++ [
+    `QIso.Supplement.TwoLengths.Data.split_power, `QIso.Supplement.TwoLengths.Presented.power]
+  inspect `QIso.Supplement.TwoLengths.Presented.power true rankFourPower noRankShortcut
+  inspect `QIso.Supplement.OrderInput.components true (rankFourPower ++ weighted ++ [
+    `QIso.Supplement.Fusion.Power.component]) (retired ++ [`QIso.Supplement.PairInput])
+  inspect `QIso.Supplement.Threshold.choice true rankFourTest
+    (retired ++ [`QIso.Supplement.TwoLengths.Presented.power])
+  inspect `QIso.Supplement.PairInput.full true twoGen (retired ++ [
+    `QIso.Supplement.TwoLengths.Presented.power, `QIso.Supplement.TwoLengths.Presented.test])
+  inspect `QIso.Supplement.SchreierInput.full true [`QIso.Supplement.TwoLengths.Presented.outer]
+    (retired ++ [`QIso.Supplement.TwoLengths.Presented.power])
   let supportSize := [
     `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
     `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
@@ -2080,7 +2231,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (directions.erase `QIso.Supplement.Index.aut_pair).erase `QIso.Supplement.Fusion.Power.pair ++ [
       `QIso.Supplement.Fusion.Power.test, `QIso.Supplement.Fusion.Power.component,
       `QIso.Supplement.Panels.Covered.power]) noPanelShortcut
-  let coupled := fusedLine ++ weighted ++ mixedPath ++ twoGen ++ [
+  let coupled := fusedLine ++ weighted ++ mixedPath ++ [
     `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.Fusion.Power.test,
     `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least,
     `QIso.Supplement.FiveDegree.from_power, `QIso.Supplement.RemainingBases,
@@ -2238,7 +2389,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := splitOrder ++ splitPair ++ splitOut ++ [
+  let reduced := rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
     `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ twoGen ++ mixedPath ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
@@ -2352,7 +2503,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS rank-four lattice and faces, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2435,6 +2586,15 @@ run_cmd do
 #print axioms QIso.Supplement.TwoLengths.Data.odd
 #print axioms QIso.Supplement.TwoLengths.Data.even
 #print axioms QIso.Supplement.TwoLengths.Data.twisted
+#print axioms QIso.Supplement.TwoLengths.Presented.test
+#print axioms QIso.Supplement.TwoLengths.Data.family
+#print axioms QIso.Supplement.TwoLengths.Data.split_large
+#print axioms QIso.Supplement.TwoLengths.Data.twisted_large
+#print axioms QIso.Supplement.TwoLengths.Presented.power
+#print axioms QIso.Supplement.TwoLengths.Data.Family.moves
+#print axioms QIso.Supplement.TwoLengths.Data.even_power
+#print axioms QIso.Supplement.TwoLengths.Data.twisted_power
+#print axioms QIso.Supplement.TwoLengths.Data.odd_power
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

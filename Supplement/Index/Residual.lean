@@ -4,14 +4,15 @@ import Supplement.Suzuki.Cost
 import Supplement.Ree.Cost
 import Supplement.Residual
 import Supplement.Primitive.Compatibility
+import Supplement.BinaryStrings.Conclusion
 
 /-!
 # Restricting the order hypothesis
 
 On classical models restrict the faithful coset action to the inner
 group. Small orders are treated on the actual acting subgroup.
-The Suzuki, Ree and rank-two root presentations use the same
-restriction. Only the remaining nonalternating groups above the
+The Suzuki, Ree, hexagon, fork and two-length presentations
+use the same restriction. Only the remaining nonalternating groups above the
 cutoff require an order hypothesis.
 -/
 noncomputable section
@@ -51,8 +52,11 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
     by_cases w : SimplyLaced.Model T
     · rw [B.index_eq_card]
       exact w.component na J h f inj
+    by_cases d : TwoLengths.Presented T
+    · rw [B.index_eq_card]
+      exact d.power.component na J h f inj
     exact a T na other (fun k => k.elim c (fun l => l.elim s
-      (fun u => u.elim r (fun t => t.elim z w)))) J h B m miss v
+      (fun u => u.elim r (fun t => t.elim z (fun k => k.elim w d))))) J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b
   norm_num at b

@@ -38,18 +38,18 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The proof of the primitive law uses only the fourth input. The [standalone primitive law](Supplement/Threshold/Primitive.lean) also follows from one test on abstract simple groups. **The projective law is proved independently of all four.**
 
-The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions) and [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
+The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates) and [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
 
 For the permutation estimate the acting group must also have order above $2^{26}$. For the fourth input, write $\mu(T)$ for the least index of a proper subgroup and put $h(t)=\max(2^{40},\mu(T),\operatorname{ord}(t))$. The [additional test](Supplement/Threshold/Tests.lean) excludes any $T$ for which $|\operatorname{Aut}(T)|\le h(t)^{40}$ for some $t\in T$. Given the second input, $|T|\le h(t)^{20}$ suffices. These exclusions are invariant under abstract isomorphisms.
 
 | Parameter | Remaining hypothesis |
 | --- | --- |
 | [Permutation](Supplement/Index/Residual.lean) | The order estimate below for a faithful primitive coset action of an almost simple group with socle $T$ |
-| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork), [two-length path](#two-generators-along-a-path-with-two-root-lengths) and [rank-four](#a-rank-four-presentation-with-two-root-lengths) presentations |
+| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork) and [two-length path](#two-generators-along-a-path-with-two-root-lengths) presentations |
 | [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root](#the-stabilizer-of-opposite-chambers) and [arbitrary-rank chamber](#a-chamber-criterion-in-arbitrary-rank) presentations |
 | [Automorphism order](Supplement/Threshold/Input.lean) | $\lvert\operatorname{Aut}(T)\rvert\,(\lvert D\rvert-1)\le \lvert V\rvert^{40}$ for a faithful dense $D$-linear action of a quasisimple group $G$ with $G/Z(G)=T$ and $\dim_D V\ge40$ |
 
-**Primitive linear groups alone.** In `primitive_of_automorphisms` the order hypothesis excludes every explicit model. A sufficient [abstract group bound](Supplement/Threshold/Input.lean), `SimpleOrderInput`, gives `primitive_of_test` for every prime. The proofs construct the generating pairs they use after identifying the relevant family. The second hypothesis is still used by the permutation group arguments in the frozen search.
+**Primitive linear groups alone.** In `primitive_of_automorphisms` the order hypothesis excludes every explicit model. A sufficient [abstract group bound](Supplement/Threshold/Input.lean), `SimpleOrderInput`, gives `primitive_of_test` for every prime. It excludes `Hexagon.Covered` in addition to the explicit models. The proofs construct the generating pairs they use after identifying the relevant family. The second hypothesis is still used by the permutation group arguments in the frozen search.
 
 The first three statements concern finite nonabelian simple groups. In the last, $D$ and $V$ are finite, and density means that the ring generated by the group contains all $D$-linear endomorphisms. This is still a conditional theorem. `Inputs.of_simple_order` accepts the purely group-theoretic alternative that every remaining simple group passes the test. `Inputs.of_linear_order` accepts the previous bound $|G|\le |V|^{19}$ and `Inputs.of_full` accepts the original four broad hypotheses on this branch.
 
@@ -490,13 +490,41 @@ For a positive root only a reflection in that same simple root can make a coordi
 
 For the binary field the [ordinary edge](Supplement/TwoLengths/Edge.lean) also follows. Among roots above height one the face on $C,D$ contains only $C+D$, and that on $A,D$ is empty. [Reflecting the face](Supplement/TwoLengths/Turns.lean) sends its simple groups to negative groups and preserves positivity outside the face. After collecting the one possible factor, [trivial intersection](Supplement/TwoLengths/Slice.lean) kills the remaining product. The short commutator is nontrivial since otherwise two simple groups would coincide. This proves [binary generation](Supplement/TwoLengths/Split.lean) without a diagonal hypothesis. The [quadratic case](Supplement/TwoLengths/Twisted.lean) includes the extension of order four over the binary field.
 
-The [long roots](Supplement/TwoLengths/Dual.lean) inject into integral four-vectors with sum of squares two. There are at most $\binom42 2^2=24$ such vectors. A linear map doubling $Q$ sends short roots injectively to long roots. Taking signs into account [bounds each positive family](Supplement/TwoLengths/Counts.lean) by twelve. Consequently the chamber counts use $(N,r)=(24,4)$ in the split case and $(36,6)$ in the quadratic case. Two-generation and solvability of the outer group follow from the presentation alone. The [three degree comparisons](Supplement/TwoLengths/Parameters.lean) still take the local commutator blocks specified below. No identification of an abstract simple group with a presentation is assumed by the reductions.
+The [long roots](Supplement/TwoLengths/Dual.lean) inject into integral four-vectors with sum of squares two. There are at most $\binom42 2^2=24$ such vectors. A linear map doubling $Q$ sends short roots injectively to long roots. Taking signs into account [bounds each positive family](Supplement/TwoLengths/Counts.lean) by twelve. Consequently the chamber counts use $(N,r)=(24,4)$ in the split case and $(36,6)$ in the quadratic case. All four reductions follow from the presentation. Identifying an abstract simple group with one of these presentations is a separate task.
+
+#### Recovering the long commutators
+
+The height hypothesis on a commutator does not specify its root support. [Collecting the roots](Supplement/RootSystem/Common.lean) inside a pair of subgroups with trivial intersection lets us discard all factors on the wrong side. For an integral functional, reflect in a simple root of negative value. The [number of negative values](Supplement/RootCone/Dual.lean) on the positive roots decreases. In this way, [opposite chambers](Supplement/RootCone/Separation.lean) test every integral half-space, including its boundary. To bound $[U_x,U_y]$ one now checks only roots higher than both inputs that satisfy [every common inequality](Supplement/RootCone/Bracket.lean) of $x$ and $y$.
+
+Use transverse coordinates $(u,v,w)=(d-a,c-a-d,2b-a-c)$. Then $2Q=a^2+u^2+v^2+w^2$. The highest root has $a=2$ and transverse coordinates zero. Two roots with $a=1$ [commute](Supplement/RootCone/Pairs.lean) unless their transverse coordinates are opposite. Even then the commutator belongs to the highest root group. In the string through the first simple root, the rank-one interchange [determines this central value](Supplement/RootCone/Swaps.lean). Pulling back along the interchange gives [the product $ts$](Supplement/RootCone/Coordinates.lean). Signed permutations in the other three reflections fix the center pointwise and give [four pairs with that same product](Supplement/RootCone/Long.lean).
+
+Thus $\mu(T)\ge q^5$. The chamber bounds give $|\operatorname{Aut}(T)|\le q^{80}$ or $q^{120}$, respectively. In particular the [bound by $\mu(T)^{24}$](Supplement/RootCone/Conclusion.lean) and the intrinsic test hold for every presentation, including $q=2$. The same four pairs suffice for `Fusion.Power` for $q\ge8$ in the split case and $q\ge32$ in the quadratic case. The next argument covers every field size.
+
+#### Recovering the short commutators
+
+In transverse coordinates take the short directions $-e_w,e_w$ of grade one and the long direction $2e_w$ of grade zero. Denote the first short parameter by $X(t)$ and the central parameter by $Z(t)$. The short reflection interchanges the long direction with the center and preserves the second short group. Its coroot acts on the center by the [character](Supplement/ShortPairs/Coroot.lean) $N$, the square in the split case and the field norm in the quadratic case.
+
+Pull $Z(1)$ back by this interchange to $b$ in the long group. The [rank-one word](Supplement/ShortPairs/String.lean) determines the last coordinate in $[X(t),b]=Y(t)Z(N(t))$. The [comparison at $t+u$](Supplement/ShortPairs/Polarize.lean) gives
+
+$$
+[X(t),Y(u)]=Z\bigl(N(t+u)-N(t)-N(u)\bigr).
+$$
+
+Permuting the transverse coordinates [gives three pairs](Supplement/ShortPairs/Blocks.lean) commuting with the long pairs. The polarization is $2tu$ in the split case. In the extension it is [the trace form](Supplement/ShortPairs/Norm.lean) $tu^q+t^qu$ in every characteristic.
+
+In split characteristic two this polarization vanishes. A [second interchange](Supplement/BinaryStrings/Companion.lean) along the long simple root identifies $Y$ with the image of $X$ under a single turn. In particular $Y$ fills its root group. Squaring is onto the finite ground field, so diagonal conjugation gives [every shear](Supplement/BinaryStrings/Twist.lean)
+
+$$
+X(u)\longmapsto X(u)Y(tu)Z(tu^2).
+$$
+
+The same turn exchanges the two parameters. The ordinary short string supplies [linear transfers](Supplement/BinaryStrings/Linear.lean) with the same coefficient on both sides. Perpendicular short groups [commute](Supplement/BinaryStrings/Orthogonal.lean) by transport of the vanishing polarization, so unused coordinates are fixed. The two adjacent interchanges then give [all required conjugations](Supplement/BinaryStrings/Moves.lean). This proves the [permutation estimate](Supplement/BinaryStrings/Conclusion.lean) even at $q=2$.
 
 ### Unequal fields in rank at most four
 
 Suppose $U$ itself can move each conjugate of $U$ to a chosen position. Let $N$ bound both $|U|$ and the number of positions by $q^N$, and let $\prod_i |K_i|\le q^r$. To count ordered opposite pairs, first choose a position and an element of $U$. A second element of $U$ suffices to [align the opposite](Supplement/OrbitCost/Strong.lean) by uniqueness. This bounds the index of the ordered stabilizer by $q^{3N}$ and gives [automorphism order](Supplement/OrbitCost/Sizes.lean) at most $q^{3N+2r}$.
 
-The [three comparisons](Supplement/OrbitCost/Prices.lean) use four ordinary pairs and three further pairs of parameters over a ground field of order $q$. The commutation and conjugation laws are hypotheses.
+The [three comparisons](Supplement/OrbitCost/Prices.lean) use four ordinary pairs and three further pairs of parameters over a ground field of order $q$. They take commutation and conjugation laws as inputs. The rank-four argument above constructs all of these inputs from the root groups.
 
 | Further pairs | $(N,r)$ | Lower bound on degree | Upper bound on automorphism order from the chamber data |
 | --- | --- | --- | --- |
@@ -697,6 +725,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* For `TwoLengths.Presented` the verifier traces the four reductions separately. It excludes the degree estimates and the parameter array from the presentation. The automorphism test uses the long pairs alone. The permutation estimate must reach the short strings, the norm polarization and the characteristic-two conjugations.
 * It checks the classification calls, the low-dimensional generating lists and the stabilizer estimates. It traces the six search results, colored searches, metered readers, array entry points and rank construction. For the stored labels it excludes calls to the abstract comparison and reconstruction of the vector.
 * The readers must reach the instrumented program without using the final answer and record generators. Metered readers must also avoid computing the full traversal to obtain a charge. These checks inspect static references and stop at theorems when checking the definitions.
 

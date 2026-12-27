@@ -25,7 +25,7 @@ theorem model : Model G :=
   ⟨J,K,inferInstance,inferInstance,inferInstance,Q,T,inferInstance,⟨W.maps T⟩⟩
 
 theorem explicit : ExplicitModel G :=
-  Or.inr (Or.inr (Or.inr (Or.inr (W.model T))))
+  Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (W.model T)))))
 
 theorem pair : ∃ x y : G, closure {x,y} = ⊤ := (W.model T).pair
 

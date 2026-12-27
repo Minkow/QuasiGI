@@ -178,6 +178,7 @@ example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F)
 section
 variable {K F G : Type v} [Field K] [Field F] [Algebra F K] [Group G]
   [Finite K] [Finite F] [Finite G] {L : Hexagon.Edge F K} {C : Hexagon.Coroots L G}
+example (H : SimplyLaced.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
 example (H : Hexagon.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
 example (D : Hexagon.Gallery C) : Nat.card G ≤ (Nat.card K * Nat.card F)^7 := D.order
 example [Nontrivial G] (h : Hexagon.Covered G) : Threshold.Test G := h.test
@@ -398,7 +399,8 @@ example {K F G : Type v} [Field F] [Field K] [Algebra F K] [Finite K] [Finite F]
     ExplicitModel G := R.cubic_explicit
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+      ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ¬ SimplyLaced.Pinned G →
+        ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
     (na : Diagonal.Nonabelian G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
@@ -887,6 +889,27 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.ClassicalFrom.reduced, `QIso.Supplement.ClassicalFrom.pair,
      `QIso.Supplement.small_generators, `QIso.Supplement.SLImage.pair,
      `QIso.Supplement.AltAction.pair]) (retired ++ external)
+  let forkPair := [
+    `QIso.Supplement.SimplyLaced.Pinned.pair, `QIso.Supplement.SimplyLaced.Roots.generators,
+    `QIso.Supplement.SimplyLaced.Roots.binary, `QIso.Supplement.SimplyLaced.Roots.nonbinary,
+    `QIso.Supplement.SimplyLaced.Roots.full, `QIso.Supplement.SimplyLaced.Roots.rotate,
+    `QIso.Supplement.SimplyLaced.Roots.invariant, `QIso.Supplement.SimplyLaced.Roots.close,
+    `QIso.Supplement.SimplyLaced.Extraction.both, `QIso.Supplement.SimplyLaced.Extraction.extract,
+    `QIso.Supplement.SimplyLaced.Extraction.first, `QIso.Supplement.SimplyLaced.Roots.Cartan.weights,
+    `QIso.Supplement.SimplyLaced.Roots.Cartan.rotate_t, `QIso.Supplement.SimplyLaced.Roots.Cartan.fix_t,
+    `QIso.Supplement.SimplyLaced.Roots.Cartan.advance, `QIso.Supplement.SimplyLaced.Roots.Cartan.fixed,
+    `QIso.Supplement.SimplyLaced.Weight.through, `QIso.Supplement.SimplyLaced.Weight.image,
+    `QIso.Supplement.SimplyLaced.Weight.central, `QIso.Supplement.SimplyLaced.Weight.diagonal,
+    `QIso.Supplement.SimplyLaced.Weight.monomial, `QIso.Supplement.SimplyLaced.Fork.cyclic,
+    `QIso.Supplement.SimplyLaced.Fork.third, `QIso.Supplement.SimplyLaced.Form.walk,
+    `QIso.Supplement.SimplyLaced.Form.peel, `QIso.Supplement.SimplyLaced.Form.advance,
+    `QIso.Supplement.SimplyLaced.Form.recover, `QIso.Supplement.SimplyLaced.Form.sum_root,
+    `QIso.Supplement.SimplyLaced.Form.negate_sum, `QIso.Supplement.SimplyLaced.Form.word_fixed,
+    `QIso.Supplement.SimplyLaced.Form.word_orthogonal, `QIso.Supplement.SimplyLaced.Form.word_injective,
+    `QIso.Supplement.SimplyLaced.Form.strict, `QIso.Supplement.SimplyLaced.Form.subtract,
+    `QIso.Supplement.SimplyLaced.Form.radical]
+  inspect `QIso.Supplement.SimplyLaced.Pinned.pair true forkPair
+    (retired ++ external ++ [`QIso.Supplement.Hexagon.Pinned.pair])
   let pinnedPair := [
     `QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.Hexagon.Pinning.generators,
     `QIso.Supplement.Hexagon.Pinning.full, `QIso.Supplement.Hexagon.Pinning.power,
@@ -1175,7 +1198,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Suzuki.Image.pair true suzukiPair (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.outer true suzukiOut (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.estimate true suzukiBounds (retired ++ external)
-  inspect `QIso.Supplement.PairInput.full true (pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
+  inspect `QIso.Supplement.PairInput.full true (forkPair ++ pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -1615,7 +1638,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := rootCost ++ panelOut ++ chamberOut ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
+  let reduced := rootCost ++ panelOut ++ chamberOut ++ forkPair ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
@@ -1728,7 +1751,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS fork generation, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1851,6 +1874,7 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit
+#print axioms QIso.Supplement.SimplyLaced.Pinned.pair
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound

@@ -13,6 +13,7 @@ import Supplement.Suzuki.Image
 import Supplement.Ree.Image
 import Supplement.RootStrings.Positive
 import Supplement.Panels.Covered
+import Supplement.Fork.Pair
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -75,7 +76,7 @@ def ExplicitModel (G : Type v) [Group G] : Prop :=
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ¬ SimplyLaced.Pinned G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -164,7 +165,9 @@ theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
     (c : ¬ ExplicitModel G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
   by_cases h : Hexagon.Pinned G
   · exact h.pair
-  exact a G na alt c h
+  by_cases f : SimplyLaced.Pinned G
+  · exact f.pair
+  exact a G na alt c h f
 
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
@@ -210,7 +213,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
     (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun d => y d.covered)))) y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na

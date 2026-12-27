@@ -188,21 +188,26 @@ theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
   · exact o.pair
   exact a G na alt c h f m o
 
+theorem ExplicitModel.pair {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+    (k : ExplicitModel G) (na : Diagonal.Nonabelian G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
+  rcases k with c|s|r|z|b|p|o|w
+  · exact c.generators na
+  · exact s.pair
+  · exact r.pair
+  · exact z.covered.pinned.pair
+  · exact b.pair
+  · exact p.pair
+  · exact o.pinned.pair
+  exact w.pair na
+
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases k : ExplicitModel G
-  · rcases k with c|s|r|z|b|p|o|w
-    · exact c.generators na
-    · exact s.pair
-    · exact r.pair
-    · exact z.covered.pinned.pair
-    · exact b.pair
-    · exact p.pair
-    · exact o.pinned.pair
-    exact w.pair na
+  · exact k.pair na
   exact a.residual G na (fun n w => h ⟨n,w⟩) k
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
@@ -214,21 +219,26 @@ theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
   · exact Outer.transport e.symm (AltAction.solvable (I := Fin 6) (by rw [Fintype.card_fin]; decide))
   exact w.outer
 
+theorem ExplicitModel.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+    (k : ExplicitModel G) (na : Diagonal.Nonabelian G) :
+    IsSolvable (Factors.Out G) := by
+  rcases k with c|s|r|d|b|p|o|w
+  · exact c.outer na
+  · exact s.outer
+  · exact r.outer
+  · exact d.covered.solvable
+  · exact b.outer
+  · exact p.outer
+  · exact o.outer
+  exact w.outer na
+
 theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases k : ExplicitModel G
-  · rcases k with c|s|r|d|b|p|o|w
-    · exact c.outer na
-    · exact s.outer
-    · exact r.outer
-    · exact d.covered.solvable
-    · exact b.outer
-    · exact p.outer
-    · exact o.outer
-    exact w.outer na
+  · exact k.outer na
   by_cases y : Hexagon.Covered G
   · exact y.solvable
   by_cases z : Panels.Covered G

@@ -14,3 +14,7 @@ import Supplement.RootCone.Conclusion
 import Supplement.BinaryStrings.Conclusion
 import Supplement.OctagonPairs.Conclusion
 import Supplement.ExactLift.Conclusion
+import Supplement.JointWeight.Kernel
+import Supplement.JointWeight.Restriction
+import Supplement.JointWeight.Criteria
+import Supplement.OrbitLabels.Limit

@@ -487,6 +487,56 @@ example (r : Large R) (s : Large S) (α : (R ⧸ center R) ≃* (S ⧸ center S)
   ExactLift.natural r s α
 end
 section
+open Diagonal Factors Overlap JointWeight Equiv
+variable {I : Type u} [Fintype I] [LinearOrder I] {T : I → Type v}
+  [∀ i, Group (T i)] [∀ i, Finite (T i)] [∀ i, IsSimpleGroup (T i)]
+  {G : Type w} [Group G] [Finite G] {α : Type u} [Fintype α] [Nonempty α]
+  (ρ : G →* Perm α) (π : G →* (∀ i, T i)) [IsSolvable π.ker]
+  (P : Table α) (faithful : Function.Injective ρ) (acts : ∀ a, P.Iso P (ρ a))
+  (onto : Function.Surjective π) {c : ℝ} (linear : LinearEstimate.{u,v,u} T c)
+  (hc : 2 ≤ c) (na : ∀ i, Nonabelian (T i))
+include faithful acts onto linear hc na in
+example : ∑ i, Real.logb 2 (leastIndex (T i)) ≤ 2*c*Real.logb 2 (Fintype.card α) :=
+  JointWeight.product ρ π P faithful acts onto linear hc na
+end
+section
+open JointWeight Factors Equiv
+example (b : RemainingBases.{u}) (o : RemainingOuter.{u}) :
+    Tensor.Problem.ClassicalFacts.{u,u,u} 40 ∧ PrimitiveSize.{u} ∧ AutSquare.{u} ∧
+      OuterMass.{u} := facts b o
+example (o : OuterOrder.{u}) : AutSquare.{u} ∧ OuterMass.{u} ∧ RemainingOuter.{u} :=
+  ⟨o.square,o.mass,o.remaining⟩
+variable {G α : Type u} [Group G] [Finite G] [Fintype α] [Nonempty α] {a : ℝ}
+example (m : PrimitivePrice.{u}) (j : PrimitiveLinear.{u} a) (o : OuterMass.{u})
+    (P : Table α) (ρ : G →* Perm α) (faithful : Function.Injective ρ)
+    (acts : ∀ g, P.Iso P (ρ g)) :
+    omegaSum G ≤ 10*linearConstant a*Real.logb 2 (Fintype.card α) :=
+  JointWeight.mass m j o P ρ faithful acts
+example (b : AutSquare.{u}) (N : Subgroup G) [N.Normal] :
+    ∃ J : Subgroup G, NormalGate.Restriction N J ∧
+      Real.logb 2 J.index ≤ xi N * (2 + Real.logb 2 (2 + xi N)) :=
+  JointWeight.restriction b N
+end
+section
+open scoped Classical
+open Consistency Glue Glue.Active Glue.Family FibreAction OrbitLabels
+variable {I G H : Type u} [Group G] [Group H] {T : I → Type u} [∀ i, Group (T i)]
+  {π : H →* G} [Fintype I] [∀ i, IsSimpleGroup (T i)] [∀ i, Finite (T i)]
+  {D : Extension T π} {na : ∀ i, Diagonal.Nonabelian (T i)}
+example {B : Board H} {y : I → B.X} (r : Sees D B y) (i : I) (x : ∀ i, T i) :
+    OrbitLabels.action D B na (D.shift x) (OrbitLabels.mark D B i (y i)) =
+      OrbitLabels.mark D B i (y i) ↔ x i = 1 :=
+  OrbitLabels.fixes na r i x
+example {n : ℕ} (k : ℕ) (h : 2 ≤ n) :
+    Nat.card (OrbitLabels.Grid n k I) ≤ (FibrePrice.scale n k)^4 :=
+  OrbitLabels.small k I h
+variable {α O : Type u} [Fintype α] [Group O] {P : Table α} {V : Family P}
+  {a M : ℕ} {b : V.Names → ℝ} {C : Call V a b O}
+example (F : SimpleBuild C.K) (A : FibreAction.Frame C M) :
+    Nonempty (FibreNode.Route (F.flat C.D) (FibreNode.nonab F) (OrbitLabels.Slots F.Index M)) :=
+  ⟨OrbitLabels.route F A⟩
+end
+section
 open PairedForms Multiplicative
 variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
     {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
@@ -825,6 +875,61 @@ private def references (items : Std.HashMap Name ConstantInfo)
       if items.contains m && !seen.contains m then todo := todo.push m
   return seen
 
+private def jointChecks
+    (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
+    CommandElabM Unit := do
+  let old := [`QIso.Factors.PairGeneration, `QIso.Factors.Schreier,
+    `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
+    `QIso.Supplement.BaseInput, `QIso.Factors.table_mass, `QIso.Factors.kernel_mass,
+    `QIso.Carry.mass, `QIso.NormalGate.restriction, `QIso.Factors.soluble_cut,
+    `QIso.FibreNode.route, `QIso.FibreNode.pin, `QIso.FibreNode.pair, `QIso.FibreNode.testPair]
+  let bounds := [`QIso.Supplement.JointWeight.OuterOrder, `QIso.Supplement.JointWeight.RemainingOuter,
+    `QIso.Supplement.RemainingBases, `QIso.Supplement.JointWeight.facts]
+  inspect `QIso.Supplement.JointWeight.facts true [
+    `QIso.Supplement.Panels.Covered.square, `QIso.Supplement.Panels.Covered.solvable,
+    `QIso.Supplement.JointWeight.Direct.square, `QIso.Supplement.JointWeight.Direct.soluble,
+    `QIso.Supplement.JointWeight.RemainingOuter.square, `QIso.Supplement.JointWeight.RemainingOuter.mass,
+    `QIso.Supplement.JointWeight.square_of_order, `QIso.Supplement.RemainingBases.test_of_bound,
+    `QIso.Supplement.RemainingBases.order, `QIso.Supplement.primitive_of_test,
+    `QIso.Supplement.homothetic_descent, `QIso.Supplement.projective_law]
+    (`QIso.Supplement.JointWeight.OuterOrder :: old)
+  let mass := [`QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.JointWeight.table,
+    `QIso.Supplement.JointWeight.block, `QIso.Supplement.JointWeight.long,
+    `QIso.Supplement.JointWeight.short, `QIso.Supplement.JointWeight.gap,
+    `QIso.Supplement.JointWeight.alternating_degree, `QIso.Supplement.JointWeight.small_outer,
+    `QIso.Supplement.JointWeight.socle_charge, `QIso.Supplement.JointWeight.coordinates,
+    `QIso.Supplement.JointWeight.outer, `QIso.Factors.preimage_product, `QIso.Supplement.JointWeight.product,
+    `QIso.Supplement.JointWeight.average, `QIso.Supplement.JointWeight.orbit_product,
+    `QIso.Supplement.JointWeight.retained_in_orbit]
+  let noSquare := [`QIso.Supplement.JointWeight.AutSquare, `QIso.Overlap.simple_product,
+    `QIso.Overlap.point_cost, `QIso.Overlap.Axes.retained_cost] ++ old ++ bounds
+  inspect `QIso.Supplement.JointWeight.mass true mass noSquare
+  inspect `QIso.Supplement.JointWeight.paratopisms true mass noSquare
+  inspect `QIso.Supplement.JointWeight.carry true (mass ++ [
+    `QIso.Supplement.JointWeight.kernel, `QIso.Supplement.JointWeight.constant_le]) noSquare
+  let noMass := `QIso.Supplement.JointWeight.OuterMass :: old ++ bounds
+  inspect `QIso.Supplement.JointWeight.restriction true [
+    `QIso.Supplement.JointWeight.AutSquare, `QIso.Supplement.JointWeight.fixed,
+    `QIso.Supplement.JointWeight.socle_automorphisms, `QIso.NormalGate.detected] noMass
+  let noOrder := `QIso.Supplement.JointWeight.AutSquare :: noMass
+  inspect `QIso.Supplement.OrbitLabels.route true [
+    `QIso.Supplement.OrbitLabels.from_batches, `QIso.Supplement.OrbitLabels.packed,
+    `QIso.Supplement.OrbitLabels.detects, `QIso.Supplement.OrbitLabels.fixes,
+    `QIso.Supplement.OrbitLabels.same_mark, `QIso.Supplement.OrbitLabels.conjugates,
+    `QIso.Supplement.OrbitLabels.number, `QIso.Supplement.OrbitLabels.generate,
+    `QIso.Supplement.OrbitLabels.room, `QIso.FibreNode.positions, `QIso.FibrePin.marked,
+    `QIso.FibrePin.off_iff, `QIso.FibreAction.fill] noOrder
+  inspect `QIso.Supplement.OrbitLabels.small true [
+    `QIso.Supplement.OrbitLabels.places, `QIso.Supplement.OrbitLabels.width,
+    `QIso.Supplement.OrbitLabels.length_bound] noOrder
+  inspect `QIso.Supplement.OrbitLabels.scans true [`QIso.FibreAction.fill_bound,
+    `QIso.FibreAction.lookup_bound, `QIso.FibreAction.filled] noOrder
+  inspect `QIso.Supplement.Inputs.finiteColors true [
+    `QIso.Factors.PairGeneration, `QIso.Factors.Schreier,
+    `QIso.Carry.mass, `QIso.NormalGate.restriction, `QIso.FibreNode.route] [
+    `QIso.Supplement.JointWeight.RemainingOuter, `QIso.Supplement.JointWeight.OuterOrder,
+    `QIso.Supplement.JointWeight.AutSquare, `QIso.Supplement.JointWeight.OuterMass,
+    `QIso.Supplement.OrbitLabels.route]
 namespace WittPaths
 
 private def smallDesigns : List Name := [
@@ -982,6 +1087,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     for ref in ban do
       if deps.contains ref then throwError "{name} refers to {ref}"
     IO.println s!"PATH {name} {deps.toList.length}"
+  jointChecks inspect
   let deleted := [`QIso.Supplement.Alternating.quotient_cover,
     `QIso.Supplement.Alternating.augmentation, `QIso.Supplement.Alternating.small_dimension,
     `QIso.Supplement.Alternating.permutation_pair, `QIso.Supplement.Alternating.Cover.block,
@@ -2844,7 +2950,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS unique projective lifts and scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS orbit labels and the joint ten-c1 bound, unique projective lifts and scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2980,6 +3086,21 @@ run_cmd do
 #print axioms QIso.Supplement.ExactLift.exact_of_projective
 #print axioms QIso.Supplement.ExactLift.unique
 #print axioms QIso.Supplement.ExactLift.natural
+#print axioms QIso.Supplement.JointWeight.orbit_product
+#print axioms QIso.Supplement.JointWeight.average
+#print axioms QIso.Supplement.JointWeight.productBound
+#print axioms QIso.Supplement.JointWeight.product
+#print axioms QIso.Supplement.JointWeight.OuterOrder.square
+#print axioms QIso.Supplement.JointWeight.OuterOrder.mass
+#print axioms QIso.Supplement.JointWeight.facts
+#print axioms QIso.Supplement.JointWeight.mass
+#print axioms QIso.Supplement.JointWeight.paratopisms
+#print axioms QIso.Supplement.JointWeight.carry
+#print axioms QIso.Supplement.JointWeight.restriction
+#print axioms QIso.Supplement.OrbitLabels.route
+#print axioms QIso.Supplement.OrbitLabels.small
+#print axioms QIso.Supplement.OrbitLabels.lookup
+#print axioms QIso.Supplement.OrbitLabels.scans
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

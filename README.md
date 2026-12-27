@@ -74,6 +74,22 @@ Lean checks the following implications.
 
 **Literature boundary.** The base bounds are hypotheses in Lean. In the terminology of [Burness, *J. Algebra* 516 (2018), 38–74](https://doi.org/10.1016/j.jalgebra.2018.08.032), the excluded alternating and classical socles contain the standard actions. For the other actions the [introduction and Theorem 1](https://seis.bristol.ac.uk/~tb13602/docs/basesix_3.pdf#page=2) give the bound seven, equality only in degree 24, and the list for size six. The $M_{23}$ case has order [below the cutoff](https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M23/). Each of [$Co_3$](https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/Co3/), [$Co_2$](https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/Co2/) and [$Fi_{22}$](https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/F22/) has order greater than $2^{30}$, so a base of six forces degree at least 32 even for an almost simple extension. The remaining size-six cases have socle $E_6(q)$ or $E_7(q)$ and degree at least 65 by the exceptional-group bound used in [Moscatiello and Roney-Dougal, §3.3](https://doi.org/10.1007/s00605-021-01599-5). These identifications and the cited classifications remain outside the formal proof.
 
+### Orbit labels and the table weight bound
+
+The following results can be checked independently of the four-field search.
+
+**One simple factor.** At a simple layer take the orbit of the batch mark under the product of all factors except the one at position $i$. A lift transports both the tag $i$ and the orbit. [Equality for a common base](Supplement/OrbitLabels/Detection.lean) detects the correcting element at $i$ without choosing a generating pair. The product used here need not be normal in the whole group. [Numbering](Supplement/OrbitLabels/Numbering.lean) uses one orbit table per position. The [width invariant](Supplement/OrbitLabels/Route.lean) pays for the auxiliary set once per position, even if the position set is empty. The [same fourth power](Supplement/OrbitLabels/Limit.lean) of the scale bounds the number of labels.
+
+**Composition factors.** Suppose a table group $J$ maps onto a product $D$ of nonabelian simple groups with soluble kernel $R$. For $H$ the image of $J_x$, the [orbit identity](Supplement/JointWeight/Orbit.lean) gives $[D:H]|Rx|=|Jx|$. For the sum of log least indices, [averaging](Supplement/JointWeight/Product.lean) gives
+
+$$
+4\\log_2 n + 2(c_1-2)\\log_2 b
+$$
+
+when all $R$-orbits have size at most $b$. Here $n$ is the table order and $c_1=\\max(c_*,6)+4$. The [socle argument](Supplement/JointWeight/Socle.lean) combines each simple weight with the nonabelian part of the corresponding outer group and the cost of permuting the factors. For an alternating group on fewer than ten letters keep the full group. Otherwise use [disjoint five-letter blocks](Supplement/JointWeight/Blocks.lean). Only $\\Xi$ is used monotonically on sections. The [resulting bound](Supplement/JointWeight/Tables.lean) is $10c_1\\log_2 n$, with twice that bound for autotopisms and paratopisms. The coefficient is 440 when $c_*=40$. This argument leaves the search exponent unchanged.
+
+The [two order estimates](Supplement/JointWeight/Bounds.lean) used for this bound and the [soluble restriction](Supplement/JointWeight/Restriction.lean) follow from $|\\operatorname{Out}(T)|\\le\\mu(T)$, where $\\mu(T)$ is the least proper subgroup index. See [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6). [JointWeight.facts](Supplement/JointWeight/Criteria.lean) needs the outer order hypothesis only outside the indicated presentations. Its other hypothesis concerns short bases on the [remaining coset actions](Supplement/Fusion/Cosets.lean). Neither the cited classification result nor a bit cost for computing the orbit tables is proved by this reduction.
+
 ### Fewer base assumptions from central subgroups
 
 [Inputs.of_fusion](Supplement/Fusion/Reduction.lean) keeps the same pair and outer-group inputs. It restricts the base hypothesis to the indicated coset actions, and only on socles failing the following [power estimate](Supplement/Fusion/Power.lean).
@@ -822,6 +838,21 @@ import Supplement
 #check QIso.Supplement.Recognition.identify
 #print axioms QIso.Supplement.recognize_rows
 #check QIso.Supplement.Realization.generators
+#check QIso.Supplement.JointWeight.orbit_product
+#check QIso.Supplement.JointWeight.average
+#check QIso.Supplement.JointWeight.productBound
+#check QIso.Supplement.JointWeight.product
+#check QIso.Supplement.JointWeight.OuterOrder.square
+#check QIso.Supplement.JointWeight.OuterOrder.mass
+#check QIso.Supplement.JointWeight.facts
+#check QIso.Supplement.JointWeight.mass
+#check QIso.Supplement.JointWeight.paratopisms
+#check QIso.Supplement.JointWeight.carry
+#check QIso.Supplement.JointWeight.restriction
+#check QIso.Supplement.OrbitLabels.route
+#check QIso.Supplement.OrbitLabels.small
+#check QIso.Supplement.OrbitLabels.lookup
+#check QIso.Supplement.OrbitLabels.scans
 #check QIso.Supplement.ExactLift.additive_scalar
 #check QIso.Supplement.ExactLift.commutative
 #check QIso.Supplement.ExactLift.exact_of_projective
@@ -837,6 +868,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* The checks follow the orbit tables and the joint bound through their own proofs. They also require the original search to retain its pair labels and original hypotheses.
 * For `ExactLift.natural` the checks require both projection arguments, the proof that the dual action is faithful and the additive argument on lines. They exclude the four residual inputs and the frozen construction of the commuting field from this corollary. The frozen search itself is unchanged.
 * For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.
 * For `Witt.Model` the checks follow all five order calculations, the parity arguments, generation and the gap in faithful transitive degrees for the two largest groups. Generation avoids the recognition of point stabilizers. The bound on the images of a stabilizer in degree twelve is checked independently of the generation theorem and the existence of an element of order eight.

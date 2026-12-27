@@ -5,7 +5,8 @@ import Supplement.Faces.Labels
 
 A point label specifies one orbit. For all other labels the
 dimension is determined by the ambient dimension. Among any
-three such labels two are in the same orbit.
+three such labels two are in the same orbit. In dimension four
+split extensions already give one orbit for each dimension.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -16,16 +17,28 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : PolarRange O)
 include hi
 
 theorem count {G : Type u} [Group G] [Finite G] (E : Cover (Recognition.Derived O) G)
     {I : Type w} (C : I → Cover (Recognition.Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p]
     (uniq : ∀ i j, (∃ e, Matches (polarAction (C i)) (polarAction (C j)) e) → i = j) :
-    Nat.card I ≤ 3 := by
+    Nat.card I ≤ if finrank K V = 4 then 2 else 3 := by
+  have := hi.dim
   choose U h using fun i => label hi E (C i) p
   have id (i j : I) (a : Related O (U i) (U j)) : i = j :=
     uniq i j (Label.matches hi (h i) (h j) a)
+  by_cases four : finrank K V = 4
+  · rw [if_pos four]
+    let dim (i : I) : Fin 2 := ⟨finrank K (U i) - 1,by have := (h i).size; omega⟩
+    have inj : Function.Injective dim := by
+      intro i j e
+      have d : finrank K (U i) - 1 = finrank K (U j) - 1 := congrArg Fin.val e
+      have p := (h i).size
+      have q := (h j).size
+      exact id i j (same hi (h i).total (h j).total (by omega) (.inr four))
+    exact (Nat.card_le_card_of_injective dim inj).trans_eq (Nat.card_fin 2)
+  rw [if_neg four]
   let R (i : I) : Prop := finrank K (U i) = 1
   have pts (i j : I) (a : R i) (b : R j) : i = j :=
     id i j (same hi (h i).total (h j).total (b.trans a.symm) (by unfold R at b; omega))

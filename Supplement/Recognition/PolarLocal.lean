@@ -1,6 +1,6 @@
 import Supplement.Recognition.Flag
 import Supplement.Recognition.PerpSpan
-import Supplement.Recognition.DerivedRoot
+import Supplement.RankTwo.Short
 
 /-!
 # Point stabilizers in the polar action are local
@@ -46,7 +46,7 @@ theorem in_roots {g : Derived O} {z : V} (h : O.B X.vec z = 0)
   rw [a,add_sub_cancel_left,mem_bot,step_scale,step_zero O _ _ X.good.1 (O.B.flip_zero h),
     smul_zero]
 
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : PolarRange O)
 include hi
 
 theorem root_escapes {v : V} (b : O.B X.vec v ≠ 0) (U : Submodule K V)
@@ -56,13 +56,15 @@ theorem root_escapes {v : V} (b : O.B X.vec v ≠ 0) (U : Submodule K V)
     by_contra! a
     have j : perp O.B X.line ≤ U :=
       fun _ m => perp_span hi U a (O.B.flip_zero (m _ X.mem))
+    have := hi.dim
     have i := finrank_mono j
     have p := codimension O.B X.line
     have c : finrank K X.line ≤ 1 := by rw [X.span_eq]; exact size_line K _
     omega
-  obtain ⟨g,e⟩ := derived_root hi X.good h t
+  obtain ⟨f,m,e⟩ := hi.short X.good h t
+  let g : Derived O := ⟨f,m⟩
   refine ⟨⟨g,in_roots X t e⟩,?_⟩
-  change g.val v - v ∉ U
+  change f v - v ∉ U
   rw [e,add_sub_cancel_left,step]
   intro m
   have k := U.sub_mem m (U.smul_mem (O.s.σ O.s.η * O.B z v) (l X.mem))

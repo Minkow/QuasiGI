@@ -47,13 +47,12 @@ theorem linear_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, R
   letI := Implementer.finiteLinear K V
   exact (graph_cost _ h).trans (Nat.mul_le_mul_left _ ((field_units T).trans (matrix_order T)))
 
-variable (O : Model K V) (hi : 5 ≤ finrank K V)
-include hi
+variable (O : Model K V)
 
-theorem similitudes :
+theorem similitudes (hi : Recognition.PolarRange O) :
     Nat.card (Matrices (Recognition.Derived O)) ≤ Nat.card (fullGroup O) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
-  letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+  letI : Nontrivial V := finrank_pos_iff.mp (by have := hi.dim; omega : 0 < finrank K V)
   letI := Implementer.finiteLinear K V
   let T := Recognition.Derived O
   choose r _ e using fun a : Matrices T => a.property
@@ -68,7 +67,7 @@ theorem similitudes :
     change ∀ v, r x.2 (g.val v) = w.val (r x.2 v) at j
     rw [j,map_smul]
   choose c t using fun a => Implements.multiplier (s a) O.B
-    ((Recognition.inside O).trans inf_le_left) (separated O hi)
+    ((Recognition.inside O).trans inf_le_left) (separated_range O hi)
   have m (b : Kˣ × Matrices T) : c b ≠ 0 := by
     obtain ⟨u,n⟩ := exists_ne (0 : V)
     obtain ⟨v,l⟩ := O.unit n
@@ -88,10 +87,13 @@ theorem similitudes :
   change O.B (f b ((f b).symm _)) (f b ((f b).symm _)) = _
   rw [LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply,t,e]
 
+variable (hi : 5 ≤ finrank K V)
+include hi
+
 theorem semi_bound :
     Nat.card (Faces.semi O) ≤ Nat.card Kˣ * Nat.card (fullGroup O) := by
   letI := Implementer.finiteLinear K V
-  exact (field_units (Recognition.Derived O)).trans (Nat.mul_le_mul_left _ (similitudes O hi))
+  exact (field_units (Recognition.Derived O)).trans (Nat.mul_le_mul_left _ (similitudes O (.inl hi)))
 
 theorem from_five :
     Nat.card (MulAut (Projectivization (fullGroup O))) ≤

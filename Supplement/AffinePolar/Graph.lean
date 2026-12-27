@@ -41,7 +41,7 @@ theorem Graph.eval (g : Graph e P Q z t) (h : Based e P Q) {f : K → K}
   rw [incidence,incidence] at u
   exact eq_neg_of_add_eq_zero_left (u.mp (add_neg_cancel _))
 
-theorem equal [Finite K] [Finite V] (d : 3 ≤ finrank K V)
+theorem equal [Finite K] [Finite V] (d : Nonempty (Pair O))
     (h : ∀ r, Singular O r → r ≠ 0 → O.B x r = O.B y r) : x = y := by
   have a (r) (s : Singular O r) : O.B x r = O.B y r := by
     by_cases n : r = 0
@@ -58,7 +58,7 @@ variable [Finite V] [Finite W] [Finite K]
 
 omit [Finite V] in
 theorem Graph.unique (g : Graph e P Q z w) (j : Graph e P Q z t)
-    (h : Based e P Q) (d : 3 ≤ finrank K Q.part.rest) : w = t := by
+    (h : Based e P Q) (d : Nonempty (Pair Q.residual)) : w = t := by
   apply equal (O := Q.residual) d
   intro r a n
   obtain ⟨v,l⟩ := h.symm.residue n a
@@ -66,7 +66,7 @@ theorem Graph.unique (g : Graph e P Q z w) (j : Graph e P Q z t)
   exact (g.eval h k).trans (j.eval h k).symm
 
 theorem Based.additive (h : Based e P Q) (l : Translates e P)
-    (d : 3 ≤ finrank K P.part.rest) (r : 3 ≤ finrank K Q.part.rest) :
+    (d : Nonempty (Pair P.residual)) (r : Nonempty (Pair Q.residual)) :
     ∃ A : P.part.rest ≃+ Q.part.rest, ∀ v, Graph e P Q v (A v) := by
   choose a j using h.total
   have i : Function.Injective a := fun x y t =>

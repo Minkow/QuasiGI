@@ -31,7 +31,7 @@ theorem realizations (p : ℕ) [Fact p.Prime] [CharP K p] :
   exact Or.inr (h.lift pe)
 
 omit r hi in
-theorem polar_series (O : Model K V) (room : 5 ≤ finrank K V)
+theorem polar_series (O : Model K V) (room : Recognition.PolarRange O)
     {j : ℕ} (direct : ∀ a ∈ derivedSeries (MulAut (Projectivization (fullGroup O))) j,
       Direct (Recognition.Derived O).subtype a) :
     derivedSeries (Factors.Out (Projectivization (fullGroup O))) (j+3) = ⊥ := by
@@ -69,6 +69,6 @@ theorem classical_series :
     · exact m
     have u := m.comp (dual_by_form O.B ((Recognition.inside O).trans inf_le_left))
     rwa [mul_one] at u
-  exact polar_series O (by omega) direct
+  exact polar_series O (.inl (by omega)) direct
 
 end QIso.Supplement.Outer

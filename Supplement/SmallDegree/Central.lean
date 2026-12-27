@@ -36,7 +36,7 @@ variable [Finite K] [Finite V]
 theorem slides (hi : 5 ≤ finrank K V) (h : Flat O) (u : R) (t : K) :
     ∃ g : group P, Slide O P.u u.val t g.val.val := by
   obtain ⟨g,a,b⟩ := short_derived hi (h P.u) (h u.val) (left P u)
-  obtain ⟨k,m,l⟩ := Simplicity.long hi (h P.u) (all_admit P h t)
+  obtain ⟨k,m,l⟩ := Simplicity.long (.inl hi) (h P.u) (all_admit P h t)
   have e := b.slide.mul l.slide (h P.u) (left P u) (O.B.zero_right _)
   rw [O.B.zero_right,mul_zero,add_zero,zero_add,add_zero] at e
   exact ⟨⟨⟨g*k,Subgroup.mul_mem _ a m⟩,u,t,e⟩,e⟩

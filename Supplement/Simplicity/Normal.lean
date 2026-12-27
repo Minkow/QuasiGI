@@ -17,11 +17,8 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {g h : V ≃ₗ[K] V}
 
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
-  (N : Subgroup (group O)) [N.Normal]
-include hi
-
-theorem walk {G : Type u} [Group G] (C : Cover (group O) G)
+variable [Finite K] [Finite V]
+theorem walk (hi : PolarRange O) {G : Type u} [Group G] (C : Cover (group O) G)
     {U W X Y : PolarPoint O} (k : U ≠ W) (e : X ≠ Y) :
     ∃ Z : PolarPoint O, ∃ a b : G,
       polarAction C a U = X ∧ polarAction C a W = Z ∧
@@ -39,6 +36,9 @@ theorem walk {G : Type u} [Group G] (C : Cover (group O) G)
   obtain ⟨b,m,n⟩ := polar_pairs hi C k j t
   exact ⟨Z,a,b,r,s,m,n⟩
 
+variable (hi : 5 ≤ finrank K V) (N : Subgroup (group O)) [N.Normal]
+include hi
+
 theorem transitive (nc : ¬ N ≤ Subgroup.center (group O)) (X Y : PolarPoint O) :
     ∃ g ∈ N, action O g X = Y := by
   by_cases e : X = Y
@@ -48,7 +48,7 @@ theorem transitive (nc : ¬ N ≤ Subgroup.center (group O)) (X Y : PolarPoint O
   obtain ⟨U,v⟩ := not_forall.mp moved
   let W := action O a U
   have k : U ≠ W := Ne.symm v
-  obtain ⟨Z,g,f,r,s,t,u⟩ := walk hi (identity O) k e
+  obtain ⟨Z,g,f,r,s,t,u⟩ := walk (.inl hi) (identity O) k e
   have send (h : group O) :
       action O (h*a*h⁻¹) (action O h U) = action O h W := by
     rw [map_mul,map_mul,map_inv,Equiv.Perm.mul_apply,Equiv.Perm.inv_apply_self,

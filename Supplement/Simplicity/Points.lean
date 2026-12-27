@@ -29,10 +29,9 @@ def identity (O : Model K V) : Cover (group O) (group O) where
 
 abbrev action (O : Model K V) := polarAction (identity O)
 
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
-include hi
+variable [Finite K] [Finite V]
 
-theorem central {a : group O} (h : ∀ X, action O a X = X) : a ∈ Subgroup.center (group O) := by
+theorem central (hi : 5 ≤ finrank K V) {a : group O} (h : ∀ X, action O a X = X) : a ∈ Subgroup.center (group O) := by
   have c : a.val ∈ Subgroup.center (V ≃ₗ[K] V) := by
     apply AffinePolar.central (by omega) (inside O a.property)
     intro z n s
@@ -44,6 +43,9 @@ theorem central {a : group O} (h : ∀ X, action O a X = X) : a ∈ Subgroup.cen
     exact ⟨c,fun t => (a.val.map_ne_zero_iff.mpr n) (by rw [←k,t,zero_smul]),k.symm⟩
   exact Subgroup.mem_center_iff.mpr fun k => Subtype.ext (Subgroup.mem_center_iff.mp c k.val)
 
+variable (hi : PolarRange O)
+include hi
+
 theorem common_orthogonal {X Y : PolarPoint O} (n : X ≠ Y) :
     ∃ Z : PolarPoint O, X ≠ Z ∧ Y ≠ Z ∧ Orth X Z ∧ Orth Y Z := by
   by_cases e : Orth X Y
@@ -53,7 +55,7 @@ theorem common_orthogonal {X Y : PolarPoint O} (n : X ≠ Y) :
   let c := (O.B Y.vec X.vec)⁻¹
   let P : Pair O := ⟨c • X.vec,Y.vec,(X.good.scale c).1,Y.good.1,
     by rw [O.B.scale,inv_mul_cancel₀ a],(X.good.scale c).2,Y.good.2⟩
-  obtain ⟨Q⟩ := PolarIndex.pair P.residual (by have := P.rank; omega)
+  obtain ⟨Q⟩ := hi.complement P
   have s : Singular O Q.u.val := ⟨Q.uu,Q.qu⟩
   have k : Q.u.val ≠ 0 := fun w => FullDegree.nz_u Q (Subtype.ext w)
   let Z : PolarPoint O := Point.ofVec K k s
@@ -74,7 +76,7 @@ theorem common_opposite {X Y : PolarPoint O} (n : X ≠ Y) :
     have k := Point.distinct n.symm
     rw [X.span_eq] at k
     rwa [plane,span_zero_singleton,bot_sup_eq]
-  obtain ⟨z,s,p,q,_⟩ := pivot (room O (by rw [span_zero_singleton,finrank_bot]; omega)) a b
+  obtain ⟨z,s,p,q,_⟩ := pivot (fun t => by rw [span_zero_singleton,bot_sup_eq]; exact hi.spare t) a b
   have nz : z ≠ 0 := fun e => zero_ne_one ((O.B.zero_left _).symm.trans (e ▸ p))
   let Z : PolarPoint O := Point.ofVec K nz s
   have m : z ∈ Z.line := Point.ofVec_mem K nz s

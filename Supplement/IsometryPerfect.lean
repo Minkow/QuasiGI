@@ -22,18 +22,18 @@ include hi
 
 theorem deep_short (s : Singular O x) (t : Singular O y) (p : O.B x y = 0) :
     HasShort ⁅Recognition.Derived O,Recognition.Derived O⁆ O x y :=
-  commutator_short (inside O) (fun u b => residual_slide hi u b) hi s t p
+  commutator_short (inside O) (fun u b => residual_slide (.inl hi) u b) hi s t p
 
 theorem deep_long (s : Singular O x) {t : K} (a : PolarPair.Admits O t) :
     HasLong ⁅Recognition.Derived O,Recognition.Derived O⁆ O x t :=
-  commutator_long hi (inside O) (fun v w b => short_derived hi v w b)
-    (fun v w b => deep_short hi v w b) (fun v => long hi v a) s a
+  commutator_long (.inl hi) (inside O) (fun v w b => short_derived hi v w b)
+    (fun v w b => deep_short hi v w b) (fun v => long (.inl hi) v a) s a
 
 theorem deep (O : Model K V) :
     elementary O ≤ ⁅Recognition.Derived O,Recognition.Derived O⁆ := by
   apply (Subgroup.closure_le _).mpr
   rintro g ⟨m,x,n,s,w,t,p,h⟩
-  have b := slides_of_roots hi (fun a u => deep_short hi s a u) s p
+  have b := slides_of_roots (.inl hi) (fun a u => deep_short hi s a u) s p
   exact prescribe b s n p ((Subgroup.commutator_le_self _).trans (inside O))
     (fun _ a => deep_long hi s a) h (inside O m)
 

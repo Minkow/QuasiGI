@@ -77,7 +77,7 @@ theorem sweep_step (hi : 5 ≤ finrank K V)
     have k : y ∉ W := fun e => o (s.1 _ (l e))
     have p : Extends O W x := ⟨n,s.singular m,orth m⟩
     have r : Extends O W y := ⟨k,⟨b.trans p.good.1,q.trans p.good.2⟩,hy⟩
-    obtain ⟨g,h,c,t,v⟩ := Faces.swing hi p r room
+    obtain ⟨g,h,c,t,v⟩ := Faces.swing (Or.inl hi) p r (Or.inl room)
     refine ⟨⟨g,h⟩,c⁻¹ • x,U.smul_mem _ m,fun e => n ?_,?_⟩
     · simpa only [smul_inv_smul₀ t] using W.smul_mem c e
     rw [map_smul,v,inv_smul_smul₀ t]

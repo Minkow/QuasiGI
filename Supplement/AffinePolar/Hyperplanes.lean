@@ -42,7 +42,7 @@ theorem Models.singular (h : Models e A) (s : Singular O x) : Singular D (A.e x)
 
 variable [Finite K] [Finite V]
 
-theorem Models.perp (h : Models e A) (hi : 5 ≤ finrank K V)
+theorem Models.perp (h : Models e A) (hi : PolarRange O)
     (s : Singular O x) (v : O.B x y = 0) : D.B (A.e x) (A.e y) = 0 := by
   let U : Submodule K V := {
     carrier := {z | D.B (A.e x) (A.e z) = 0}
@@ -63,8 +63,8 @@ theorem Models.perp (h : Models e A) (hi : 5 ≤ finrank K V)
   · rw [n,map_zero,D.B.zero_right]
   exact ((h.act _ m s).orth (h.act _ n a) h.col).mp b
 
-theorem Models.rays [Finite W] (h : Models e A) (hi : 5 ≤ finrank K V)
-    (lo : 5 ≤ finrank K W) : Rays O D A.e := by
+theorem Models.rays [Finite W] (h : Models e A) (hi : PolarRange O)
+    (lo : PolarRange D) : Rays O D A.e := by
   refine ⟨fun x _ c => ⟨A.field.symm c,by rw [A.scale,A.field.apply_symm_apply]⟩,
     fun x s y => ⟨h.perp hi s,fun t => ?_⟩⟩
   have m := h.symm.perp lo (h.singular s) t

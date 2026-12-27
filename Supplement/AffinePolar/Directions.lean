@@ -22,7 +22,7 @@ variable {e : PolarPoint O ≃ PolarPoint D} {P : Pair O} {Q : Pair D}
   {v z : P.part.rest} {w t : Q.part.rest}
 
 variable {A : P.part.rest ≃+ Q.part.rest}
-  (h : Based e P Q) (d : 3 ≤ finrank K Q.part.rest) (g : ∀ v, Graph e P Q v (A v))
+  (h : Based e P Q) (d : Nonempty (Pair Q.residual)) (g : ∀ v, Graph e P Q v (A v))
 
 variable [Finite K] [Finite W]
 

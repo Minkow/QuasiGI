@@ -64,7 +64,7 @@ theorem higher_index (s : Preserves A U) (t : Totally O U) (d : 1 < finrank K U)
   have lower := after_one hi s t d room l (size_line K x)
   have bound : Nat.card (PolarPoint O) ≤ Nat.card (images (⊤ : Subgroup (Derived O)) x) := by
     have hit (X : PolarPoint O) : X.vec ∈ images (⊤ : Subgroup (Derived O)) x := by
-      obtain ⟨g,p,e⟩ := Simplicity.singular hi n X.nz (t.singular m) X.good
+      obtain ⟨g,p,e⟩ := Simplicity.singular (.inl hi) n X.nz (t.singular m) X.good
       exact ⟨⟨⟨g,Simplicity.contained O p⟩,Subgroup.mem_top _⟩,e⟩
     exact Nat.card_le_card_of_injective (fun X => ⟨X.vec,hit X⟩)
       (fun _ _ e => Point.vec_injective (congrArg Subtype.val e))

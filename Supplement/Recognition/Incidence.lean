@@ -42,8 +42,8 @@ theorem Collineation.symm {f : PolarPoint O ≃ PolarPoint D} (h : Collineation 
   rw [h,f.apply_symm_apply,f.apply_symm_apply]
 
 variable {C : Cover (Derived O) G} {E : Cover (Derived D) G} {f : PolarPoint O ≃ PolarPoint D}
-  [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
-  [Finite L] [Finite W] (hj : 5 ≤ finrank L W)
+  [Finite K] [Finite V] (hi : PolarRange O)
+  [Finite L] [Finite W] (hj : PolarRange D)
 
 include hi hj in
 theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
@@ -51,7 +51,7 @@ theorem orth_forward (m : Matches (polarAction C) (polarAction E) f)
   by_contra b
   have a := fun h : X = Y => nonorth_ne b (congrArg f h)
   have back (Z T : PolarPoint O) (t : ¬ Orth (f Z) (f T)) : Orth Z T := by
-    obtain ⟨g,k,l⟩ := polar_pairs (by omega) E (nonorth_ne b) (nonorth_ne t) (iff_of_false b t)
+    obtain ⟨g,k,l⟩ := polar_pairs hj E (nonorth_ne b) (nonorth_ne t) (iff_of_false b t)
     rw [←m] at k l
     have e := (polar_invariant C g X Y).mpr s
     rwa [f.injective k,f.injective l] at e

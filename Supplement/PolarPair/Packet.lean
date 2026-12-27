@@ -81,7 +81,7 @@ theorem packet [Finite V] [Finite K] (i : Fin n) (room : 7 ≤ finrank K V ∨ 1
     (clear _ (by rw [EF,if_neg ne]))
   have ls : HasLong (Recognition.Derived O) O (F C i) d := by
     rcases room with h|h
-    · exact Simplicity.long (by omega) q y.good
+    · exact Simplicity.long (.inl (by omega)) q y.good
     exact SmallRank.long (planePair C j) h q
       (show O.B (E C j) (F C i) = 0 by rw [EF,if_neg ne.symm]) (FF C j i) y.good
   obtain ⟨l,ml,t⟩ := ls

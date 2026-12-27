@@ -27,13 +27,13 @@ structure Calibrated (e : PolarPoint O ≃ PolarPoint D) (P : Pair O) (Q : Pair 
     (A : P.part.rest ≃+ Q.part.rest) (τ : K ≃+* K) (c : K) : Prop where
   based : Based e P Q
   map : ∀ z, Graph e P Q z (A z)
-  low : 3 ≤ finrank K P.part.rest
-  high : 3 ≤ finrank K Q.part.rest
+  low : Nonempty (Pair P.residual)
+  high : Nonempty (Pair Q.residual)
   scale : ∀ a : K, ∀ z, A (a • z) = τ a • A z
   nz : c ≠ 0
   pair : ∀ z v, Q.residual.B (A z) (A v) = c * τ (P.residual.B z v)
 
-theorem prescribe [Finite V] [Finite K] (d : 3 ≤ finrank K V) (k : x ≠ 0) (a : K) :
+theorem prescribe [Finite V] [Finite K] (d : Nonempty (Pair O)) (k : x ≠ 0) (a : K) :
     ∃ z, Singular O z ∧ O.B z x = a := by
   have b : ∃ y, Singular O y ∧ O.B y x ≠ 0 := by
     by_contra! t
@@ -73,7 +73,7 @@ theorem Calibrated.open_chart (p : Singular O (chart P z.val a)) :
   by_cases n : z = 0
   case neg => exact l.nonzero p n
   subst z
-  obtain ⟨R⟩ := PolarIndex.pair P.residual l.low
+  obtain ⟨R⟩ := l.low
   have nz := (pair_nz R).1
   have s : Singular P.residual R.u := ⟨R.uu,R.qu⟩
   have t : O.B R.u.val (chart P (0:P.part.rest).val a) = 0 := by

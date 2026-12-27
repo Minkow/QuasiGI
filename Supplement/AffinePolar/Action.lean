@@ -47,7 +47,7 @@ theorem central (hi : 3 ≤ finrank K V) {g : V ≃ₗ[K] V} (i : g ∈ fullGrou
   change l (g y) = g (l y)
   rw [h,h,map_smul]
 
-theorem Models.compare (h : Models e A) (hi : 5 ≤ finrank K V)
+theorem Models.compare (h : Models e A) (hi : PolarRange O)
     {G : Type u} [Group G] {C E : Cover (Recognition.Derived O) G}
     (m : Matches (polarAction C) (polarAction E) e)
     (a b : Recognition.Derived O) (k : C.π a = E.π b) :
@@ -55,7 +55,7 @@ theorem Models.compare (h : Models e A) (hi : 5 ≤ finrank K V)
       (V ≃ₗ[K] V) ⧸ Subgroup.center (V ≃ₗ[K] V)) = QuotientGroup.mk b.val := by
   symm
   apply QuotientGroup.eq.mpr
-  apply central (by omega) ((fullGroup O).mul_mem
+  apply central (by have := hi.dim; omega) ((fullGroup O).mul_mem
     ((fullGroup O).inv_mem (inside O b.property)) (inside O (h.derived hi a)))
   intro y n s
   obtain ⟨x,rfl⟩ := A.e.surjective y
@@ -68,7 +68,7 @@ theorem Models.compare (h : Models e A) (hi : 5 ≤ finrank K V)
   change b.val.symm (A.move a.val (A.e x)) = _
   rw [A.move_apply,r,map_smul,b.val.symm_apply_apply]
 
-theorem Models.carries (h : Models e A) (hi : 5 ≤ finrank K V)
+theorem Models.carries (h : Models e A) (hi : PolarRange O)
     {β : MulAut (Projectivization (fullGroup O))}
     (f : Induces (Recognition.Derived O).subtype A β) :
     Outer.Direct (Recognition.Derived O).subtype β := by

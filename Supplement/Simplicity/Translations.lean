@@ -60,12 +60,12 @@ theorem At.fixes (s : Singular O x) (a : At O x g) : g x = x := by
   exact h.fixes s.1 (O.B.flip_zero p)
 
 theorem commutator_long [Finite V] [Finite K] {H : Subgroup (V ≃ₗ[K] V)}
-    (hi : 5 ≤ finrank K V) (sub : H ≤ fullGroup O)
+    (hi : PolarRange O) (sub : H ≤ fullGroup O)
     (short : ∀ {v w}, Singular O v → Singular O w → O.B v w = 0 → HasShort H O v w)
     (deep : ∀ {v w}, Singular O v → Singular O w → O.B v w = 0 → HasShort ⁅H,H⁆ O v w)
     {t : K} (base : ∀ {v}, Singular O v → HasLong H O v t)
     (s : Singular O x) (a : PolarPair.Admits O t) : HasLong ⁅H,H⁆ O x t := by
-  obtain ⟨P,m,n⟩ := spare O (K ∙ x) (by have := size_line K x; omega)
+  obtain ⟨P,m,n⟩ := hi.spare x
   have b := m _ (mem_span_singleton_self x)
   have c := n _ (mem_span_singleton_self x)
   have r := FullDegree.singular_u P
@@ -76,9 +76,9 @@ theorem commutator_long [Finite V] [Finite K] {H : Subgroup (V ≃ₗ[K] V)}
     (Subgroup.commutator_mem_commutator h l)
   rw [u,step,P.vu,O.B.flip_zero b,one_smul,mul_zero,zero_smul,add_zero]
 
-theorem long [Finite V] [Finite K] (hi : 5 ≤ finrank K V) (s : Singular O x)
+theorem long [Finite V] [Finite K] (hi : PolarRange O) (s : Singular O x)
     {t : K} (a : PolarPair.Admits O t) : HasLong (Recognition.Derived O) O x t := by
-  refine commutator_long hi le_rfl ?_ (fun t u b => short_derived hi t u b)
+  refine commutator_long hi le_rfl ?_ (fun t u b => hi.short t u b)
     (fun v => a.realize v) s a
   intro v w p q l
   obtain ⟨f,k⟩ := Recognition.root p q l

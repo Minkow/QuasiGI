@@ -1,12 +1,13 @@
 import Supplement.AffinePolar.Field
+import Supplement.Outer.Field
 
 /-!
 # Recovering the multiplier
 
 Pull back the form in the second coordinate. The representing
 vector in the first coordinate depends additively on its argument.
-The scalar lemma applies a second time, with no comparison of the
-two involutions.
+In residual dimension two the two actions use the same involution.
+Its commutation with the field map makes this adjoint linear.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -36,7 +37,8 @@ theorem adjoint (O : Model K V) (D : Model K W) (s : ∀ a : K, ∀ x, A (a • 
     rw [O.B.sub_left,O.B.add_left,t,t,t,map_add,D.B.add_left,map_add,sub_self]
   exact ⟨AddMonoidHom.mk' f m,fun x y => (τ.symm_apply_eq.mp (t x y).symm)⟩
 
-theorem Rays.multiplier [Finite K] (h : Rays O D A) (d : 3 ≤ finrank K V)
+theorem Rays.multiplier [Finite K] (h : Rays O D A)
+    (d : 3 ≤ finrank K V ∨ (finrank K V = 2 ∧ LowPolar.SplitCase O ∧ O.B.σ = D.B.σ))
     (s : ∀ a : K, ∀ x, A (a • x) = τ a • A x) :
     ∃ c : K, c ≠ 0 ∧ ∀ x y, D.B (A x) (A y) = c * τ (O.B x y) := by
   obtain ⟨F,t⟩ := adjoint O D s
@@ -58,7 +60,22 @@ theorem Rays.multiplier [Finite K] (h : Rays O D A) (d : 3 ≤ finrank K V)
     have b := D.B.flip_zero ((h.orth x a v).mp p)
     rw [t,map_eq_zero] at b
     exact O.B.flip_zero b
-  obtain ⟨a,b⟩ := k.scalar d
+  have scalar : ∃ a : K, ∀ x, F x = a • x := by
+    rcases d with hi|⟨r,i,l⟩
+    · exact k.scalar hi
+    obtain ⟨P⟩ := LowPolar.split_pair i r.ge
+    apply k.on_plane r P i
+    intro b
+    apply sub_eq_zero.mp
+    apply O.B.reg
+    intro y
+    rw [O.B.sub_left,sub_eq_zero]
+    apply τ.injective
+    letI := Fintype.ofFinite K
+    obtain ⟨p,_,_,prime,_⟩ := FiniteField.card' K
+    letI : Fact p.Prime := ⟨prime⟩
+    rw [←t,s,D.B.scale_left,t,O.B.scale_left,map_mul,l,Outer.field_comm p D.B.σ τ]
+  obtain ⟨a,b⟩ := scalar
   have r (x y : V) : D.B (A x) (A y) = τ (O.B.σ a) * τ (O.B x y) := by
     rw [t,b,O.B.scale_left,map_mul]
   refine ⟨_,fun e => ?_,r⟩

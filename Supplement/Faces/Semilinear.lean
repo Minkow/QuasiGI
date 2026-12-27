@@ -31,20 +31,20 @@ def semi (O : Model K V) : Subgroup (Aut O) := by
           mul_mem' := c.mul
           inv_mem' := c.inv }
 
-variable (hi : 5 ≤ finrank K V)
+variable (hi : PolarRange O)
 
-abbrev twist (hi : 5 ≤ finrank K V) (O : Model K V) (a : Aut O) :=
-  centralCover (Isometry.separated O hi) a
+abbrev twist (O : Model K V) (hi : PolarRange O) (a : Aut O) :=
+  centralCover (Isometry.separated_range O hi) a
 
 include hi
 
 theorem relative (a b : Aut O) (e : Equiv.Perm (PolarPoint O))
-    (m : Matches (polarAction (twist hi O a)) (polarAction (twist hi O b)) e) :
+    (m : Matches (polarAction (twist O hi a)) (polarAction (twist O hi b)) e) :
     b⁻¹*a ∈ semi O := by
-  let D := twist hi O (b⁻¹*a)
-  let E := twist hi O 1
-  let A := twist hi O a
-  let B := twist hi O b
+  let D := twist O hi (b⁻¹*a)
+  let E := twist O hi 1
+  let A := twist O hi a
+  let B := twist O hi b
   have u : Matches (polarAction D) (polarAction E) e := by
     intro t X
     obtain ⟨g,rfl⟩ := D.onto t
@@ -58,10 +58,10 @@ theorem relative (a b : Aut O) (e : Equiv.Perm (PolarPoint O))
     rw [A.act_eq,←k,B.act_eq] at l
     rw [D.act_eq,←h,E.act_eq]
     exact l
-  obtain ⟨_,r,h⟩ := Realization.polar_induces hi O (b⁻¹*a) e u
-  exact r.carries (by omega) h
+  obtain ⟨_,r,h⟩ := Realization.polar_induces O hi (b⁻¹*a) e u
+  exact r.carries hi h
 
-theorem index (O : Model K V) : (semi O).index ≤ 3 := by
+theorem index_range : (semi O).index ≤ if finrank K V = 4 then 2 else 3 := by
   letI := Implementer.finiteLinear K V
   obtain ⟨p,hp⟩ := CharP.exists K
   letI := hp
@@ -70,8 +70,12 @@ theorem index (O : Model K V) : (semi O).index ≤ 3 := by
   letI : Fact p.Prime := ⟨prime⟩
   choose f h using (QuotientGroup.mk_surjective (s := semi O))
   rw [Subgroup.index_eq_card]
-  apply count hi (twist hi O 1) (fun i => twist hi O (f i)) p
+  apply count hi (twist O hi 1) (fun i => twist O hi (f i)) p
   rintro i j ⟨e,m⟩
   exact (h i).symm.trans ((QuotientGroup.eq.mpr (relative hi _ _ e m)).symm.trans (h j))
+
+omit hi in
+theorem index (d : 5 ≤ finrank K V) (O : Model K V) : (semi O).index ≤ 3 := by
+  simpa only [if_neg (by omega : finrank K V ≠ 4)] using index_range (O := O) (.inl d)
 
 end QIso.Supplement.Faces

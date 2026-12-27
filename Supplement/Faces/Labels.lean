@@ -25,13 +25,13 @@ structure Label (E C : Cover (Recognition.Derived O) G) (U : Submodule K V) : Pr
   size : finrank K U = 1 ∨ 2 * finrank K U ≤ finrank K V ∧ finrank K V ≤ 2 * finrank K U + 1
   at_point : ∃ X, (stab (polarAction C) X).comap E.π = hold O U
 
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : PolarRange O)
 include hi
 
 theorem label [Finite G] (E C : Cover (Recognition.Derived O) G) (p : ℕ) [Fact p.Prime] [CharP K p] :
     ∃ U, Label E C U := by
   letI := Implementer.finiteLinear K V
-  obtain ⟨P,_,_⟩ := spare O ⊥ (by rw [finrank_bot]; omega)
+  obtain ⟨P,_,_⟩ := hi.spare (0 : V)
   have n : P.u ≠ 0 := fun t => one_ne_zero (P.vu.symm.trans (by rw [t,O.B.zero_right]))
   let X : PolarPoint O := Point.ofVec K n ⟨P.uu,P.qu⟩
   obtain ⟨U,m,s,h⟩ := local_singular (inside O)
@@ -42,7 +42,7 @@ theorem label [Finite G] (E C : Cover (Recognition.Derived O) G) (p : ℕ) [Fact
   by_cases a : 2 * finrank K U + 2 ≤ finrank K V
   · left
     by_contra t
-    have i := higher_index hi h s (by omega) (Or.inl a)
+    have i := higher_index (by omega) h s (by omega) (Or.inl a)
     rw [Subgroup.index_comap_of_surjective _ E.onto,(polar_transitive C hi).index X] at i
     exact i.false
   exact Or.inr ⟨s.small,by omega⟩

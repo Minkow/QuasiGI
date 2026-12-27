@@ -1,4 +1,4 @@
-import Supplement.Recognition.PerpSpan
+import Supplement.RankTwo.Short
 import Supplement.PolarPair.Growth
 
 /-!
@@ -18,7 +18,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x y z w : V} {t d : K}
   {g h : V ≃ₗ[K] V} {H : Subgroup (V ≃ₗ[K] V)}
 
-theorem slides_of_roots [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+theorem slides_of_roots [Finite V] [Finite K] (hi : PolarRange O)
     (a : ∀ {v}, Singular O v → O.B x v = 0 → HasShort H O x v)
     (s : Singular O x) (e : O.B x w = 0) : HasSlide H O x w := by
   let U := growth H s
@@ -28,8 +28,8 @@ theorem slides_of_roots [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
     exact a.grows s l
   exact available (perp_span hi U generator e)
 
-theorem residual_slide [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+theorem residual_slide [Finite V] [Finite K] (hi : PolarRange O)
     (s : Singular O x) (e : O.B x w = 0) : HasSlide (Recognition.Derived O) O x w :=
-  slides_of_roots hi (fun t p => short_derived hi s t p) s e
+  slides_of_roots hi (fun t p => hi.short s t p) s e
 
 end QIso.Supplement.PolarPair

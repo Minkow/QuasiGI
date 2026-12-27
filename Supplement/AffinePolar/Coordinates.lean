@@ -1,4 +1,5 @@
 import Supplement.AffinePolar.Intercept
+import Supplement.AffinePolar.Squares
 
 /-!
 # Extending the calibrated map to the whole space
@@ -87,26 +88,36 @@ theorem Calibrated.coordinates [Finite K] [Finite V] [Finite W] :
   have t := (q.left (inv_ne_zero m)).right (inv_ne_zero ((map_ne_zero C.field).mpr m))
   rwa [inv_smul_smul₀ m,inv_smul_smul₀ ((map_ne_zero C.field).mpr m)] at t
 
+variable {G : Type u} [Group G]
+  {C : Cover (Recognition.Derived O) G} {E : Cover (Recognition.Derived D) G}
+
 theorem coordinates [Finite K] [Finite V] [Finite W] (h : Based e P Q)
-    (d : 5 ≤ finrank K V) (r : 5 ≤ finrank K W) (a : Translates e P) :
-    ∃ C : Coordinates K V K W, ∀ x, x ≠ 0 → Singular O x → Link e x (C.e x) := by
-  rw [P.rank] at d
-  rw [Q.rank] at r
-  have i : 3 ≤ finrank K P.part.rest := by omega
-  have j : 3 ≤ finrank K Q.part.rest := by omega
-  obtain ⟨F,g⟩ := h.additive a i j
+    (lo : PolarRange O) (hi : PolarRange D) (same : 5 ≤ finrank K V ∨ O.B.σ = D.B.σ)
+    (m : Matches (polarAction C) (polarAction E) e) :
+    ∃ B : Coordinates K V K W, ∀ x, x ≠ 0 → Singular O x → Link e x (B.e x) := by
+  have i := lo.complement P
+  have j := hi.complement Q
+  obtain ⟨F,g⟩ := h.additive (translates lo P m) i j
   have b := rays h j g
-  obtain ⟨σ,t⟩ := b.field i
-  obtain ⟨c,n,v⟩ := b.multiplier i t
+  have d : 3 ≤ finrank K P.part.rest ∨
+      (finrank K P.part.rest = 2 ∧ LowPolar.SplitCase P.residual ∧
+        P.residual.B.σ = Q.residual.B.σ) := by
+    have r := P.rank
+    rcases lo with p|⟨p,s,_⟩
+    · exact Or.inl (by omega)
+    exact Or.inr ⟨by omega,s.imp id fun a v => a v.val,same.resolve_left (by omega)⟩
+  obtain ⟨σ,t⟩ := b.field (d.imp_right fun k => by
+    obtain ⟨R⟩ := i
+    exact ⟨k.1,k.2.1,R,scalar_axis h j g m lo ⟨R.vv,R.qv⟩ (pair_nz R).2⟩)
+  obtain ⟨c,n,v⟩ := b.multiplier d t
   exact (show Calibrated e P Q F σ c from ⟨h,g,i,j,t,n,v⟩).coordinates
 
-theorem matched [Finite K] [Finite V] [Finite W] {G : Type u} [Group G]
-    {C : Cover (Recognition.Derived O) G} {E : Cover (Recognition.Derived D) G}
-    (lo : 5 ≤ finrank K V) (hi : 5 ≤ finrank K W)
+theorem matched [Finite K] [Finite V] [Finite W]
+    (lo : PolarRange O) (hi : PolarRange D) (same : 5 ≤ finrank K V ∨ O.B.σ = D.B.σ)
     (m : Matches (polarAction C) (polarAction E) e) (t : Collineation e) :
     ∃ A : Coordinates K V K W, ∀ x, x ≠ 0 → Singular O x → Link e x (A.e x) := by
-  obtain ⟨P⟩ := PolarIndex.pair O (by omega)
+  obtain ⟨P⟩ := PolarIndex.pair O (by have := lo.dim; omega)
   obtain ⟨Q,h⟩ := choose_base t P
-  exact coordinates h lo hi (translates lo P m)
+  exact coordinates h lo hi same m
 
 end QIso.Supplement.AffinePolar

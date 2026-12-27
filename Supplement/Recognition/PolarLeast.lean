@@ -26,7 +26,7 @@ theorem has_points (O : Model K V) : Nonempty (PolarPoint O) := by
   exact ⟨Point.ofVec K h.nz h.good⟩
 
 omit hi in
-theorem polar_transitive (room : 5 ≤ finrank K V) : Transitive (polarAction C) := by
+theorem polar_transitive (room : PolarRange O) : Transitive (polarAction C) := by
   intro X Y
   obtain ⟨g,t,e⟩ := Simplicity.singular room X.nz Y.nz X.good Y.good
   exact ⟨_,C.hit _ ⟨g,Simplicity.contained O t⟩ X.nz X.mem (by change g X.vec ∈ _; rw [e]; exact Y.mem)⟩
@@ -50,15 +50,15 @@ theorem polar_minimal (A : Subgroup G) (l : Local p A) (d : A.index ≤ Nat.card
     (le_antisymm (Submodule.finrank_mono ((span_singleton_le_iff_mem x U).mpr m))
       (size.trans (finrank_span_singleton a).ge))
   refine ⟨X,index_rigid (C.fixed_of_preserves _ (by rwa [t])) ?_⟩
-  rwa [(polar_transitive C (by omega)).index X]
+  rwa [(polar_transitive C (.inl (by omega))).index X]
 
 theorem polar_least : Least p (polarAction C) where
-  moves := polar_transitive C (by omega)
-  witness X := polar_local X (by omega) C p
+  moves := polar_transitive C (.inl (by omega))
+  witness X := polar_local X (.inl (by omega)) C p
   bound A l := by
     by_cases d : A.index ≤ Nat.card (PolarPoint O)
     · obtain ⟨X,rfl⟩ := polar_minimal hi C p A l d
-      exact ((polar_transitive C (by omega)).index X).ge
+      exact ((polar_transitive C (.inl (by omega))).index X).ge
     exact (lt_of_not_ge d).le
 
 theorem polar_sharp : Sharp p (polarAction C) :=

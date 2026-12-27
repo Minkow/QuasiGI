@@ -1,4 +1,4 @@
-import Supplement.AffinePolar.Scalars
+import Supplement.AffinePolar.Plane
 import Supplement.Coordinates
 
 /-!
@@ -39,12 +39,18 @@ theorem Rays.pull (a : K) :
   rw [A.apply_symm_apply,D.B.scale,(h.orth x s y).mp p,mul_zero]
 
 include h in
-theorem Rays.field [Finite V] [Finite K] (d : 3 ≤ finrank K V) :
+theorem Rays.field [Finite V] [Finite K]
+    (d : 3 ≤ finrank K V ∨ (finrank K V = 2 ∧ LowPolar.SplitCase O ∧
+      ∃ P : Pair O, ∀ a t : K, A.symm (a • A (t • P.v)) = t • A.symm (a • A P.v))) :
     ∃ τ : K ≃+* K, ∀ a : K, ∀ x, A (a • x) = τ a • A x := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (show 0 < finrank K V by omega)
   obtain ⟨x,n⟩ := exists_ne (0 : V)
-  choose σ e using fun a => (h.pull a).scalar d
+  have scalar (a : K) : ∃ c : K, ∀ x, A.symm (a • A x) = c • x := by
+    rcases d with p | ⟨r,s,P,f⟩
+    · exact (h.pull a).scalar p
+    exact (h.pull a).on_plane r P s (f a)
+  choose σ e using scalar
   have b (a : K) (v : V) : A (σ a • v) = a • A v := A.symm_apply_eq.mp (e a v) |>.symm
   have k {a b : K} (e : A (a • x) = A (b • x)) : a = b :=
     smul_left_injective K n (A.injective e)

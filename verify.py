@@ -116,7 +116,7 @@ def main():
     inputs = "INPUTS PASS permutation pair schreier nonalternating"
     check(inputs in axioms, "Missing finite-group input audit")
     print(inputs, flush=True)
-    check("PATHS PASS unitary three-spaces, classical actions, residual hypotheses, search and verification"
+    check("PATHS PASS classical outer groups, classical actions, residual hypotheses, search and verification"
           in axioms, "Missing group, representation, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")

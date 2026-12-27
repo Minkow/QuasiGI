@@ -19,12 +19,12 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable [Finite K] [Finite V]
 
-theorem at_pivot (hi : 5 ≤ finrank K V) (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
+theorem at_pivot (hi : PolarRange O) (s : Singular O x) (p : O.B x y = 1) (q : O.B x z = 1)
     (b : O.B z z = O.B y y) (a : O.q z = O.q y) :
     ∃ g ∈ elementary O, (∀ w, O.B x w = 0 → O.B z w = O.B y w → g w = w) ∧ g y = z := by
   have n : x ≠ 0 := fun e => zero_ne_one ((O.B.zero_left y).symm.trans (e ▸ p))
   have l : O.B x (z-y) = 0 := by rw [O.B.sub_right,p,q,sub_self]
-  obtain ⟨f,r,t,k⟩ := residual_slide (by omega) s l
+  obtain ⟨f,r,t,k⟩ := residual_slide hi s l
   have m : f ∈ elementary O :=
     Subgroup.subset_closure (show f ∈ generators O from ⟨r,x,n,s,z-y,t,l,k⟩)
   let c := twist O * O.B (z-y) y + t
@@ -35,7 +35,7 @@ theorem at_pivot (hi : 5 ≤ finrank K V) (s : Singular O x) (p : O.B x y = 1) (
   have ok : PolarPair.Admits O c :=
     at_one_vector s (q.trans_ne one_ne_zero)
       (by rw [shift_z,i.1,b]) (by rw [shift_z,i.2,a])
-  obtain ⟨j,tj,hj⟩ := long (by omega) s ok
+  obtain ⟨j,tj,hj⟩ := long hi s ok
   have jn : j ∈ elementary O := Subgroup.subset_closure
     (show j ∈ generators O from ⟨tj,x,n,s,0,c,O.B.zero_right _,hj.slide⟩)
   refine ⟨j⁻¹*f,(elementary O).mul_mem ((elementary O).inv_mem jn) m,?_,?_⟩
@@ -47,7 +47,7 @@ theorem at_pivot (hi : 5 ≤ finrank K V) (s : Singular O x) (p : O.B x y = 1) (
   exact (j.symm_apply_eq).mpr (by rw [e,hj,q,mul_one])
 
 section
-variable (hi : 5 ≤ finrank K V) {U : Submodule K V}
+variable (hi : PolarRange O) {U : Submodule K V}
 include hi
 
 theorem independent (r : Room O U) (u : y ∉ U) (v : z ∉ U ⊔ K ∙ y)
@@ -79,7 +79,7 @@ theorem match_space (r : Room O U) (u : y ∉ U) (v : z ∉ U)
 theorem singular (a : y ≠ 0) (b : z ≠ 0) (s : Singular O y) (t : Singular O z) :
     ∃ g ∈ elementary O, g y = z := by
   obtain ⟨g,m,_,h⟩ := match_space (O := O) hi
-    (room O (U := ⊥) (by rw [finrank_bot]; omega)) (y := y) (z := z)
+    (U := ⊥) (fun t => by rw [bot_sup_eq]; exact hi.spare t) (y := y) (z := z)
     (by rwa [mem_bot]) (by rwa [mem_bot])
     (fun u l => by rw [mem_bot] at l; rw [l,O.B.zero_right,O.B.zero_right])
     (t.1.trans s.1.symm) (t.2.trans s.2.symm)
@@ -90,7 +90,7 @@ theorem match_vector (f : V ≃ₗ[K] V) (i : f ∈ fullGroup O) (y : V) :
   by_cases n : y = 0
   · exact ⟨1,(elementary O).one_mem,by rw [n,map_zero,map_zero]⟩
   obtain ⟨g,m,_,h⟩ := match_space (O := O) hi
-    (room O (U := ⊥) (by rw [finrank_bot]; omega)) (y := y) (z := f y)
+    (U := ⊥) (fun t => by rw [bot_sup_eq]; exact hi.spare t) (y := y) (z := f y)
     (by rwa [mem_bot]) (by rw [mem_bot]; exact f.map_ne_zero_iff.mpr n)
     (fun u l => by rw [mem_bot] at l; rw [l,O.B.zero_right,O.B.zero_right])
     (i.1 _ _) (i.2 _)

@@ -54,22 +54,25 @@ theorem twisted_null (u : Twisted O.s) (d : 2 ≤ finrank K V) :
 
 def SplitCase (O : Model K V) := Twisted O.s ∨ ∀ x, O.N x = 0
 
+theorem split_pair (u : SplitCase O) (d : 2 ≤ finrank K V) : Nonempty (Pair O) := by
+  have a : ∃ x, x ≠ 0 ∧ O.N x = 0 := by
+    rcases u with t|t
+    · exact twisted_null t (by omega)
+    letI : FiniteDimensional K V := Module.Finite.of_finite
+    letI := finrank_pos_iff.mp (show 0 < finrank K V by omega)
+    obtain ⟨x,nx⟩ := exists_ne (0 : V)
+    exact ⟨_,nx,t x⟩
+  obtain ⟨x,nx,z⟩ := a
+  obtain ⟨b,q⟩ := O.vanishes z
+  obtain ⟨y,l⟩ := O.unit nx
+  obtain ⟨c,f,g,r⟩ := O.adjust b q l
+  exact ⟨⟨x,_,b,g,f,q,r⟩⟩
+
 theorem full_chart (u : SplitCase O) (n : ℕ) (d : 2*n ≤ finrank K V) : Nonempty (Chart O n) := by
   induction n generalizing V with
   | zero => exact ⟨blank O⟩
   | succ n ih =>
-    have a : ∃ x, x ≠ 0 ∧ O.N x = 0 := by
-      rcases u with t|t
-      · exact twisted_null t (by omega)
-      letI : FiniteDimensional K V := Module.Finite.of_finite
-      letI := finrank_pos_iff.mp (show 0 < finrank K V by omega)
-      obtain ⟨x,nx⟩ := exists_ne (0 : V)
-      exact ⟨_,nx,t x⟩
-    obtain ⟨x,nx,z⟩ := a
-    obtain ⟨b,q⟩ := O.vanishes z
-    obtain ⟨y,l⟩ := O.unit nx
-    obtain ⟨c,f,g,r⟩ := O.adjust b q l
-    let P : Pair O := ⟨x,_,b,g,f,q,r⟩
+    obtain ⟨P⟩ := split_pair u (by omega)
     have w : SplitCase P.residual := u.imp id fun h v => h v.val
     rw [P.rank] at d
     obtain ⟨C⟩ := ih w (by omega)

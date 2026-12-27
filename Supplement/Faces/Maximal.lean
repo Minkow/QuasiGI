@@ -17,7 +17,7 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V)
+variable [Finite K] [Finite V] (hi : PolarRange O)
   {G : Type u} [Group G] (C E : Cover (Recognition.Derived O) G)
 include hi
 

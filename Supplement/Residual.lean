@@ -1,6 +1,8 @@
 import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
-import Supplement.Outer.Linear
+import Supplement.RankTwo.Outer
+import Supplement.BinaryFour.Alternating
+import Supplement.LowPolar.Ends
 import Supplement.PolarPair.Generators
 import Supplement.NormCircle.Conclusion
 import Supplement.Unital.Result
@@ -68,8 +70,8 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 5 G →
-      ¬ Unital.Image G → IsSolvable (Factors.Out G)
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ClassicalFrom 0 G →
+      IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
     (t : ∃ x y : G, Subgroup.closure {x,y} = ⊤) : ∃ x y : H, Subgroup.closure {x,y} = ⊤ :=
@@ -117,23 +119,49 @@ theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 5 G) :
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
   exact Outer.transport e.symm (Outer.classical_solvable r hi)
 
+theorem ClassicalFrom.reduced {G : Type v} [Group G] [IsSimpleGroup G]
+    (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) :
+    SLImage G ∨ ClassicalFrom 5 G ∨ Unital.Image G ∨ Factors.Alternating G 6 ∨ RankTwo.Image G := by
+  by_cases l : SLImage G
+  · exact Or.inl l
+  obtain ⟨K,V,_,_,_,_,_,J,r,_,⟨e⟩⟩ := c
+  right
+  obtain ⟨O,rfl,h⟩ := LowPolar.outside_linear e r na l
+  rcases h with ⟨d,s⟩|⟨d,s⟩|d
+  · exact Or.inr (Or.inl ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,
+      inferInstance,O,d,s,⟨e⟩⟩)
+  · right
+    right
+    by_cases b : 2 < Nat.card K
+    · exact Or.inr ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,
+        inferInstance,O,d,s,b,⟨e⟩⟩
+    have m : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
+    exact Or.inl (BinaryFour.alternating d (by omega) s e)
+  exact Or.inl ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,
+    inferInstance,_,r,d,⟨e⟩⟩
+
+theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+    (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
+  rcases c.reduced na with l|h|u|⟨_,⟨e⟩⟩|w
+  · exact l.solvable na
+  · exact h.solvable
+  · exact u.outer na
+  · exact Outer.transport e.symm (AltAction.solvable (I := Fin 6) (by rw [Fintype.card_fin]; decide))
+  exact w.outer
+
 theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases sl : SLImage G
-  · exact sl.solvable na
-  by_cases c : ClassicalFrom 5 G
-  · exact c.solvable
-  by_cases u : Unital.Image G
-  · exact u.outer na
-  exact a G na (fun n w => h ⟨n,w⟩) sl c u
+  by_cases c : ClassicalFrom 0 G
+  · exact c.outer na
+  exact a G na (fun n w => h ⟨n,w⟩) c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
-  fun G _ _ _ na _ _ _ _ => a G na
+  fun G _ _ _ na _ _ => a G na
 
 end QIso.Supplement

@@ -42,7 +42,7 @@ theorem one_pivot [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
     (k : P.residual.B v b = 1) (t : P.residual.B b b = P.residual.B a a)
     (e : P.residual.q b = P.residual.q a) :
     ∃ g : Derived O, g.val P.u = P.u ∧ g.val P.v = P.v ∧ g.val a.val = b.val := by
-  obtain ⟨g,m,j,r⟩ := Simplicity.at_pivot (O := O) (by omega)
+  obtain ⟨g,m,j,r⟩ := Simplicity.at_pivot (O := O) (.inl (by omega))
     (show Singular O v.val from s) (y := a.val) (z := b.val) h k t e
   refine ⟨⟨g,Simplicity.contained O m⟩,j _ (O.B.flip_zero (left P v)) ?_,
     j _ (O.B.flip_zero (right P v)) ?_,r⟩

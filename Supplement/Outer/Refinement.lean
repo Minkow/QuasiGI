@@ -1,5 +1,6 @@
 import Supplement.Outer.Multiplier
-import Supplement.Realization.Spanning
+import Supplement.AffinePolar.Frame
+import Supplement.Simplicity.Transport
 import Supplement.ProjectiveLaw
 import Supplement.Recognition.Frames
 
@@ -17,7 +18,7 @@ namespace QIso.Supplement.Outer
 open Module Submodule Subgroup Polar Isometry
 universe v
 variable {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
-  (O : Model K V) (hi : 5 ≤ finrank K V)
+  (O : Model K V) (hi : Recognition.PolarRange O)
 include hi
 
 theorem invariant_zero (δ : V →+ K)
@@ -28,7 +29,7 @@ theorem invariant_zero (δ : V →+ K)
     obtain ⟨g,m,t⟩ := Simplicity.singular hi n k a b
     exact (fixed ⟨g,Simplicity.contained O m⟩ x).symm.trans (congrArg δ t)
   have zero (x : V) (m : Recognition.Singular O x) : δ x = 0 := by
-    obtain ⟨P,l,k⟩ := spare O (K ∙ x) (by have := size_line K x; omega)
+    obtain ⟨P,l,k⟩ := hi.spare x
     have i : P.u ∉ (K ∙ x : Submodule K V) :=
       fun u => one_ne_zero (P.vu.symm.trans (k _ u))
     have n : x + P.u ≠ 0 := by
@@ -41,7 +42,7 @@ theorem invariant_zero (δ : V →+ K)
     rw [map_add] at a
     exact add_right_cancel (a.trans (zero_add _).symm)
   intro v
-  obtain ⟨x,y,z,t,u,k,rfl⟩ := Realization.singular_span O hi v
+  obtain ⟨x,y,z,t,u,k,rfl⟩ := AffinePolar.spans O (PolarIndex.pair O (by have := hi.dim; omega)) v
   rw [map_sub,map_add,zero _ t,zero _ u,zero _ k,add_zero,sub_zero]
 
 theorem fixed_refinement {a : MulAut (Projectivization (fullGroup O))}
@@ -75,6 +76,6 @@ theorem polar_step {a b : MulAut (Projectivization (fullGroup O))}
   letI : Finite (V ≃ₗ[K] V) := Trim.finite_aut
   have e := matrices_commute s t
   have l : Recognition.Derived O ≤ O.B.iso := (Recognition.inside O).trans inf_le_left
-  exact ⟨_,fixed_refinement O hi e (fixed_pairing s t O.B l (Isometry.separated O hi)),e⟩
+  exact ⟨_,fixed_refinement O hi e (fixed_pairing s t O.B l (Isometry.separated_range O hi)),e⟩
 
 end QIso.Supplement.Outer

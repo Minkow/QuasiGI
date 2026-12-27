@@ -44,7 +44,7 @@ theorem Link.move {r : W} (h : Link e x r)
   exact E.act_mem _ j q
 
 theorem translates [Finite K] [Finite V]
-    (room : 5 ≤ finrank K V)
+    (room : PolarRange O)
     (P : Pair O) (m : Matches (polarAction C) (polarAction E) e) : Translates e P := by
   intro r _ n c
   obtain ⟨z,t⟩ := P.residual.unit n

@@ -56,7 +56,7 @@ theorem at_pair [Finite V] [Finite K] (P : Pair O)
     (p : O.B P.u w = 0) (q : O.B P.v w = 0) :
     HasSlide (Recognition.Derived O) O P.u w := by
   rcases room with h|h
-  · exact residual_slide (by omega) ⟨P.uu,P.qu⟩ p
+  · exact residual_slide (.inl (by omega)) ⟨P.uu,P.qu⟩ p
   exact slide P h p q
 
 theorem at_pair_short [Finite V] [Finite K] (P : Pair O)

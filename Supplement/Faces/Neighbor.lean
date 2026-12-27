@@ -1,12 +1,14 @@
 import Supplement.Faces.Swing
+import Supplement.RankTwo.Coefficients
 
 /-!
-# One orbit with three residual coordinates
+# One orbit of extensions
 
 Adjust a vector outside the plane of two nonperpendicular points.
 If the new singular direction is perpendicular to the second
 point, subtract a multiple of that point to make it perpendicular
-to both.
+to both. In a split four-space a third singular direction
+in the same hyperbolic plane supplies the pivot.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -49,10 +51,31 @@ theorem outside_pair (a : Extends O W x) (b : Extends O W y)
   simpa only [add_sub_cancel_right,inv_smul_smul₀ nc] using
     L.smul_mem c⁻¹ (L.sub_mem m (L.smul_mem j mx))
 
-theorem swing (hi : 5 ≤ finrank K V) (a : Extends O W x) (b : Extends O W y)
-    (room : 2 * finrank K W + 3 ≤ finrank K V) : Swing O W x y := by
+theorem split_swing (hi : PolarRange O) (s : LowPolar.SplitCase O)
+    (a : Extends O W x) (b : Extends O W y) (n : O.B y x ≠ 0) :
+    Swing O W x y := by
+  let c := (O.B y x)⁻¹
+  have t := a.good.scale c
+  have r : O.B y (c • x) = 1 := by rw [O.B.scale,inv_mul_cancel₀ n]
+  let P : Pair O := ⟨_,_,t.1,b.good.1,r,t.2,b.good.2⟩
+  obtain ⟨d,u,f⟩ := RankOne.partner_parameter P s
+  have z := (admissible_iff t b.good r d).mpr f
+  refine pivot hi a b z ((perp O.B W).add_mem b.orth
+    ((perp O.B W).smul_mem _ ((perp O.B W).smul_mem _ a.orth))) ?_ ?_
+  · rw [O.B.add_left,O.B.scale_left,O.B.scale_left,a.good.1,mul_zero,mul_zero,add_zero]
+    exact n
+  intro h
+  have h' := O.B.flip_zero h
+  rw [O.B.add,b.good.1,O.B.scale,r,mul_one,zero_add] at h'
+  exact u h'
+
+theorem swing (hi : PolarRange O) (a : Extends O W x) (b : Extends O W y)
+    (room : 2 * finrank K W + 3 ≤ finrank K V ∨ finrank K V = 4) : Swing O W x y := by
   by_cases k : O.B y x = 0
   · exact across hi a b (O.B.flip_zero k)
+  by_cases four : finrank K V = 4
+  · exact split_swing hi (hi.resolve_left (by omega)).2.1 a b k
+  have room := room.resolve_right four
   obtain ⟨z,o,s,p,h⟩ := outside_pair a b k room
   by_cases t : O.B z y = 0
   · let c := O.s.σ (O.B y x)⁻¹

@@ -1,4 +1,5 @@
 import Supplement.Recognition.PolarRoot
+import Supplement.RankTwo.Range
 import Quasigroup.WittRestrict
 
 /-!
@@ -43,10 +44,10 @@ universe v
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {x w : V}
 
-theorem perp_span [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+theorem perp_span [Finite V] [Finite K] (hi : PolarRange O)
     (U : Submodule K V) (a : ∀ v, Singular O v → O.B x v = 0 → v ∈ U)
     (e : O.B x w = 0) : w ∈ U := by
-  obtain ⟨P,l,k⟩ := spare O (K ∙ x) (by have := size_line K x; omega)
+  obtain ⟨P,l,k⟩ := hi.spare x
   have u := O.B.flip_zero (l _ (mem_span_singleton_self x))
   have v := O.B.flip_zero (k _ (mem_span_singleton_self x))
   have f := a _ (singular_u P) u

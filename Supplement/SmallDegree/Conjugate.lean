@@ -42,7 +42,7 @@ theorem new_label (hi : 5 ≤ finrank K V) (h : Flat O) (q : 2 < Nat.card K)
     ∃ ψ : Support (group P) X Z, ψ.val ≠ χ.val ∧ OnPerp P χ.val ψ.val u := by
   obtain ⟨f,t,a,r,k⟩ := detected P hi h q χ.val b u
   obtain ⟨z,c,p⟩ := crossing P n a
-  obtain ⟨j,m,l⟩ := Simplicity.long hi (h u.val) (all_admit P h (O.B u.val z.val)⁻¹)
+  obtain ⟨j,m,l⟩ := Simplicity.long (.inl hi) (h u.val) (all_admit P h (O.B u.val z.val)⁻¹)
   let g : Recognition.Derived O := ⟨j,m⟩
   have i : g.val P.u = P.u := by
     change j P.u = _

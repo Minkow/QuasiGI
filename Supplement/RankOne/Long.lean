@@ -1,12 +1,10 @@
 import Supplement.FixedPair.Field
-import Supplement.LowPolar.Split
+import Supplement.RankTwo.Coefficients
 
 /-!
-# A nonzero central direction in a split plane
+# Central translations from a fixed diagonal
 
-Pass from the partner coefficient to the coefficient in the
-translation formula using the involution. Commuting with a
-fixed diagonal multiplies the latter by the square of the
+Commuting with a fixed diagonal multiplies the parameter by the square of the
 diagonal minus one.
 -/
 noncomputable section
@@ -21,37 +19,6 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 open LowPolar SmallRank Recognition Trim Hyperbolic
 variable {H : Subgroup (V ≃ₗ[K] V)} {P : Pair O}
   {w : V} {a d : K}
-
-theorem partner_parameter (P : Pair O) (s : SplitCase O) :
-    ∃ c, c ≠ 0 ∧ Recognition.Admissible O c := by
-  rcases s with ⟨c,h⟩|t
-  · have n : ¬ O.s.Skew := fun l => h (l.identity c)
-    unfold Parabolic.Shape.Skew at n
-    push_neg at n
-    obtain ⟨a,p⟩ := n
-    exact ⟨_,p,by rw [map_add,O.s.star_star,add_comm],
-      fun m => (h ((O.extra m).1.identity c)).elim⟩
-  have u := O.vanishes (t (P.v + (1 : K) • P.u))
-  exact ⟨_,one_ne_zero,(admissible_iff (O := O) ⟨P.uu,P.qu⟩ ⟨P.vv,P.qv⟩ P.vu 1).mp u⟩
-
-theorem to_long (k : Recognition.Admissible O a) : PolarPair.Admits O (O.s.σ a) := by
-  refine ⟨?_,fun m => by rw [k.2 m,map_zero]⟩
-  rw [O.s.invol,mul_comm]
-  exact k.1
-
-theorem direction (P : Pair O) (s : SplitCase O) :
-    ∃ d, d ≠ 0 ∧ PolarPair.Admits O d := by
-  obtain ⟨a,n,k⟩ := partner_parameter P s
-  exact ⟨_,(map_ne_zero O.s.σ).mpr n,to_long k⟩
-
-theorem times (m : PolarPair.Admits O d) (f : O.s.σ a = a) :
-    PolarPair.Admits O (d*a) := by
-  refine ⟨by rw [map_mul,m.equation,f,mul_right_comm],fun h => ?_⟩
-  rw [m.marked h,zero_mul]
-
-theorem ratio {t : K} (m : PolarPair.Admits O d) (k : PolarPair.Admits O t) :
-    O.s.σ (t/d) = t/d := by
-  rw [map_div₀,m.equation,k.equation,mul_div_mul_right _ _ (eta_ne O)]
 
 theorem long_at [Finite V] [Finite K] (P : Pair O) (r : FixedPair.Enough O.s)
     (m : PolarPair.Admits O d) : HasLong (Recognition.Derived O) O P.u d := by

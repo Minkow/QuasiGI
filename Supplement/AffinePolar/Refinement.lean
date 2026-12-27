@@ -42,12 +42,13 @@ theorem Models.quadratic (h : Models e A) (hi : 3 ≤ finrank K V)
     intro v
     apply sub_eq_zero.mp
     change δ v = 0
-    obtain ⟨x,y,z,l,j,k,rfl⟩ := spans O hi v
+    obtain ⟨x,y,z,l,j,k,rfl⟩ := spans O (PolarIndex.pair O hi) v
     rw [map_sub,map_add,i x l,i y j,i z k,add_zero,sub_self]
 
-theorem Models.full (h : Models e A) (hi : 5 ≤ finrank K V) :
+theorem Models.full (h : Models e A) (hi : PolarRange O) :
     (fullGroup O).map A.matrices ≤ fullGroup O := by
-  obtain ⟨c,_,p⟩ := (h.rays hi hi).multiplier (by omega) A.scale
+  have := hi.dim
+  obtain ⟨c,_,p⟩ := (h.rays hi hi).multiplier (.inl (by omega)) A.scale
   have q := h.quadratic (by omega) p
   rintro _ ⟨g,u,rfl⟩
   change A.move g ∈ fullGroup O
@@ -60,7 +61,7 @@ theorem Models.full (h : Models e A) (hi : 5 ≤ finrank K V) :
   obtain ⟨a,rfl⟩ := A.e.surjective y
   rw [A.move_apply,q,u.2,q]
 
-theorem Models.derived (h : Models e A) (hi : 5 ≤ finrank K V)
+theorem Models.derived (h : Models e A) (hi : PolarRange O)
     (a : Recognition.Derived O) : A.move a.val ∈ Recognition.Derived O := by
   have t : (Recognition.Derived O).map A.matrices ≤ Recognition.Derived O := by
     unfold Recognition.Derived

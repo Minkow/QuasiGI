@@ -83,9 +83,9 @@ theorem incidence (z r : R) (a b : K) :
     O.B.add_left,O.B.add_left,O.B.scale_left,left,right,mul_zero,add_zero,add_zero]
   rfl
 
-theorem spans [Finite K] [Finite V] (O : Model K V) (hi : 3 ≤ finrank K V) (v : V) :
+theorem spans [Finite K] [Finite V] (O : Model K V) (hi : Nonempty (Pair O)) (v : V) :
     ∃ x y z, Singular O x ∧ Singular O y ∧ Singular O z ∧ v = x - (y+z) := by
-  obtain ⟨Q⟩ := PolarIndex.pair O hi
+  obtain ⟨Q⟩ := hi
   obtain ⟨a,h⟩ := exists_chart Q (Q.project v)
   refine ⟨_,_,_,h,(singular_u Q).scale (a-(Q.read v).1),
     (show Singular O Q.v from ⟨Q.vv,Q.qv⟩).scale (1-(Q.read v).2),?_⟩

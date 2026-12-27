@@ -53,6 +53,6 @@ theorem prime_order [Finite K] [Finite V] (p : (Nat.card K).Prime) (hi : 5 ≤ f
     (fun a g _ => RingEquiv.ext (fun x => (prime_fixed p a x).trans (prime_fixed p g x).symm))
   rw [show Nat.card Unit = 1 from Nat.card_unique,one_mul] at b
   exact (Faces.semi O).index_mul_card.ge.trans
-    (Nat.mul_le_mul (Faces.index hi O) (b.trans (similitudes O hi)))
+    (Nat.mul_le_mul (Faces.index hi O) (b.trans (similitudes O (.inl hi))))
 
 end QIso.Supplement.SmallDegree

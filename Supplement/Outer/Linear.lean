@@ -79,7 +79,7 @@ theorem classical_five {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J)
       (ordinary_series (by omega : 2 < finrank K V)))
   subst J
   letI := Implementer.finiteLinear K V
-  exact polar_series O hi (j := 2) fun _ m => Faces.second _ (Faces.index hi O) m
+  exact polar_series O (.inl hi) (j := 2) fun _ m => Faces.second _ (Faces.index hi O) m
 
 theorem classical_solvable {J : Subgroup (V ≃ₗ[K] V)} (r : Classical K V J)
     (hi : 5 ≤ finrank K V) : IsSolvable (Factors.Out (Projectivization J)) :=

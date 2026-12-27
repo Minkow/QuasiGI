@@ -38,7 +38,7 @@ theorem polar_simple (O : Model K V) : IsSimpleGroup (Projectivization (fullGrou
   let X : PolarPoint O := Point.ofVec K n ⟨P.uu,P.qu⟩
   obtain ⟨Y,h⟩ := opposite X
   have e := nonorth_ne h
-  obtain ⟨g,k,_⟩ := polar_pairs hi (identity O) e e.symm ⟨Orth.flip,Orth.flip⟩
+  obtain ⟨g,k,_⟩ := polar_pairs (.inl hi) (identity O) e e.symm ⟨Orth.flip,Orth.flip⟩
   refine simple_of_kernel (Isometry.perfect O hi) ⟨g,?_⟩
     (fun _ _ π onto na => central_kernel hi π onto na)
   intro t

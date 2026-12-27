@@ -42,7 +42,7 @@ theorem move_extension [Finite K] (room : 7 ≤ finrank K V)
     (d : finrank K W ≤ 1 ∨ 9 ≤ finrank K V ∧ finrank K W ≤ 2)
     (a : Extends O W x) (b : Extends O W y) :
     ∃ g : Derived O, (∀ w ∈ W, g.val w = w) ∧ g.val x = y := by
-  obtain ⟨g,m,k,e⟩ := Simplicity.match_space (by omega) (Simplicity.room O (by omega))
+  obtain ⟨g,m,k,e⟩ := Simplicity.match_space (.inl (by omega)) (Simplicity.room O (by omega))
     a.out b.out (fun w t => (b.orth w t).trans (a.orth w t).symm)
     (b.good.1.trans a.good.1.symm) (b.good.2.trans a.good.2.symm)
   exact ⟨⟨g,Simplicity.contained O m⟩,k,e⟩

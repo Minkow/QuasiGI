@@ -57,7 +57,7 @@ theorem opposite (X : PolarPoint O) : ∃ Y, ¬ Orth X Y := by
   exact (orth_rep n X.nz (Point.ofVec_mem K n (show Singular O _ from ⟨t,q⟩)) X.mem).mp h.flip
 
 section Pairs
-variable [Finite K] [Finite V] (hi : 5 ≤ finrank K V) {G : Type u} [Group G]
+variable [Finite K] [Finite V] (hi : PolarRange O) {G : Type u} [Group G]
   (C : Cover (Derived O) G)
 include hi
 
@@ -70,6 +70,7 @@ theorem partners {x y z : V} (s : Singular O x)
       intro w h
       obtain ⟨c,rfl⟩ := mem_span_singleton.mp h
       rw [O.B.scale,O.B.flip_zero p,mul_zero]
+    have := hi.dim
     exact Faces.swing hi ⟨m,t,a b⟩ ⟨k,r,a (e.mp b)⟩ (by have := size_line K x; omega)
   have u : O.B x z ≠ 0 := fun h => b (e.mpr h)
   let i := (O.B x y)⁻¹
@@ -98,6 +99,7 @@ theorem polar_pairs (a : X ≠ Y) (b : Z ≠ W) (e : Orth X Y ↔ Orth Z W) :
     ∃ g, polarAction C g X = Z ∧ polarAction C g Y = W := by
   have aux (T : PolarPoint O) : Extends O ⊥ T.vec :=
     ⟨by rw [mem_bot]; exact T.nz,T.good,fun w h => by rw [mem_bot] at h; rw [h,O.B.zero_right]⟩
+  have := hi.dim
   obtain ⟨g,_,c,d,t⟩ := Faces.swing hi (aux X) (aux Z) (by rw [finrank_bot]; omega)
   have l := Point.distinct a.symm
   have m := Point.distinct b.symm

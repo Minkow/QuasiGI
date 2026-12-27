@@ -16,11 +16,11 @@ universe u v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {U W L : Submodule K V} {x y z r : V}
 
-variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : PolarRange O)
 
 include hi in
 theorem align (a : Totally O U) (b : Totally O L) (d : finrank K L ≤ finrank K U)
-    (room : 2 * finrank K L + 1 ≤ finrank K V) : ∃ g : Derived O, L ≤ push g U := by
+    (room : 2 * finrank K L + 1 ≤ finrank K V ∨ finrank K V = 4) : ∃ g : Derived O, L ≤ push g U := by
   generalize e : finrank K L = i at *
   induction i generalizing L with
   | zero =>
@@ -38,7 +38,7 @@ theorem align (a : Totally O U) (b : Totally O L) (d : finrank K L ≤ finrank K
 
 include hi in
 theorem same (a : Totally O U) (b : Totally O L) (d : finrank K L = finrank K U)
-    (room : 2 * finrank K L + 1 ≤ finrank K V) : Related O U L := by
+    (room : 2 * finrank K L + 1 ≤ finrank K V ∨ finrank K V = 4) : Related O U L := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   obtain ⟨g,h⟩ := align hi a b d.le room
   exact ⟨g,(Submodule.eq_of_le_of_finrank_eq h (d.trans (dim g U).symm)).symm⟩
@@ -57,7 +57,8 @@ theorem two (a : Totally O U) (b : Totally O L) {M : Submodule K V} (c : Totally
     (d : finrank K L = finrank K U) (e : finrank K M = finrank K U) :
     Related O U L ∨ Related O U M ∨ Related O L M := by
   by_cases h : 2 * finrank K L + 1 ≤ finrank K V
-  · exact Or.inl (same hi a b d h)
+  · exact Or.inl (same hi a b d (.inl h))
+  have := hi.dim
   have t := a.small
   obtain ⟨W,l,r⟩ := choose (U := U) (Nat.sub_le (finrank K U) 1)
   have q := sub a l

@@ -33,7 +33,7 @@ theorem free_scalar (big : Nat.card K ≠ 2) {a b : K} (t : a ≠ 0) :
   exact ⟨1,one_ne_zero,fun x u => mul_right_cancel₀ n
     (add_left_cancel ((h x u).trans (h 1 one_ne_zero).symm))⟩
 
-variable (hi : 5 ≤ finrank K V)
+variable (hi : PolarRange O)
 include hi
 
 theorem tangent (a : ¬ Orth Z X) (b : ¬ Orth Z Y) :
@@ -43,6 +43,7 @@ theorem tangent (a : ¬ Orth Z X) (b : ¬ Orth Z Y) :
   have j : O.B Y.vec Z.vec ≠ 0 := fun e => b (Orth.flip e)
   by_cases q : Nat.card K = 2
   · let U := plane K X.vec Y.vec ⊔ K ∙ Z.vec
+    have five : 5 ≤ finrank K V := hi.resolve_right fun h => by have := h.2.2; omega
     have d : 3 ≤ finrank K (perp O.B U) := by
       obtain ⟨k,t⟩ := FullDegree.binary_even O q
       have u : finrank K U ≤ 3 :=
@@ -54,7 +55,8 @@ theorem tangent (a : ¬ Orth Z X) (b : ¬ Orth Z Y) :
       (Submodule.mem_sup_right (mem_span_singleton_self _))),
       O.B.flip_zero (l _ (Submodule.mem_sup_left (plane_L K _ _))),?_⟩
     rwa [O.B.flip_zero (l _ (Submodule.mem_sup_left (plane_R K _ _))),add_zero]
-  obtain ⟨P,l,m⟩ := spare O Z.line (by rw [Z.span_eq]; have := size_line K Z.vec; omega)
+  obtain ⟨P,l,m⟩ := hi.spare Z.vec
+  rw [←Z.span_eq] at l m
   let c := -(O.B X.vec P.u / O.B X.vec Z.vec)
   let r := P.u + c • Z.vec
   have k := l _ Z.mem

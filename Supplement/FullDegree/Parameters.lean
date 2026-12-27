@@ -32,7 +32,7 @@ theorem rest_dim : 3 ≤ finrank K P.part.rest := by
   omega
 
 theorem exists_param (z : R) : ∃ g : group P, Param P g.val z := by
-  obtain ⟨g,h,t,k⟩ := residual_slide (by omega) (singular_u P) (left P z)
+  obtain ⟨g,h,t,k⟩ := residual_slide (.inl (by omega)) (singular_u P) (left P z)
   exact ⟨⟨⟨g,h⟩,z,t,k⟩,t,k⟩
 
 omit hi in

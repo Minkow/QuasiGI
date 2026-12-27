@@ -175,8 +175,15 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (hi : 2 < Module.finrank K V) :
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
-    Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G →
-    ¬ ClassicalFrom 5 G → ¬ Unital.Image G → IsSolvable (Factors.Out G) := a G
+    Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
+    ¬ ClassicalFrom 0 G → IsSolvable (Factors.Out G) := a G
+example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
+    (r : ClassicalFrom 0 T) (h : Diagonal.Nonabelian T) : IsSolvable (Factors.Out T) :=
+  r.outer h
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    {O : Polar.Model K V} (d : Module.finrank K V = 4) (q : Nat.card K = 2)
+    (s : LowPolar.SplitCase O) : Nonempty (fullGroup O ≃* Equiv.Perm (Fin 6)) :=
+  BinaryFour.symmetric O d q s
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 5 T → ¬ Unital.Image T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
@@ -270,6 +277,11 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (O : Polar.Model K V) (hi : 5 ≤ Module.finrank K V) :
     (Faces.semi O).index ≤ 3 := Faces.index hi O
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
+    (O : Polar.Model K V) (dim : Module.finrank K V = 4)
+    (split : LowPolar.SplitCase O) (q : 2 < Nat.card K) :
+    (Faces.semi O).index ≤ 2 := by
+  simpa only [if_pos dim] using Faces.index_range (O := O) (.inr ⟨dim,split,q⟩)
+example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     (O : Polar.Model K V) (hi : 5 ≤ Module.finrank K V) :
     Nat.card (MulAut (Projectivization (fullGroup O))) ≤
       3 * (Nat.card Kˣ * Nat.card (fullGroup O)) := Index.from_five O hi
@@ -282,7 +294,7 @@ example {K V W : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Fin
     (m : Recognition.Matches (Recognition.polarAction C) (Recognition.polarAction E) e)
     (t : Recognition.Collineation e) :
     ∃ A : Coordinates K V K W, ∀ x, x ≠ 0 → Recognition.Singular O x →
-      AffinePolar.Link e x (A.e x) := AffinePolar.matched lo hi m t
+      AffinePolar.Link e x (A.e x) := AffinePolar.matched (.inl lo) (.inl hi) (.inl lo) m t
 example (p : ℕ) [Fact p.Prime] (two : Factors.PairGeneration.{v}) (rest : RepresentationInput.{v} p) :
     SmallIndexBound.{v} p := small_index p two rest
 example (p : ℕ) (old : NonalternatingInput.{v} p) : RepresentationInput.{v} p := old.restrict
@@ -381,6 +393,8 @@ private def references (items : Std.HashMap Name ConstantInfo)
       if items.contains m && !seen.contains m then todo := todo.push m
   return seen
 
+-- Only the elaboration of this long list of dependency checks needs the larger depth.
+set_option maxRecDepth 4096 in
 private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit := do
   let inspect (name : Name) (full : Bool) (need ban : List Name) : CommandElabM Unit := do
     let deps := references items name full
@@ -534,6 +548,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   let affine := [`QIso.Supplement.AffinePolar.matched, `QIso.Supplement.AffinePolar.coordinates,
     `QIso.Supplement.AffinePolar.Rays.field, `QIso.Supplement.AffinePolar.Rays.multiplier,
     `QIso.Supplement.AffinePolar.Fixed.scalar, `QIso.Supplement.AffinePolar.Graph.unique,
+    `QIso.Supplement.AffinePolar.Fixed.on_plane, `QIso.Supplement.AffinePolar.scalar_axis,
+    `QIso.Supplement.AffinePolar.balanced, `QIso.Supplement.AffinePolar.on_square,
+    `QIso.Supplement.Recognition.PolarRange.short, `QIso.Supplement.Recognition.short_independent,
     `QIso.Supplement.AffinePolar.Calibrated.at_edge, `QIso.Supplement.AffinePolar.Calibrated.open_chart,
     `QIso.Supplement.AffinePolar.Translates.additive, `QIso.Supplement.AffinePolar.translates,
     `QIso.Supplement.ProjectiveLine.translation_law, `QIso.Supplement.Recognition.test_pair,
@@ -666,6 +683,9 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Faces.index, `QIso.Supplement.Faces.relative, `QIso.Supplement.Faces.count,
     `QIso.Supplement.Faces.Label.matches, `QIso.Supplement.Faces.coatom, `QIso.Supplement.Faces.two,
     `QIso.Supplement.Faces.among_three, `QIso.Supplement.Faces.outside_pair,
+    `QIso.Supplement.Faces.index_range, `QIso.Supplement.Faces.split_swing,
+    `QIso.Supplement.Recognition.PolarRange.spare, `QIso.Supplement.Recognition.PolarRange.complement,
+    `QIso.Supplement.Isometry.separated_range, `QIso.Supplement.LowPolar.split_pair,
     `QIso.Supplement.AffinePolar.Models.carries, `QIso.Supplement.AffinePolar.Models.full,
     `QIso.Supplement.Simplicity.seeing, `QIso.Supplement.Recognition.index_step,
     `QIso.Supplement.Recognition.sweep_step, `QIso.Supplement.Recognition.sweep_bound,
@@ -807,7 +827,29 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Unital.to_outer, `QIso.Supplement.Unital.solvable_pair,
     `QIso.Supplement.Unital.Frame.abelian, `QIso.Supplement.Unital.derived_fix
   ]) (retired ++ external)
-  inspect `QIso.Supplement.SchreierInput.full true [`QIso.Supplement.Unital.Image.outer]
+  let fourAction := [
+    `QIso.Supplement.RankTwo.Image.outer, `QIso.Supplement.RankTwo.index,
+    `QIso.Supplement.Faces.index_range, `QIso.Supplement.Faces.split_swing,
+    `QIso.Supplement.AffinePolar.scalar_axis, `QIso.Supplement.AffinePolar.Fixed.on_plane,
+    `QIso.Supplement.AffinePolar.balanced, `QIso.Supplement.Recognition.PolarRange.short
+  ]
+  let binaryAction := [
+    `QIso.Supplement.BinaryFour.alternating, `QIso.Supplement.BinaryFour.derived,
+    `QIso.Supplement.BinaryFour.symmetric, `QIso.Supplement.BinaryFour.upper,
+    `QIso.Supplement.BinaryFour.onto, `QIso.Supplement.BinaryFour.transposition,
+    `QIso.Supplement.BinaryFour.pairing, `QIso.Supplement.BinaryFour.same_plane,
+    `QIso.Supplement.BinaryFour.no_shift, `QIso.Supplement.BinaryFour.Lifts.unique
+  ]
+  inspect `QIso.Supplement.BinaryFour.alternating true binaryAction.tail (retired ++ external)
+  inspect `QIso.Supplement.RankTwo.Image.outer true fourAction.tail (retired ++ external)
+  let classicalSchreier := fourAction ++ binaryAction ++ [
+    `QIso.Supplement.ClassicalFrom.outer, `QIso.Supplement.ClassicalFrom.reduced,
+    `QIso.Supplement.Unital.Image.outer, `QIso.Supplement.LowPolar.outside_linear,
+    `QIso.Supplement.ClassicalFrom.solvable, `QIso.Supplement.SLImage.solvable,
+    `QIso.Supplement.AltAction.solvable
+  ]
+  inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
+  inspect `QIso.Supplement.SchreierInput.full true classicalSchreier
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
   let unitaryOrder := [
     `QIso.Supplement.Unital.Image.component, `QIso.Supplement.Unital.cost,
@@ -1085,7 +1127,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS unitary three-spaces, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS classical outer groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1129,6 +1171,8 @@ run_cmd do
 #print axioms QIso.Supplement.component_iff_primitive
 #print axioms QIso.Supplement.SL.pair
 #print axioms QIso.Supplement.ClassicalFrom.order
+#print axioms QIso.Supplement.BinaryFour.alternating
+#print axioms QIso.Supplement.ClassicalFrom.outer
 #print axioms QIso.Supplement.ClassicalFrom.solvable
 #print axioms QIso.Supplement.ClassicalFrom.split
 #print axioms QIso.Supplement.primitive_of_test

@@ -51,7 +51,7 @@ theorem quadratic_field (q : Nat.card K = 4 ∨ Nat.card K = 9)
   have i : Function.Injective j := fun _ _ b => RingEquiv.ext (fun x => DFunLike.congr_fun b x)
   have u := field_labels (Recognition.Derived O) j i
   exact (Faces.semi O).index_mul_card.ge.trans
-    (Nat.mul_le_mul (Faces.index hi O) (u.trans (Nat.mul_le_mul c (similitudes O hi))))
+    (Nat.mul_le_mul (Faces.index hi O) (u.trans (Nat.mul_le_mul c (similitudes O (.inl hi)))))
 
 omit [Finite V] in
 theorem odd_size (n : (2 : K) ≠ 0) (b : ¬ (Nat.card K).Prime) :

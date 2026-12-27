@@ -47,7 +47,7 @@ include hi
 theorem centralize (a : fullGroup O) (m : Isometry.Line a.val) (b : fullGroup O) :
     ∃ c : fullGroup O, c.val ∈ elementary O ∧ ⁅a,b⁆ = ⁅a,c⁆ := by
   obtain ⟨u,s⟩ := m
-  obtain ⟨r,j,e⟩ := match_vector hi b.val b.property u
+  obtain ⟨r,j,e⟩ := match_vector (.inl hi) b.val b.property u
   let c : fullGroup O := ⟨r,inside O (contained O j)⟩
   let d := c⁻¹ * b
   have fixed (z : V) (l : z ∈ (K ∙ u : Submodule K V)) : d.val z = z := by

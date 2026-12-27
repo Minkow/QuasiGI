@@ -1,6 +1,7 @@
 import Supplement.PolarIndex.Reduction
 import Supplement.RepresentationOrder
 import Quasigroup.PrimeBridgePull
+import Supplement.Gallery.Test
 
 /-!
 # Residual automorphism bound
@@ -30,12 +31,12 @@ def AutOrderInput (p : ℕ) : Prop :=
 
 def SimpleOrderInput : Prop :=
   ∀ (T : Type v) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T → Threshold.Test T
+    (∀ n, ¬ Factors.Alternating T n) → ¬ ExplicitModel T → ¬ Hexagon.Covered T → Threshold.Test T
 
 theorem SimpleOrderInput.bound (a : SimpleOrderInput.{v}) (p : ℕ) : AutOrderInput.{v} p := by
   intro G D V _ _ _ _ _ _ _ _ _ ρ q _ _ _ _ alt cl t
   letI := q.simple
-  exact (t (a _ (Factors.PrimeBridge.nonabelian q) alt cl)).elim
+  exact (t (a _ (Factors.PrimeBridge.nonabelian q) alt cl (fun h => t h.test))).elim
 
 theorem LinearOrderInput.aut {p : ℕ} (a : LinearOrderInput.{v} p) (two : Factors.PairGeneration.{v}) :
     AutOrderInput.{v} p := by

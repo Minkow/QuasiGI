@@ -11,6 +11,7 @@ import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
 import Supplement.Suzuki.Image
 import Supplement.Ree.Image
+import Supplement.RootStrings.Positive
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -69,16 +70,16 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 /-- Nonalternating models with direct proofs for all four reductions.
 Membership only requires a presentation, not a result about its automorphisms. -/
 def ExplicitModel (G : Type v) [Group G] : Prop :=
-  ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G
+  ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Covered G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -157,6 +158,13 @@ theorem ClassicalFrom.generators {G : Type v} [Group G] [IsSimpleGroup G]
   obtain ⟨K,V,_,_,_,_,_,O,d,s,b,⟨e⟩⟩ := w
   exact small_generators (by omega) (by omega) (fun _ => ⟨s,b⟩) e
 
+theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
+    [IsSimpleGroup G] (na : Diagonal.Nonabelian G) (alt : ∀ n, ¬ Factors.Alternating G n)
+    (c : ¬ ExplicitModel G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
+  by_cases h : Hexagon.Pinned G
+  · exact h.pair
+  exact a G na alt c h
+
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
@@ -168,7 +176,10 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact s.pair
   by_cases r : Ree.Image G
   · exact r.pair
-  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c (fun m => m.elim s r))
+  by_cases z : Hexagon.RootModel G
+  · exact z.covered.pinned.pair
+  exact a.residual G na (fun n w => h ⟨n,w⟩)
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r z)))
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -190,12 +201,15 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact s.outer
   by_cases r : Ree.Image G
   · exact r.outer
-  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c (fun m => m.elim s r))
+  by_cases y : Hexagon.Covered G
+  · exact y.solvable
+  exact a G na (fun n w => h ⟨n,w⟩)
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun d => y d.covered)))) y
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ => a G na
+  fun G _ _ _ na _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
-  fun G _ _ _ na _ _ => a G na
+  fun G _ _ _ na _ _ _ => a G na
 
 end QIso.Supplement

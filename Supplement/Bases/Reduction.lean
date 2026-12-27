@@ -4,7 +4,8 @@ import Supplement.Bases.Minimum
 # A common external premise for the two order estimates
 
 The premise concerns only faithful primitive actions with socle
-outside the alternating, classical, Suzuki and Ree models.
+outside the alternating, classical, Suzuki, small Ree and rank-two
+root presentations.
 The classification of short bases remains an explicit hypothesis.
 -/
 noncomputable section
@@ -48,7 +49,7 @@ theorem BaseInput.minimum (a : BaseInput.{v}) {T : Type v} [Group T] [Finite T]
   exact y.trans (Nat.pow_le_pow_right v (Bases.length_le _))
 
 theorem BaseInput.test (a : BaseInput.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := by
-  intro T _ _ _ na other cl
-  exact (Bases.square (a.minimum na other cl)).of_bound (Index.aut_pair (p T na other cl))
+  intro T _ _ _ na other cl _
+  exact (Bases.square (a.minimum na other cl)).of_bound (Index.aut_pair (p.residual T na other cl))
 
 end QIso.Supplement

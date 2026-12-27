@@ -10,8 +10,9 @@ import Supplement.Primitive.Compatibility
 
 On classical models restrict the faithful coset action to the inner
 group. Small orders are treated on the actual acting subgroup.
-The Suzuki and Ree models use the same restriction. Only groups outside
-these families and the alternating groups above the cutoff remain.
+The Suzuki, Ree and rank-two root presentations use the same
+restriction. Only the remaining nonalternating groups above the
+cutoff require an order hypothesis.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -44,7 +45,10 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
     by_cases r : Ree.Image T
     · rw [B.index_eq_card]
       exact r.component J h f inj
-    exact a T na other (fun k => k.elim c (fun l => l.elim s r)) J h B m miss v
+    by_cases z : Hexagon.RootModel T
+    · rw [B.index_eq_card]
+      exact z.component na J h f inj v
+    exact a T na other (fun k => k.elim c (fun l => l.elim s (fun m => m.elim r z))) J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b
   norm_num at b

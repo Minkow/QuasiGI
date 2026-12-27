@@ -25,10 +25,10 @@ def AutCover : Prop :=
 
 theorem SectionCover.order (a : SectionCover.{v}) (p : PairInput.{v}) :
     SimpleOrderInput.{v} := by
-  intro T _ _ _ na alt cl
-  exact (a T na alt cl).square.of_bound (Index.aut_pair (p T na alt cl))
+  intro T _ _ _ na alt cl _
+  exact (a T na alt cl).square.of_bound (Index.aut_pair (p.residual T na alt cl))
 
 theorem AutCover.residual (a : AutCover.{v}) : SimpleOrderInput.{v} :=
-  fun T _ _ _ na alt cl => (a T na alt cl).test
+  fun T _ _ _ na alt cl _ => (a T na alt cl).test
 
 end QIso.Supplement

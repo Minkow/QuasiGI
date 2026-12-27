@@ -1,4 +1,5 @@
 import Supplement.Ree.Fixed
+import Supplement.Ree.Simple
 
 /-!
 # No extra terms on the first root coordinate
@@ -77,10 +78,12 @@ theorem rigid : (action S).Rigid (orders (K := K)) := by
     exact f.property _ ((action S).torus_mem _ a)
   exact h.scalar
 
-theorem solvable [IsSimpleGroup (group S)] : IsSolvable (Factors.Out (group S)) :=
-  (action S).solvable orders (rigid S)
+theorem solvable : IsSolvable (Factors.Out (group S)) := by
+  letI := simple S
+  exact (action S).solvable orders (rigid S)
 
-theorem bound [IsSimpleGroup (group S)] : Nat.card (MulAut (group S)) ≤ Nat.card K ^ 8 := by
+theorem bound : Nat.card (MulAut (group S)) ≤ Nat.card K ^ 8 := by
+  letI := simple S
   apply ((action S).automorphisms orders (rigid S)).trans
   rw [Nat.card_prod,Nat.card_prod,Nat.card_units,←sq (Nat.card K-1),←mul_pow,
     show 8 = 4*2 from rfl,pow_mul]

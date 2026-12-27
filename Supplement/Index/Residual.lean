@@ -40,10 +40,10 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
       exact r.component na J h f inj v
     by_cases s : Suzuki.Image T
     · rw [B.index_eq_card]
-      exact s.component na J h f inj v
+      exact s.component J h f inj v
     by_cases r : Ree.Image T
     · rw [B.index_eq_card]
-      exact r.component na J h f inj
+      exact r.component J h f inj
     exact a T na other (fun k => k.elim c (fun l => l.elim s r)) J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b

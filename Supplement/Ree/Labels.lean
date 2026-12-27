@@ -1,13 +1,10 @@
 import Supplement.Ree.Conjugation
-import Supplement.Index.Choices
-import Quasigroup.TraceCharacters
 
 /-!
-# Characters on the two-coordinate subgroup
+# The two-coordinate subgroup
 
-A character nontrivial on the last coordinate detects the
-diagonal parameter. Once it is known, evaluation on the middle
-coordinate detects the shear.
+Conjugation by a translation followed by a diagonal map
+implements a shear followed by scaling.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -47,35 +44,5 @@ theorem conjugate (a : Kˣ) (t : K) (p : Plane K) :
   change embed S (move S a t (cell y z)) = MulAut.conj _ (embed S (cell y z))
   rw [move_apply,embed_cell,embed_cell,map_mul,MulAut.mul_apply,MulAut.conj_apply,
     MulAut.conj_apply,shear,dilate]
-
-universe w
-variable {B : Type w} [CommGroup B]
-
-theorem detect (χ : Plane K →* B) (n : χ (cell 0 1) ≠ 1) :
-    Function.Injective (fun p : Kˣ × K => χ.comp (move S p.1 p.2)) := by
-  let f (z : K) := χ (cell 0 z)
-  have l : Index.AdditiveLabel f := by
-    intro x y
-    change χ (cell 0 (x+y)) = χ (cell 0 x)*χ (cell 0 y)
-    rw [←map_mul,←cell_add,zero_add]
-  rintro ⟨a,t⟩ ⟨b,u⟩ e
-  have j (y z : K) : χ (move S a t (cell y z)) = χ (move S b u (cell y z)) :=
-    DFunLike.congr_fun e _
-  have k : a = b := by
-    apply Units.ext
-    apply high_injective S
-    apply Index.separates l ⟨1,n⟩
-    intro x
-    simpa [move_apply,f] using j 0 x
-  subst b
-  have r : high S a*t = high S a*u := by
-    apply Index.separates l ⟨1,n⟩
-    intro x
-    have h := j x 0
-    rw [move_apply,move_apply,zero_add,zero_add,←mul_assoc,←mul_assoc] at h
-    apply mul_left_cancel (a := χ (cell (middle S a*x) 0))
-    simp only [f,←map_mul,←cell_add,zero_add,add_zero]
-    exact h
-  rw [mul_left_cancel₀ (mt (high_eq_zero S).mp a.ne_zero) r]
 
 end QIso.Supplement.Ree

@@ -26,7 +26,7 @@ private theorem flip_fixed : reverse S (0,1,1) = (0,1,1) := by
 private theorem flip_inverse : reverse S (0,-1,-1) = (-1,-1,-1) := by
   simp [reverse,norm,u,v,one_add_one_eq_two,two]
 
-private theorem flip_axis : reverse S (0,0,1) = (1,0,-1) := by
+theorem flip_axis : reverse S (0,0,1) = (1,0,-1) := by
   simp [reverse,norm,u,v]
 
 private theorem flip_sum : reverse S (1,1,1) = (1,0,1) := by

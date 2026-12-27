@@ -2,7 +2,6 @@ import Supplement.Ree.Outer
 import Supplement.Ree.Degree
 import Supplement.Ree.Pair
 import Supplement.LinearPair.Quotients
-import Supplement.Ree.Short
 
 /-!
 # Abstract transport of the Ree bounds
@@ -32,29 +31,37 @@ theorem pair : ∃ g h : T, closure {g,h} = ⊤ := by
   let e := j.trans (present R)
   exact pair_image e.symm.toMonoidHom e.symm.surjective (generators R)
 
-variable [IsSimpleGroup T]
+theorem finite : Finite T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  exact Finite.of_injective j j.injective
+
+theorem simple : IsSimpleGroup T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  letI := Ree.simple R
+  exact (j.trans (present R)).isSimpleGroup
+
+theorem nonabelian : Diagonal.Nonabelian T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  exact R.chart.noncommuting (j.trans (present R))
 
 theorem outer : IsSolvable (Factors.Out T) := by
   obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
   let e := j.trans (present R)
-  letI := e.symm.isSimpleGroup
   exact Outer.transport e.symm (solvable R)
 
 universe w'
 
 theorem estimate {X : Type w'} [Finite X] (ρ : T →* Perm X) (i : Function.Injective ρ) :
-    2^7 ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ Nat.card X ^ 8 := by
+    27^2 ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ Nat.card X ^ 4 := by
   obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
   let e := j.trans (present R)
-  letI := e.symm.isSimpleGroup
   have m := degree R (ρ.comp e.symm.toMonoidHom) (i.comp e.symm.injective)
   have t := large R
-  have l := (Nat.mul_le_mul (by omega : 26 ≤ Nat.card F - 1) t).trans m
-  have r : Nat.card F ≤ Nat.card X := le_trans (by
-    simpa using Nat.mul_le_mul_right (Nat.card F) (by omega : 1 ≤ Nat.card F - 1)) m
-  refine ⟨by omega,?_⟩
+  refine ⟨(Nat.pow_le_pow_left t 2).trans m,?_⟩
   rw [Nat.card_congr (MulAut.congr e).toEquiv]
-  exact (bound R).trans (Nat.pow_le_pow_left r 8)
+  apply (bound R).trans
+  rw [show 8 = 2*4 from rfl,pow_mul]
+  exact Nat.pow_le_pow_left m 4
 
 end Image
 

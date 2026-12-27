@@ -24,9 +24,11 @@ variable (S : Twist K)
 
 open Primitive Factors
 universe w
-variable {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
+variable {G : Type v} [Group G]
 
-theorem Image.test (s : Image G) : Threshold.Test G := by
+theorem Image.test [Nontrivial G] (s : Image G) : Threshold.Test G := by
+  letI := s.simple
+  letI := s.finite
   obtain ⟨X,_,ρ,i,e⟩ := Index.least G
   obtain ⟨n,m,b⟩ := s.estimate ρ i
   rw [e] at m
@@ -36,11 +38,13 @@ theorem Image.test (s : Image G) : Threshold.Test G := by
   exact (Nat.pow_le_pow_left t 6).trans
     (Nat.pow_le_pow_right (lt_of_lt_of_le (by positivity) t) (by decide))
 
-theorem Image.component {X : Type w} [Finite X] (s : Image G) (na : Diagonal.Nonabelian G)
+theorem Image.component {X : Type w} [Finite X] (s : Image G)
     (J : Subgroup (MulAut G)) (h : ContainsInner J)
     (ρ : J →* Perm X) (i : Function.Injective ρ) (j : 2^26 < Nat.card J) :
     ComponentCost (Nat.card X) (bits J) := by
-  obtain ⟨n,m,b⟩ := s.estimate (ρ.comp (Primitive.inside h)) (i.comp (inside_injective h na))
+  letI := s.simple
+  letI := s.finite
+  obtain ⟨n,m,b⟩ := s.estimate (ρ.comp (Primitive.inside h)) (i.comp (inside_injective h s.nonabelian))
   have r := J.card_le_card_group.trans b
   have k : 5 ≤ n := by
     by_contra! t

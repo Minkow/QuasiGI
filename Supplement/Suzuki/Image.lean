@@ -1,13 +1,12 @@
 import Supplement.Suzuki.Bounds
 import Supplement.LinearPair.Quotients
-import Supplement.Suzuki.Short
 
 /-!
 # Abstract groups given by a Suzuki permutation model
 
 A presentation supplies the field with its Tits automorphism
-and an isomorphism. For the outer-group and order bounds,
-simplicity is transported from the abstract group.
+and an isomorphism. Simplicity and noncommutativity follow
+from this presentation.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -31,12 +30,22 @@ theorem pair : ∃ g h : T, closure {g,h} = ⊤ := by
   let e := j.trans (present R)
   exact pair_image e.symm.toMonoidHom e.symm.surjective (generators R)
 
-variable [IsSimpleGroup T]
+theorem finite : Finite T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  exact Finite.of_injective j j.injective
+
+theorem simple : IsSimpleGroup T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  letI := Suzuki.simple R
+  exact (j.trans (present R)).isSimpleGroup
+
+theorem nonabelian : Diagonal.Nonabelian T := by
+  obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
+  exact R.chart.noncommuting (j.trans (present R))
 
 theorem outer : IsSolvable (Factors.Out T) := by
   obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
   let e := j.trans (present R)
-  letI := e.symm.isSimpleGroup
   exact Outer.transport e.symm (solvable R)
 
 universe w'
@@ -45,7 +54,6 @@ theorem estimate {X : Type w'} [Finite X] (ρ : T →* Perm X) (i : Function.Inj
     ∃ n : ℕ, 2^n ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ (2^n)^6 := by
   obtain ⟨F,_,_,_,R,⟨j⟩⟩ := w
   let e := j.trans (present R)
-  letI := e.symm.isSimpleGroup
   obtain ⟨n,_,t⟩ := Recognition.field_power (K := F) 2
   refine ⟨n,?_,?_⟩
   · rw [←t]

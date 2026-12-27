@@ -1,4 +1,5 @@
 import Supplement.Suzuki.Fixed
+import Supplement.Suzuki.Simple
 import Supplement.Index.Column
 import Mathlib.Tactic.Linarith
 
@@ -20,10 +21,12 @@ variable (S : Twist K)
 
 variable [Finite K]
 
-theorem solvable [IsSimpleGroup (group S)] : IsSolvable (Factors.Out (group S)) :=
-  (action S).solvable orders (rigid S)
+theorem solvable : IsSolvable (Factors.Out (group S)) := by
+  letI := simple S
+  exact (action S).solvable orders (rigid S)
 
-theorem bound [IsSimpleGroup (group S)] : Nat.card (MulAut (group S)) ≤ Nat.card K ^ 6 := by
+theorem bound : Nat.card (MulAut (group S)) ≤ Nat.card K ^ 6 := by
+  letI := simple S
   apply ((action S).automorphisms orders (rigid S)).trans
   rw [Nat.card_prod,Nat.card_units,←sq (Nat.card K-1),←mul_pow,show 6 = 3*2 from rfl,pow_mul]
   apply Nat.pow_le_pow_left

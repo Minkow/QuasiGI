@@ -138,6 +138,17 @@ example {T : Type w} [Group T] [Nontrivial T] {G : Type v} [Group G] [Finite G]
   Sections.Occurs.le ⟨H,f,p⟩
 example (size : OrderInput.{v}) (two : PairInput.{v}) (out : SchreierInput.{v})
     (cover : SectionCover.{v}) : Inputs.{v} := Inputs.of_sections size two out cover
+example (a : BaseInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T]
+    (na : Diagonal.Nonabelian T) (alt : ∀ n, ¬ Factors.Alternating T n)
+    (cl : ¬ ClassicalFrom 0 T) (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J)
+    (gt : 2^26 < Nat.card J) (X : Type v) [Finite X] [Nontrivial X] [MulAction J X]
+    (m : MulAction.IsPreprimitive J X) (f : Function.Injective (MulAction.toPermHom J X)) :
+    ∃ S : Set X, S.ncard ≤ (if Nat.card X ≤ 24 then 7 else if Nat.card X < 32 then 5 else 6) ∧
+      ∀ g : J, (∀ x ∈ S, g • x = x) → g = 1 := a T na alt cl J h gt X m f
+example (a : BaseInput.{v}) (p : PairInput.{v}) (s : SchreierInput.{v}) :
+    Inputs.{v} := Inputs.of_bases a p s
+example (a : BaseInput.{v}) : OrderInput.{v} := a.order
+example (a : BaseInput.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := a.test p
 example (a : AutCover.{v}) : SimpleOrderInput.{v} := a.residual
 example (rest : SimpleOrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
     Diagonal.Nonabelian T → (∀ n, ¬ Factors.Alternating T n) → ¬ ClassicalFrom 0 T →
@@ -422,7 +433,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.RepresentationInput, `QIso.Supplement.LinearOrderInput,
     `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
     `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
-  let external := other ++ [`QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
+  let external := other ++ [`QIso.Supplement.BaseInput, `QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
     `QIso.Supplement.OrderInput]
   let primitive := [`QIso.Supplement.ComponentInput, `QIso.Supplement.Primitive.regular,
     `QIso.Supplement.Primitive.faithful_conjugation, `QIso.Supplement.Primitive.simple_factor,
@@ -991,6 +1002,31 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AutCover.residual true (sectionData ++ [
     `QIso.Supplement.Sections.Profile.test, `QIso.Supplement.AutCover, `QIso.Supplement.SimpleOrderInput])
     (retired ++ external.erase `QIso.Supplement.SimpleOrderInput)
+  let baseCosets := [
+    `QIso.Supplement.BaseInput, `QIso.Supplement.BaseInput.cosets,
+    `QIso.Supplement.Bases.HasBase, `QIso.Supplement.Bases.length,
+    `QIso.Supplement.Bases.HasBase.order, `QIso.Supplement.Primitive.coset_faithful,
+    `QIso.Supplement.Primitive.coset_primitive, `QIso.Supplement.Primitive.coset_degree]
+  let baseOrder := baseCosets ++ [
+    `QIso.Supplement.BaseInput.order, `QIso.Supplement.Bases.HasBase.cost,
+    `QIso.Supplement.Bases.HasBase.log]
+  let baseMin := baseCosets ++ [
+    `QIso.Supplement.BaseInput.minimum, `QIso.Supplement.Bases.inner_action,
+    `QIso.Supplement.Bases.minimal, `QIso.Supplement.Bases.length_le]
+  let baseTest := baseMin ++ [
+    `QIso.Supplement.BaseInput.test, `QIso.Supplement.Bases.square,
+    `QIso.Supplement.Threshold.Square.of_bound, `QIso.Supplement.Index.aut_pair,
+    `QIso.Supplement.PairInput]
+  inspect `QIso.Supplement.BaseInput.order true baseOrder (retired ++ other)
+  inspect `QIso.Supplement.BaseInput.minimum true baseMin (retired ++ other)
+  inspect `QIso.Supplement.BaseInput.test true baseTest
+    (retired ++ [`QIso.Supplement.PairInput.full, `QIso.Factors.PairGeneration,
+      `QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
+  inspect `QIso.Supplement.Inputs.of_bases true
+    (baseOrder ++ baseTest ++ [`QIso.Supplement.Inputs.of_simple_order,
+     `QIso.Supplement.SchreierInput, `QIso.Supplement.SimpleOrderInput.bound])
+    (retired ++ [`QIso.Supplement.Inputs.of_sections, `QIso.Supplement.Inputs.of_full,
+     `QIso.Factors.PairGeneration, `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier])
   inspect `QIso.Supplement.Inputs.of_sections true (sectionData ++ [`QIso.Supplement.SectionCover,
     `QIso.Supplement.SectionCover.order, `QIso.Supplement.Sections.Profile.square,
     `QIso.Supplement.Threshold.Square.of_bound, `QIso.Supplement.Index.aut_pair,
@@ -1114,7 +1150,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SchreierInput.full, `QIso.Supplement.ClassicalFrom.solvable, `QIso.Supplement.Outer.transport,
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
     `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
-  let oldInputs := previous ++ [`QIso.Supplement.Inputs.of_sections, `QIso.Supplement.Inputs.of_linear_order,
+  let oldInputs := previous ++ [`QIso.Supplement.Inputs.of_bases, `QIso.Supplement.BaseInput, `QIso.Supplement.Inputs.of_sections, `QIso.Supplement.Inputs.of_linear_order,
     `QIso.Supplement.Inputs.of_simple_order, `QIso.Supplement.Inputs.of_representation,
     `QIso.Supplement.RepresentationInput.bound, `QIso.Supplement.Inputs.of_full, `QIso.Supplement.ComponentInput.of_full,
     `QIso.Supplement.OrderInput.of_full, `QIso.Supplement.ComponentInput.restrict,
@@ -1214,7 +1250,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS all classical generator pairs, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS primitive bases and classical generation, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1267,6 +1303,9 @@ run_cmd do
 #print axioms QIso.Supplement.primitive_of_automorphisms
 #print axioms QIso.Supplement.Threshold.height_bound
 #print axioms QIso.Supplement.Inputs.of_linear_order
+#print axioms QIso.Supplement.Inputs.of_bases
+#print axioms QIso.Supplement.BaseInput.order
+#print axioms QIso.Supplement.BaseInput.test
 #print axioms QIso.Supplement.Inputs.of_sections
 #print axioms QIso.Supplement.AutCover.residual
 #print axioms QIso.Supplement.Sections.Occurs.le

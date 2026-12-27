@@ -1,6 +1,6 @@
 import Quasigroup.RebuiltConclusion
 import Supplement.Threshold.Primitive
-import Supplement.Index.Residual
+import Supplement.Bases.Reduction
 import Supplement.Sections.Cover
 
 /-!
@@ -29,6 +29,12 @@ namespace Inputs
 theorem of_simple_order (size : OrderInput.{v}) (two : PairInput.{v})
     (out : SchreierInput.{v}) (rest : SimpleOrderInput.{v}) :
     Inputs.{v} := ⟨size,two,out,fun p _ => rest.bound p⟩
+
+/-- A permutation base bound replaces both residual order inputs.
+All three arguments concern only nonclassical, nonalternating socles. -/
+theorem of_bases (bases : BaseInput.{v}) (two : PairInput.{v})
+    (out : SchreierInput.{v}) : Inputs.{v} :=
+  of_simple_order bases.order two out (bases.test two)
 
 theorem of_sections (size : OrderInput.{v}) (two : PairInput.{v})
     (out : SchreierInput.{v}) (cover : SectionCover.{v}) : Inputs.{v} :=

@@ -87,6 +87,25 @@ If $2^e\le d\le r|C|$, $5\le e<40$ and $|\operatorname{Aut}(T)|\le d^{e+1}$, the
 
 One way to supply the data uses [directions](Supplement/Paired/Directions.lean) $x_i(t)$ over a field of order $q$, and an injective central additive parameter $z$. Require $[x_i(t),x_j(u)]=z(t\,b_j(u)_i)$ and the above conjugacy condition on $z$. If the columns $b_j(u)$ include each vector supported on one coordinate, the [coefficient homomorphism](Supplement/Paired/Coefficients.lean) has [full image](Supplement/Paired/Columns.lean). Its kernel serves as $R$. With at least $2s$ directions this gives [degree at least](Supplement/Paired/Degree.lean) $q^{s+1}$, including on any image where $z(1)$ survives. The proof assumes no additivity of the $x_i$. In particular, for $s\ge4$, $|T|\le q^a$ and $2a\le(s+1)\min(40,s+2)$, a generating pair suffices for both estimates. This implication does not classify the groups admitting such directions.
 
+### Central characters and paired directions
+
+A second [degree certificate](Supplement/Fusion/Evidence.lean) works when some central directions disappear from the commutator form. Suppose an elementary abelian group $V$ acts through a homomorphism to $T$ commuting with the image of $A$. A map $j:J\to V$ from a group of order $q>1$ has nontrivial image in $T$ contained in the image of $C$. No injectivity is required. Use characters of $V$ with values in a group of order $p$, the characteristic of $V$.
+
+In a faithful action on $X$, call a character visible if it kills a point stabilizer in $V$ and detects $j$. At least one exists by [separation](Supplement/Shears/Transport.lean). If there are $N$ such characters, then
+
+$
+rqN\le(q-1)|X|.
+$
+
+To [count them](Supplement/Amplification/Index.lean), use orbits of $A\times V$. Stabilizers in $V$ are constant on each orbit. At a point carrying a visible character, $C$ moves the point. Choose a nontrivial character of $C$ killing its stabilizer there. Enlarge the full stabilizer by the central factor $V$ in the [pairing argument](Supplement/Unital/Index.lean). Each such orbit contains at least $r$ orbits of $V$. Only a [fraction](Supplement/Shears/Restricted.lean) at most $(q-1)/q$ of the stabilizer index in $V$ can contribute visible characters. This argument allows the images of $A$ and $V$ to overlap. If each character detecting $j$ yields at least $(q-1)k$ distinct such characters by [ambient conjugations](Supplement/Amplification/Growth.lean), the degree is at least $rqk$.
+
+**Characteristic two.** In the [quadratic case](Supplement/QuadraticLabels/Moves.lean), write $L$ for the detecting line over a field of order $q$, $Y$ for an auxiliary coordinate and $(U_i,X_i)$ for the free pairs. A [normalization](Supplement/QuadraticLabels/Start.lean) makes the restriction on $Y$ nontrivial and all restrictions on $U_i$ trivial, preserving the character on $L$. The order of the next two changes matters.
+
+1. Send $X_i(x)$ to $X_i(x)+U_i(t_i x)+L(t_i x^2)$. Only the last term changes the character value. Squaring permutes the finite field, so the new restrictions distinguish all $t_i$.
+2. Send $U_i(x)$ to $U_i(x)+Y(a_i x)$ while fixing every $X_i$. The restrictions now [recover](Supplement/QuadraticLabels/Code.lean) both tuples. The character on $L$ distinguishes all nonzero scales.
+
+With two free pairs and eight independent commutator columns, $k=q^4$ and $r=q^4$ suffice. Thus [degree at least $q^9$](Supplement/QuadraticLabels/Degree.lean) pays for automorphism order up to $q^{90}$ even at $q=2$. The [ambient version](Supplement/CentralCoordinates/Free.lean) starts with a central line and at least three pairs of commuting additive images. A [pair of conjugations](Supplement/CentralCoordinates/Read.lean) transfers the anchor to either coordinate of another pair. Each quadratic move contributes the same central term in both directions, so the terms cancel. The [collection argument](Supplement/QuadraticLabels/Collect.lean) combines single-coordinate changes without requiring commuting conjugators. The local conjugations and an upper bound for the order must still be supplied. No identification of a simple group by family name enters this test.
+
 ### Primitive permutation groups
 
 Take a finite nonabelian simple group $T$ outside the alternating family, $\operatorname{Inn}(T)\le J\le\operatorname{Aut}(T)$ and a maximal subgroup $B$ of $J$ missing at least one inner automorphism. Put $d=[J:B]$ and $b(d)=(1+\log_2 d)\log_2 d$. The [component estimate](Supplement/Primitive/Budget.lean) asks for $\log_2 |J|\le b(d)$ if $d\ge25$, and $1+2\log_2 |J|\le b(d^2)$ if $d\le24$.
@@ -569,6 +588,11 @@ import Supplement
 #print QIso.Supplement.PairInput
 #print axioms QIso.Supplement.ClassicalFrom.generators
 #print QIso.Supplement.SchreierInput
+#check QIso.Supplement.Amplification.Model.degree
+#check QIso.Supplement.Shears.Direction.paired
+#check QIso.Supplement.QuadraticLabels.Frame.degree
+#check QIso.Supplement.QuadraticLabels.Frame.power
+#check QIso.Supplement.CentralCoordinates.Array.Moves.certificate
 #check QIso.Supplement.SimplyLaced.Planes.model
 #check QIso.Supplement.SimplyLaced.Planes.injective
 #check QIso.Supplement.SimplyLaced.SimpleMaps.faithful

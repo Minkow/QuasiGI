@@ -53,6 +53,14 @@ theorem index [Finite I] [Finite F] (h : P.Independent) :
   rw [index_ker,MonoidHom.range_eq_top.mpr (P.surjective h),card_top,
     Nat.card_congr (toAdd : Multiplicative (I → F) ≃ (I → F)),Nat.card_fun]
 
+theorem enough [Finite G] [Finite I] [Finite F] (h : P.Independent)
+    {m : ℕ} (n : 2*m ≤ Nat.card I) :
+    Nat.card P.record.ker * (Nat.card F ^ m)^2 ≤ Nat.card P.group := by
+  have k : (Nat.card F ^ m)^2 ≤ P.record.ker.index := by
+    rw [←pow_mul,P.index h,mul_comm m]
+    exact Nat.pow_le_pow_right Nat.card_pos n
+  exact (Nat.mul_le_mul_left _ k).trans_eq (card_mul_index _)
+
 end Directions
 
 end QIso.Supplement.Fusion

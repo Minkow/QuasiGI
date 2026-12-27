@@ -36,10 +36,7 @@ theorem image (h : P.Independent) (n : 2*s ≤ Nat.card I)
   let u : P.axis := ⟨P.embed (ofAdd 1),ofAdd 1,rfl⟩
   refine ⟨P.group,inferInstance,inferInstance,ρ.comp P.group.subtype,P.axis,P.record.ker,
     u,Nat.card F^s,P.pairing,?_,?_,b,?_⟩
-  · have k : (Nat.card F ^ s)^2 ≤ P.record.ker.index := by
-      rw [←pow_mul,P.index h,mul_comm s]
-      exact Nat.pow_le_pow_right Nat.card_pos n
-    exact (Nat.mul_le_mul_left _ k).trans_eq (card_mul_index _)
+  · exact P.enough h n
   · rw [P.axis_card,pow_succ']
   rintro ⟨_,a,rfl⟩ m
   apply c a.toAdd

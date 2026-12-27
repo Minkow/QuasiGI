@@ -12,7 +12,7 @@ set_option autoImplicit false
 open scoped Classical
 namespace QIso.Supplement.Shears
 open Equiv Subgroup MulAction Index
-universe v w u t
+universe v w u t z
 
 variable {G : Type v} [Group G] {J : Type u} [Group J] {Z : Type t} [CommGroup Z]
 
@@ -59,24 +59,44 @@ theorem fraction (c : PrimeLine Z) (P : Subgroup G) (j : J →* G) :
 abbrev Visible (j : J →* G) (X : Type w) [MulAction G X] (Z : Type t) [CommGroup Z] :=
   {χ : Support G X Z // χ.val.comp j ≠ 1}
 
-theorem visible_bound (c : PrimeLine Z) (j : J →* G) (X : Type w) [MulAction G X] [Finite X] :
-    Nat.card J * Nat.card (Visible j X Z) ≤ (Nat.card J - 1) * Nat.card X := by
-  let F (w : orbitRel.Quotient G X) :=
+/-- Count labels once per orbit of B, even if several orbits of G
+occur there. The cost r is charged only at representatives carrying
+a visible character. -/
+theorem visible_sum {B : Type z} [Group B] [Finite B] {r : ℕ}
+    (c : PrimeLine Z) (j : J →* G) (X : Type w) [MulAction G X] [MulAction B X] [Finite X]
+    (transport : ∀ {x y : X} (χ : G →* Z), stabilizer G x ≤ χ.ker →
+      y ∈ orbit B x → stabilizer G y ≤ χ.ker)
+    (cost : ∀ (x : X) (χ : G →* Z), stabilizer G x ≤ χ.ker → χ.comp j ≠ 1 →
+      r * (stabilizer G x).index ≤ (stabilizer B x).index) :
+    r * Nat.card J * Nat.card (Visible j X Z) ≤ (Nat.card J - 1) * Nat.card X := by
+  let F (w : orbitRel.Quotient B X) :=
     {χ : Characters Z (stabilizer G w.out) // χ.val.comp j ≠ 1}
   let t : (Σ w, F w) → Visible j X Z := fun g =>
     ⟨⟨g.2.val.val,g.1.out,g.2.val.property⟩,g.2.property⟩
   have onto : Function.Surjective t := by
     rintro ⟨⟨χ,y,h⟩,n⟩
-    let z : orbitRel.Quotient G X := Quotient.mk _ y
-    have m : z.out ∈ orbit G y := orbitRel_apply.mp (Quotient.exact (Quotient.out_eq z))
-    exact ⟨⟨z,⟨χ,supported_at χ h m⟩,n⟩,rfl⟩
-  letI := Fintype.ofFinite (orbitRel.Quotient G X)
+    let z : orbitRel.Quotient B X := Quotient.mk _ y
+    have m : z.out ∈ orbit B y := orbitRel_apply.mp (Quotient.exact (Quotient.out_eq z))
+    exact ⟨⟨z,⟨χ,transport χ h m⟩,n⟩,rfl⟩
+  letI := Fintype.ofFinite (orbitRel.Quotient B X)
   apply (Nat.mul_le_mul_left _ (Nat.card_le_card_of_surjective t onto)).trans
-  rw [Nat.card_congr (selfEquivSigmaOrbits G X),Nat.card_sigma,Nat.card_sigma,
+  rw [Nat.card_congr (selfEquivSigmaOrbits B X),Nat.card_sigma,Nat.card_sigma,
     Finset.mul_sum,Finset.mul_sum]
   apply Finset.sum_le_sum
   intro w _
-  rw [Nat.card_congr (orbitEquivQuotientStabilizer G w.out),←Subgroup.index_eq_card]
-  exact fraction c _ j
+  rw [Nat.card_congr (orbitEquivQuotientStabilizer B w.out),←Subgroup.index_eq_card]
+  cases isEmpty_or_nonempty (F w) with
+  | inl _ => simp
+  | inr h =>
+    obtain ⟨⟨⟨χ,h⟩,n⟩⟩ := h
+    rw [mul_assoc]
+    apply (Nat.mul_le_mul_left r (fraction c (stabilizer G w.out) j)).trans
+    rw [mul_left_comm]
+    exact Nat.mul_le_mul_left _ (cost w.out χ h n)
+
+theorem visible_bound (c : PrimeLine Z) (j : J →* G) (X : Type w) [MulAction G X] [Finite X] :
+    Nat.card J * Nat.card (Visible j X Z) ≤ (Nat.card J - 1) * Nat.card X := by
+  simpa only [one_mul] using visible_sum (B := G) (r := 1) c j X
+    (fun χ h m => supported_at χ h m) (fun _ _ _ _ => (one_mul _).le)
 
 end QIso.Supplement.Shears

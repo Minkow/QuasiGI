@@ -78,18 +78,20 @@ theorem radical {χ : C →* Z} (n : χ ≠ 1) : (a.form χ).ker ≤ R := by
   have b : χ (a.bracket x g) = 1 := DFunLike.congr_fun (MonoidHom.mem_ker.mp h) x
   rwa [u] at b
 
-theorem isotropic (H : Subgroup G) {χ : C →* Z} (m : H.subgroupOf C ≤ χ.ker)
-    {g : G} (h : g ∈ H ⊔ C) : H ⊔ C ≤ (a.form χ g).ker := by
-  have z (x y : G) (u : y ∈ C) : a.form χ y x = 1 := by
+/-- The central subgroup used to enlarge H may be independent of the
+commutator subgroup on which the character is defined. -/
+theorem isotropic_over (H : Subgroup G) {L : Subgroup G} (l₀ : L ≤ center G) {χ : C →* Z} (m : H.subgroupOf C ≤ χ.ker)
+    {g : G} (h : g ∈ H ⊔ L) : H ⊔ L ≤ (a.form χ g).ker := by
+  have z (x y : G) (u : y ∈ L) : a.form χ y x = 1 := by
     have w : a.bracket x y = 1 :=
       Subtype.ext (commutatorElement_eq_one_iff_mul_comm.mpr
-        (Subgroup.mem_center_iff.mp (a.central u) x))
+        (Subgroup.mem_center_iff.mp (l₀ u) x))
     change χ (a.bracket x y) = 1
     rw [w,map_one]
   apply sup_le
   · intro x k
     let l := ((MonoidHom.eval x).comp (a.form χ))
-    have d : H ⊔ C ≤ l.ker := by
+    have d : H ⊔ L ≤ l.ker := by
       apply sup_le
       · intro y r
         apply m (show a.bracket x y ∈ H.subgroupOf C from
@@ -99,10 +101,14 @@ theorem isotropic (H : Subgroup G) {χ : C →* Z} (m : H.subgroupOf C ≤ χ.ke
   intro x k
   have w : a.bracket x g = 1 :=
     Subtype.ext (commutatorElement_eq_one_iff_mul_comm.mpr
-      (Subgroup.mem_center_iff.mp (a.central k) g).symm)
+      (Subgroup.mem_center_iff.mp (l₀ k) g).symm)
   rw [MonoidHom.mem_ker]
   change χ (a.bracket x g) = 1
   rw [w,map_one]
+
+theorem isotropic (H : Subgroup G) {χ : C →* Z} (m : H.subgroupOf C ≤ χ.ker)
+    {g : G} (h : g ∈ H ⊔ C) : H ⊔ C ≤ (a.form χ g).ker :=
+  a.isotropic_over H a.central m h
 
 end Pairing
 

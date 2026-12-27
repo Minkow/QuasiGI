@@ -1,4 +1,5 @@
 import Supplement.Shears.Direction
+import Supplement.Amplification.Motion
 import Supplement.SmallDegree.Prime
 
 /-!
@@ -44,37 +45,35 @@ abbrev Observed (ι : Multiplicative A →* G) (ρ : G →* Perm X) (Z : Type t)
   letI := action ι ρ
   Support (Multiplicative A) X Z
 
+theorem detect {J : Type v} [Group J] {j : J →* Multiplicative A} {p : ℕ}
+    [Fact p.Prime] [Module (ZMod p) A] (i : Function.Injective ρ)
+    {y : J} (n : ι (j y) ≠ 1) : ∃ χ : Observed ι ρ (Values p), χ.val.comp j ≠ 1 := by
+  letI := action ι ρ
+  have l : ∃ x : X, ρ (ι (j y)) x ≠ x := by
+    by_contra! h
+    have k : ρ (ι (j y)) = 1 := Equiv.ext h
+    exact n (i (k.trans (map_one ρ).symm))
+  obtain ⟨x,b⟩ := l
+  obtain ⟨χ,t,r⟩ := separate (p := p) (stabilizer (Multiplicative A) x) (j y).toAdd
+    (fun h => b h)
+  exact ⟨⟨χ,x,r⟩,fun h => t (DFunLike.congr_fun h y)⟩
+
 namespace Direction
 variable (D : Direction ι F V)
 
 theorem detects (p : ℕ) [Fact p.Prime] [Module (ZMod p) A] (i : Function.Injective ρ) :
-    ∃ χ : Observed ι ρ (Values p), χ.val.comp D.line ≠ 1 := by
-  letI := action ι ρ
-  let u := Multiplicative.ofAdd (D.axis 1)
-  have l : ∃ x : X, ρ (ι u) x ≠ x := by
-    by_contra! h
-    have j : ρ (ι u) = 1 := Equiv.ext h
-    exact D.nonzero (i (j.trans (map_one ρ).symm))
-  obtain ⟨x,n⟩ := l
-  obtain ⟨χ,b,r⟩ := separate (p := p) (stabilizer (Multiplicative A) x) (D.axis 1)
-    (fun h => n h)
-  exact ⟨⟨χ,x,r⟩,(D.active χ).mpr ⟨1,b⟩⟩
+    ∃ χ : Observed ι ρ (Values p), χ.val.comp D.line ≠ 1 :=
+  detect ρ i (j := D.line) (y := Multiplicative.ofAdd 1) D.nonzero
 
 variable {ρ}
 
-def transport (χ : Observed ι ρ Z) (a : Fˣ) (t : V) : Observed ι ρ Z := by
-  letI := action ι ρ
-  refine ⟨D.pull χ.val a t,?_⟩
-  obtain ⟨x,h⟩ := χ.property
+theorem reach (χ : Multiplicative A →* Z) (a : Fˣ) (t : V) :
+    Amplification.Reach ι χ (D.pull χ a t) := by
   obtain ⟨g,b⟩ := D.conjugate a t
-  refine ⟨(ρ g)⁻¹ x,?_⟩
-  intro y e
-  apply h (x := Multiplicative.ofAdd (D.move a t y.toAdd))
-  change ρ (ι (Multiplicative.ofAdd (D.move a t y.toAdd))) x = x
-  rw [b,MulAut.conj_apply,map_mul,map_mul,map_inv,Perm.mul_apply,Perm.mul_apply]
-  change ρ g (ρ (ι y) ((ρ g)⁻¹ x)) = x
-  change ρ (ι y) ((ρ g)⁻¹ x) = (ρ g)⁻¹ x at e
-  rw [e,Perm.apply_inv_self]
+  exact ⟨AddMonoidHom.toMultiplicative (D.move a t),⟨g,fun y => b y.toAdd⟩,rfl⟩
+
+def transport (χ : Observed ι ρ Z) (a : Fˣ) (t : V) : Observed ι ρ Z :=
+  ⟨D.pull χ.val a t,(D.reach χ.val a t).support (ρ := ρ) χ.property⟩
 
 @[simp] theorem transported (χ : Observed ι ρ Z) (a : Fˣ) (t : V) :
     (D.transport χ a t).val = D.pull χ.val a t := rfl

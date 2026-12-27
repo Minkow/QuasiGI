@@ -1,4 +1,4 @@
-import Supplement.Fusion.Line
+import Supplement.Fusion.Evidence
 import Supplement.Threshold.Tests
 import Supplement.FiveDegree.Cost
 import Supplement.Primitive.Compatibility
@@ -22,7 +22,7 @@ variable {G U : Type v} [Group G] [Group U] {X : Type w}
 open Equiv Primitive Factors Threshold
 
 def Power (G : Type v) [Group G] (n : ℕ) : Prop :=
-  ∃ d e : ℕ, Line G d ∧ 5 ≤ e ∧ e < 40 ∧ 2^e ≤ d ∧ n ≤ d^(e+1)
+  ∃ d e : ℕ, Evidence G d ∧ 5 ≤ e ∧ e < 40 ∧ 2^e ≤ d ∧ n ≤ d^(e+1)
 
 variable {n t : ℕ}
 
@@ -34,12 +34,22 @@ theorem Power.transport (h : Power G n) (e : G ≃* U) : Power U n := by
   obtain ⟨d,l,b,o,r,s,p⟩ := h
   exact ⟨d,l,b.transport e,o,r,s,p⟩
 
-theorem power_of_field {a j q e : ℕ} (l : Line G (q^j))
+theorem power_of_evidence {a j q e : ℕ} (l : Evidence G (q^j))
     (p : 0 < q) (k : 5 ≤ e) (b : e < 40) (r : 2^e ≤ q^j)
     (s : a ≤ j*(e+1)) (t : n ≤ q^a) : Power G n := by
   refine ⟨q^j,e,l,k,b,r,?_⟩
   rw [←pow_mul]
   exact t.trans (Nat.pow_le_pow_right p s)
+
+theorem power_of_field {a j q e : ℕ} (l : Line G (q^j))
+    (p : 0 < q) (k : 5 ≤ e) (b : e < 40) (r : 2^e ≤ q^j)
+    (s : a ≤ j*(e+1)) (t : n ≤ q^a) : Power G n :=
+  power_of_evidence (Or.inl l) p k b r s t
+
+theorem power_of_labels {a j q e : ℕ} (l : Amplification.Model G (q^j))
+    (p : 0 < q) (k : 5 ≤ e) (b : e < 40) (r : 2^e ≤ q^j)
+    (s : a ≤ j*(e+1)) (t : n ≤ q^a) : Power G n :=
+  power_of_evidence (Or.inr l) p k b r s t
 
 variable [Finite G]
 

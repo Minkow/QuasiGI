@@ -44,9 +44,9 @@ theorem line {P : Subgroup G} [P.Normal] (m : IsCoatom P) : PrimeLine (G ⧸ P) 
     ((m.2 _ l).trans (comap_top π).symm)
   exact fun z => f.ge (mem_top z)
 
-theorem find [Finite G] (h : Two G) (x : X) (s : stabilizer G x ≠ ⊤) :
+theorem character [Finite G] (h : Two G) {H : Subgroup G} (s : H ≠ ⊤) :
     ∃ (Z : Type u) (_ : CommGroup Z) (_ : Finite Z), PrimeLine Z ∧
-      ∃ χ : Support G X Z, χ.val ≠ 1 := by
+      ∃ χ : G →* Z, χ ≠ 1 ∧ H ≤ χ.ker := by
   obtain ⟨P,l,m⟩ := Primitive.maximal _ s
   letI := h.normal m
   have p := line m
@@ -59,7 +59,13 @@ theorem find [Finite G] (h : Two G) (x : X) (s : stabilizer G x ≠ ⊤) :
   obtain ⟨g,a⟩ := v
   letI : IsCyclic (G ⧸ P) := ⟨π g,p _ a⟩
   letI := IsCyclic.commGroup (α := G ⧸ P)
-  refine ⟨G ⧸ P,inferInstance,inferInstance,p,⟨π,x,?_⟩,e⟩
+  refine ⟨G ⧸ P,inferInstance,inferInstance,p,π,e,?_⟩
   rwa [QuotientGroup.ker_mk']
+
+theorem find [Finite G] (h : Two G) (x : X) (s : stabilizer G x ≠ ⊤) :
+    ∃ (Z : Type u) (_ : CommGroup Z) (_ : Finite Z), PrimeLine Z ∧
+      ∃ χ : Support G X Z, χ.val ≠ 1 := by
+  obtain ⟨Z,_,_,p,χ,e,m⟩ := character h s
+  exact ⟨Z,inferInstance,inferInstance,p,⟨χ,x,m⟩,e⟩
 
 end QIso.Supplement.Index

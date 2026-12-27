@@ -653,6 +653,14 @@ From dimension 5 the [coordinate theorem](Supplement/AffinePolar/Coordinates.lea
 * Testing against the boundary gives a [well-defined additive bijection](Supplement/AffinePolar/Graph.lean) on the residual spaces. An additive map fixing each singular direction and preserving its perpendicular is [scalar](Supplement/AffinePolar/Scalars.lean) already in dimension 3. Apply this to conjugated scalar multiplications and then to the adjoint of the transported pairing. The resulting field map and multiplier recover the [last coefficient](Supplement/AffinePolar/Intercept.lean) on both charts.
 * The [perpendicular hyperplane](Supplement/Recognition/PerpSpan.lean) of any vector is spanned by its singular vectors. This gives mixed incidences with arbitrary vectors. In the marked case the [quadratic discrepancy](Supplement/AffinePolar/Refinement.lean) is additive and vanishes on the singular cone. Thus the semilinear map normalizes the full isometry group and its derived group. The [ratio of representatives](Supplement/AffinePolar/Action.lean) is scalar, without assuming perfection.
 
+### Lifting a prescribed isomorphism
+
+[ExactLift.natural](Supplement/ExactLift/Conclusion.lean) is a consequence of the projective law for the same two large natural actions. For each prescribed central-quotient isomorphism $\alpha$ it supplies a **unique group isomorphism** lifting $\alpha$. The natural actions intertwine exactly along this lift, after dualizing the first if necessary. Neither the intertwiner nor the choice of duality is asserted to be unique.
+
+The [additive centralizer](Supplement/ExactLift/Lines.lean) is scalar directly in the target matrix field. A stabilizer of a nonzero vector $x$ fixes only vectors in the line $Kx$. Thus an additive operator commuting with the action preserves every line. To see why additivity suffices, take $y$ outside $Kx$. Comparing the $y$-coefficients of $F(y+ax)=F(y)+F(ax)$ shows that the scalar on $y+ax$ is the scalar on $y$. Subtraction then gives the same scalar on $ax$ for every $a$. This argument needs dimension at least two.
+
+In the [full fibre product](Supplement/ExactLift/Fibre.lean) the two actions agree on the derived subgroup by the [discrepancy calculation](lean/Quasigroup/TwinProjectiveCore.lean). Perfection makes both projections surjective, and [faithfulness](lean/Quasigroup/TwinCoreAction.lean) makes them injective, including in the dual case. Every lift must agree on this subgroup, proving uniqueness. The construction is a statement of existence and uniqueness. It does not ask the search algorithm to find a lift.
+
 ### Bounding the index after the family comparison
 
 Let $m=|V|$ and $|P|>m^{40}$. [Successive centralizers](Supplement/SmallIndexProof.lean) give a [normal quasisimple subgroup](Supplement/Normalizer/LargeSection.lean) $R$ with $|C_P(R)|\le m^2$. The earlier index argument uses two-generation at this point to obtain $|P|\le m^2|R|^2$. On a [single simple summand](Supplement/Normalizer/Restriction.lean) $U$ of the restriction, each ambient conjugation has an additive implementer. Equal implementers determine the same coset of $C_P(R)$. No compatible choice of implementers is assumed.
@@ -814,6 +822,11 @@ import Supplement
 #check QIso.Supplement.Recognition.identify
 #print axioms QIso.Supplement.recognize_rows
 #check QIso.Supplement.Realization.generators
+#check QIso.Supplement.ExactLift.additive_scalar
+#check QIso.Supplement.ExactLift.commutative
+#check QIso.Supplement.ExactLift.exact_of_projective
+#check QIso.Supplement.ExactLift.unique
+#check QIso.Supplement.ExactLift.natural
 #check QIso.Supplement.projective_law
 #print axioms QIso.Supplement.projective_law
 #check QIso.Supplement.Inputs.finiteColors
@@ -824,6 +837,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* For `ExactLift.natural` the checks require both projection arguments, the proof that the dual action is faithful and the additive argument on lines. They exclude the four residual inputs and the frozen construction of the commuting field from this corollary. The frozen search itself is unchanged.
 * For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.
 * For `Witt.Model` the checks follow all five order calculations, the parity arguments, generation and the gap in faithful transitive degrees for the two largest groups. Generation avoids the recognition of point stabilizers. The bound on the images of a stabilizer in degree twelve is checked independently of the generation theorem and the existence of an element of order eight.
 * For `Octagon.Covered` the generation argument must work without intervals. The outer group and automorphism test must avoid the two-row argument. The permutation bound must pass through both choices of rows and the projection proof.

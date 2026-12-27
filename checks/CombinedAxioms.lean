@@ -475,6 +475,18 @@ example (D : Twelve G X) : IsSolvable (Factors.Out G) := D.outer
 example [Nontrivial G] (D : Twelve G X) : Threshold.Test G := D.test
 end
 section
+open QIso.Tensor QIso.Tensor.Problem QIso.Tensor.Problem.NaturalAction QIso.Twins
+open Subgroup
+variable {p : ℕ} [Fact p.Prime] {Q : Problem.{u,v,w} p}
+  {R : Subgroup Q.Marginal} {S : Subgroup Q.flip.Marginal}
+example (r : Large R) (s : Large S) (α : (R ⧸ center R) ≃* (S ⧸ center S)) :
+    ∃ β : R ≃* S, Pair.Lifts α β ∧
+      (∀ β' : R ≃* S, Pair.Lifts α β' → β' = β) ∧
+      (ExactLift.Intertwines (action R) (action S) β ∨
+        ExactLift.Intertwines (dualAction p (action R)) (action S) β) :=
+  ExactLift.natural r s α
+end
+section
 open PairedForms Multiplicative
 variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
     {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
@@ -1149,6 +1161,16 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.matrix_automorphisms, `QIso.Supplement.Realization.generators,
     `QIso.Supplement.projective_of_rows, `QIso.Supplement.automorphisms_of_generators]
   inspect `QIso.Supplement.projective_law true projective (retired ++ external)
+  let exactLift := projective ++ [
+    `QIso.Supplement.projective_law, `QIso.Supplement.matrix_image,
+    `QIso.Supplement.ExactLift.additive_scalar, `QIso.Supplement.ExactLift.commutant,
+    `QIso.Supplement.ExactLift.commutative, `QIso.Supplement.ExactLift.scalar,
+    `QIso.Supplement.ExactLift.fibre, `QIso.Supplement.ExactLift.core,
+    `QIso.Supplement.ExactLift.graph, `QIso.Supplement.ExactLift.unique,
+    `QIso.Supplement.ExactLift.exact_of_projective, `QIso.Twins.Projective.onCore,
+    `QIso.Twins.Pair.Core.descent, `QIso.Twins.Pair.Core.unique, `QIso.Twins.dual_injective]
+  inspect `QIso.Supplement.ExactLift.natural true exactLift (retired ++ external ++ [
+    `QIso.Tensor.Problem.NaturalAction.abelian, `QIso.Tensor.Problem.commuting.field])
   let pairs := [`QIso.Supplement.AltAction.shift, `QIso.Supplement.AltAction.follow,
     `QIso.Supplement.AltAction.generate, `QIso.Supplement.AltAction.two_swaps]
   let linearPairs := [`QIso.Supplement.SL.signed, `QIso.Supplement.SL.exchange,
@@ -2822,7 +2844,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS unique projective lifts and scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2953,6 +2975,11 @@ run_cmd do
 #print axioms QIso.Supplement.Witt.Twelve.aut_dvd
 #print axioms QIso.Supplement.Witt.Twelve.out_dvd
 #print axioms QIso.Supplement.Witt.Twelve.component
+#print axioms QIso.Supplement.ExactLift.additive_scalar
+#print axioms QIso.Supplement.ExactLift.commutative
+#print axioms QIso.Supplement.ExactLift.exact_of_projective
+#print axioms QIso.Supplement.ExactLift.unique
+#print axioms QIso.Supplement.ExactLift.natural
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

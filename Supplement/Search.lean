@@ -11,7 +11,7 @@ law the only assumption is the residual automorphism estimate,
 which excludes every classical model.
 The search also uses an almost simple order bound, from which we
 derive the primitive permutation alternative, and the residual
-outer-group assumption.
+assumptions on generating pairs and outer automorphisms.
 -/
 noncomputable section
 set_option autoImplicit false

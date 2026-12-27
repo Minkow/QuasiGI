@@ -1,8 +1,7 @@
 import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.RankTwo.Outer
-import Supplement.RankThree.Conclusion
-import Supplement.Mirror.Result
+import Supplement.MinusSix.Conclusion
 import Supplement.BinaryFour.Alternating
 import Supplement.LowPolar.Ends
 import Supplement.PolarPair.Generators
@@ -48,36 +47,26 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 5 G) : Is
   subst J
   exact Simplicity.polar_simple hi O
 
-/-- Low-dimensional presentations with direct generators, including all
-five-spaces and six-spaces with three hyperbolic pairs. -/
-def SmallPolar (G : Type v) [Group G] : Prop :=
-  ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
-    (_ : Module K V) (_ : Finite V) (O : Polar.Model K V),
-    Classical K V (fullGroup O) ∧ 3 ≤ finrank K V ∧ finrank K V ≤ 6 ∧
-      ((finrank K V = 3 ∨ FixedPair.Enough O.s) ∨
-      (finrank K V = 6 ∧ Nonempty (Polar.Chart O 3)) ∨
-      (finrank K V = 4 ∧ LowPolar.SplitCase O ∧ 2 < Nat.card K) ∨ finrank K V = 5) ∧
-    Nonempty (G ≃* Projectivization (fullGroup O))
-
-theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : ClassicalFrom 0 G := by
-  obtain ⟨K,V,_,_,_,_,_,O,c,_,_,_,e⟩ := p
-  exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,_,c,
-    Nat.zero_le _,e⟩
-
-theorem SmallPolar.pair {G : Type v} [Group G] [IsSimpleGroup G] (p : SmallPolar G) :
+/-- All polar presentations that remain after the low-dimensional
+linear and alternating identifications, through dimension six. -/
+theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
+    [Module K V] [Finite V] [Group G] [IsSimpleGroup G] {O : Polar.Model K V}
+    (lo : 3 ≤ finrank K V) (hi : finrank K V ≤ 6)
+    (four : finrank K V = 4 → LowPolar.SplitCase O ∧ 2 < Nat.card K)
+    (e : G ≃* Projectivization (fullGroup O)) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
-  obtain ⟨K,V,_,_,_,_,_,O,_,lo,hi,r,⟨e⟩⟩ := p
-  by_cases t : FixedPair.Enough O.s
-  · exact NormCircle.small lo hi (Or.inr t) e
-  rcases r with a|⟨d,⟨C⟩⟩|⟨d,f,q⟩|d
-  · exact NormCircle.small lo hi a e
-  · exact RankThree.pair C d e
-  · exact Mirror.four_small d f q t e
-  exact Mirror.five_small d t e
+  by_cases t : finrank K V = 3 ∨ FixedPair.Enough O.s
+  · exact NormCircle.small lo hi t e
+  push Not at t
+  by_cases d : finrank K V = 4
+  · exact Mirror.four_small d (four d).1 (four d).2 t.2 e
+  by_cases m : finrank K V = 5
+  · exact Mirror.five_small m t.2 e
+  exact MinusSix.six (by omega) e
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ SLImage G → ¬ ClassicalFrom 7 G → ¬ SmallPolar G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ClassicalFrom 0 G →
       ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -113,19 +102,6 @@ theorem LargeClassical.pair {G : Type v} [Group G] (c : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ :=
   ClassicalFrom.pair (ClassicalFrom.weaken c (by decide))
 
-theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
-  intro G _ _ _ na
-  by_cases h : ∃ n, Factors.Alternating G n
-  · obtain ⟨n,k,⟨e⟩⟩ := h
-    exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases c : SLImage G
-  · exact c.pair
-  by_cases r : ClassicalFrom 7 G
-  · exact r.pair
-  by_cases s : SmallPolar G
-  · exact s.pair
-  exact a G na (fun n w => h ⟨n,w⟩) c r s
-
 theorem ClassicalFrom.solvable {G : Type v} [Group G] (c : ClassicalFrom 5 G) :
     IsSolvable (Factors.Out G) := by
   obtain ⟨K,V,_,_,_,_,_,J,r,hi,⟨e⟩⟩ := c
@@ -152,6 +128,37 @@ theorem ClassicalFrom.reduced {G : Type v} [Group G] [IsSimpleGroup G]
   exact Or.inl ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,_,r,d,⟨e⟩⟩
 
+theorem ClassicalFrom.generators {G : Type v} [Group G] [IsSimpleGroup G]
+    (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
+  rcases c.reduced na with l|h|u|⟨_,⟨e⟩⟩|w
+  · exact l.pair
+  · obtain ⟨K,V,_,_,_,_,_,J,r,d,⟨e⟩⟩ := h
+    by_cases t : 7 ≤ finrank K V
+    · apply ClassicalFrom.pair
+      exact ⟨K,V,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,J,r,t,⟨e⟩⟩
+    letI : FiniteDimensional K V := Module.Finite.of_finite
+    letI : Nontrivial V := finrank_pos_iff.mp (by omega : 0 < finrank K V)
+    rcases r.presentation with g|⟨O,g⟩
+    · subst J
+      exact (LowPolar.linear_image e (Or.inl (by omega))).pair
+    subst J
+    exact small_generators (by omega) (by omega) (by intro; omega) e
+  · obtain ⟨K,V,_,_,_,_,_,O,d,_,⟨e⟩⟩ := u
+    exact small_generators d.ge (by omega) (by intro; omega) e
+  · exact pair_transport e.symm (AltAction.pair (I := Fin 6) (by rw [Fintype.card_fin]; decide))
+  obtain ⟨K,V,_,_,_,_,_,O,d,s,b,⟨e⟩⟩ := w
+  exact small_generators (by omega) (by omega) (fun _ => ⟨s,b⟩) e
+
+theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
+  intro G _ _ _ na
+  by_cases h : ∃ n, Factors.Alternating G n
+  · obtain ⟨n,k,⟨e⟩⟩ := h
+    exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
+  by_cases c : ClassicalFrom 0 G
+  · exact c.generators na
+  exact a G na (fun n w => h ⟨n,w⟩) c
+
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
   rcases c.reduced na with l|h|u|⟨_,⟨e⟩⟩|w
@@ -171,7 +178,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   exact a G na (fun n w => h ⟨n,w⟩) c
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ _ => a G na
+  fun G _ _ _ na _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ => a G na

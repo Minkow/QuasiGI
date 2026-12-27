@@ -253,9 +253,10 @@ example {G : Type v} [Group G] (l : LargeClassical G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := l.pair
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-      ¬ SLImage G → ¬ ClassicalFrom 7 G → ¬ SmallPolar G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
-example {G : Type v} [Group G] [IsSimpleGroup G] (c : SmallPolar G) :
-    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.pair
+      ¬ ClassicalFrom 0 G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
+    (na : Diagonal.Nonabelian G) :
+    ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
 example (a : PairInput.{v}) : Factors.PairGeneration.{v} := a.full
 example (a : SchreierInput.{v}) : Factors.Schreier.{v} := a.full
 example {I : Type u} [Fintype I] [DecidableEq I] (h : 5 ≤ Fintype.card I) :
@@ -680,7 +681,23 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Mirror.no_long, `QIso.Supplement.Mirror.small_field]
   inspect `QIso.Supplement.Mirror.four_small true (commonAxes ++ fourAxes ++ pivots) (retired ++ external)
   inspect `QIso.Supplement.Mirror.five_small true (commonAxes ++ fiveAxes) (retired ++ external)
-  let fixedPairs := commonAxes ++ fourAxes ++ fiveAxes ++ pivots ++ threePlanes ++ [
+  let minusSix := [
+    `QIso.Supplement.MinusSix.six, `QIso.Supplement.MinusSix.extend,
+    `QIso.Supplement.MinusSix.nonsplit, `QIso.Supplement.MinusSix.Simplex.generators,
+    `QIso.Supplement.MinusSix.ordinary, `QIso.Supplement.MinusSix.Ordinary.no_long,
+    `QIso.Supplement.MinusSix.anisotropic, `QIso.Supplement.MinusSix.choose_second,
+    `QIso.Supplement.MinusSix.length, `QIso.Supplement.MinusSix.triangle,
+    `QIso.Supplement.MinusSix.split, `QIso.Supplement.MinusSix.gap,
+    `QIso.Supplement.MinusSix.points_exist, `QIso.Supplement.MinusSix.assemble,
+    `QIso.Supplement.MinusSix.Simplex.independent, `QIso.Supplement.MinusSix.Simplex.all,
+    `QIso.Supplement.MinusSix.Simplex.ext, `QIso.Supplement.MinusSix.Simplex.swap,
+    `QIso.Supplement.MinusSix.Simplex.doubling, `QIso.Supplement.MinusSix.Simplex.across,
+    `QIso.Supplement.MinusSix.Simplex.linear, `QIso.Supplement.MinusSix.Simplex.transposition,
+    `QIso.Supplement.MinusSix.normalizes, `QIso.Supplement.MinusSix.translation,
+    `QIso.Supplement.MinusSix.differences, `QIso.Supplement.MinusSix.propagation,
+    `QIso.Supplement.MinusSix.recover]
+  inspect `QIso.Supplement.MinusSix.six true (minusSix ++ threePlanes) (retired ++ external)
+  let fixedPairs := minusSix ++ commonAxes ++ fourAxes ++ fiveAxes ++ pivots ++ threePlanes ++ [
     `QIso.Supplement.Unital.Frame.generators, `QIso.Supplement.Unital.Frame.large,
     `QIso.Supplement.Unital.Frame.tiny, `QIso.Supplement.Unital.order_216,
     `QIso.Supplement.Unital.Frame.order, `QIso.Supplement.Unital.Frame.root_order,
@@ -719,8 +736,12 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.FixedPair.parameters, `QIso.Supplement.FixedPair.choose,
     `QIso.Supplement.FixedPair.triangular, `QIso.Supplement.FixedPair.Upper.scale,
     `QIso.Supplement.SmallRank.ready, `QIso.Supplement.SmallRank.generates]
-  inspect `QIso.Supplement.SmallPolar.pair true fixedPairs
+  inspect `QIso.Supplement.small_generators true fixedPairs
     (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
+  inspect `QIso.Supplement.ClassicalFrom.generators true (fixedPairs ++ classicalPairs ++
+    [`QIso.Supplement.ClassicalFrom.reduced, `QIso.Supplement.ClassicalFrom.pair,
+     `QIso.Supplement.small_generators, `QIso.Supplement.SLImage.pair,
+     `QIso.Supplement.AltAction.pair]) (retired ++ external)
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
     `QIso.Supplement.AltAction.compare_two, `QIso.Supplement.AltAction.compare_large,
@@ -1084,7 +1105,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
   let reduced := fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
-    fixedPairs ++ [`QIso.Supplement.SmallPolar.pair] ++ altOut ++ classicalOut ++ [
+    fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.SLImage.solvable,
     `QIso.Supplement.ComponentInput.full,
@@ -1193,7 +1214,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS small polar pairs, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS all classical generator pairs, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1274,7 +1295,9 @@ run_cmd do
 #print axioms QIso.Supplement.Pivot.ternary
 #print axioms QIso.Supplement.Mirror.four_small
 #print axioms QIso.Supplement.Mirror.five_small
-#print axioms QIso.Supplement.SmallPolar.pair
+#print axioms QIso.Supplement.small_generators
+#print axioms QIso.Supplement.MinusSix.six
+#print axioms QIso.Supplement.ClassicalFrom.generators
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full
 #print axioms QIso.Supplement.Implementer.realized_bound

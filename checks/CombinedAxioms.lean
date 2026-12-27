@@ -228,6 +228,14 @@ example (r : Hexagon.RootModel G)
     (s : 2^26 < Nat.card J) : Primitive.ComponentCost (Nat.card X) (Factors.bits J) :=
   r.component J h ρ i s
 end
+example (T : Type v) [Group T] : SimplyLaced.Model T ↔
+    ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
+      (Q : SimplyLaced.Form J) (_ : SimplyLaced.Shape Q),
+      Nonempty (SimplyLaced.RankTwo Q L T) := Iff.rfl
+example (T : Type v) [Group T] : SimplyLaced.Model T ↔
+    ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
+      (Q : SimplyLaced.Form J) (_ : SimplyLaced.Shape Q),
+      Nonempty (SimplyLaced.LocalData Q L T) := SimplyLaced.model_iff_local
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
       SimplyLaced.Model T := Iff.rfl
@@ -1075,7 +1083,67 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.square])
   inspect `QIso.Supplement.Panels.Covered.square true panelCount
     (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.solvable])
-  let bruhat := panelAction ++ [
+  let noForkFacts := noPanelShortcut ++ [
+    `QIso.Supplement.SimplyLaced.Roots.Cartan, `QIso.Supplement.SimplyLaced.LocalData,
+    `QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.power,
+    `QIso.Supplement.SimplyLaced.Model.outer]
+  inspect `QIso.Supplement.SimplyLaced.Model true [
+    `QIso.Supplement.SimplyLaced.RankTwo, `QIso.Supplement.SimplyLaced.Form,
+    `QIso.Supplement.SimplyLaced.Shape] noForkFacts
+  inspect `QIso.Supplement.SimplyLaced.RankTwo.mk true [
+    `QIso.Supplement.SimplyLaced.Form.Edge, `QIso.Supplement.SimplyLaced.Pin.side,
+    `QIso.Supplement.Panels.Frame, `QIso.Supplement.Hexagon.Axis] noForkFacts
+  let simpleAxes := [
+    `QIso.Supplement.SimplyLaced.RankTwo.toLocal, `QIso.Supplement.SimplyLaced.RankTwo.motion,
+    `QIso.Supplement.SimplyLaced.RankTwo.signs, `QIso.Supplement.SimplyLaced.RankTwo.reflect_label,
+    `QIso.Supplement.SimplyLaced.RankTwo.orthogonal, `QIso.Supplement.SimplyLaced.RankTwo.extend,
+    `QIso.Supplement.SimplyLaced.RankTwo.descend, `QIso.Supplement.SimplyLaced.RankTwo.realizes,
+    `QIso.Supplement.SimplyLaced.RankTwo.path_exists, `QIso.Supplement.SimplyLaced.RankTwo.Path.unique,
+    `QIso.Supplement.SimplyLaced.Form.diamond, `QIso.Supplement.SimplyLaced.RankTwo.Determined.twice,
+    `QIso.Supplement.SimplyLaced.RankTwo.Determined.braid, `QIso.Supplement.SimplyLaced.RankTwo.Determined.turn,
+    `QIso.Supplement.SimplyLaced.Pin.transported, `QIso.Supplement.SimplyLaced.RankTwo.two_steps,
+    `QIso.Supplement.SimplyLaced.RankTwo.exchange, `QIso.Supplement.SimplyLaced.RankTwo.interchange,
+    `QIso.Supplement.SimplyLaced.RankTwo.commutable, `QIso.Supplement.SimplyLaced.StringLaw.block,
+    `QIso.Supplement.SimplyLaced.StringLaw.normalizes, `QIso.Supplement.SimplyLaced.StringLaw.swap_back,
+    `QIso.Supplement.SimplyLaced.RankTwo.edge, `QIso.Supplement.SimplyLaced.RankTwo.perpendicular,
+    `QIso.Supplement.SimplyLaced.RankTwo.acute, `QIso.Supplement.SimplyLaced.RankTwo.single,
+    `QIso.Supplement.SimplyLaced.RankTwo.rotate, `QIso.Supplement.SimplyLaced.Form.pair_word,
+    `QIso.Supplement.SimplyLaced.Form.minimum_pair, `QIso.Supplement.SimplyLaced.Form.joint_positive,
+    `QIso.Supplement.SimplyLaced.Form.Shortest.one_side, `QIso.Supplement.SimplyLaced.Form.Shortest.other,
+    `QIso.Supplement.SimplyLaced.Form.Pos.induction]
+  inspect `QIso.Supplement.SimplyLaced.RankTwo.toLocal true simpleAxes
+    (noPanelShortcut ++ [
+    `QIso.Supplement.SimplyLaced.Roots.Cartan, `QIso.Supplement.SimplyLaced.LocalData.bracket,
+    `QIso.Supplement.SimplyLaced.LocalData.chart, `QIso.Supplement.SimplyLaced.LocalData.detects,
+    `QIso.Supplement.SimplyLaced.LocalData.exists_cartan, `QIso.Supplement.SimplyLaced.RankTwo.restrict,
+    `QIso.Supplement.SimplyLaced.Model.data])
+  inspect `QIso.Supplement.SimplyLaced.model_iff_local true (simpleAxes ++ [
+    `QIso.Supplement.SimplyLaced.rankTwo_iff_local, `QIso.Supplement.SimplyLaced.RankTwo.restrict,
+    `QIso.Supplement.SimplyLaced.RankTwo.double, `QIso.Supplement.SimplyLaced.LocalData.bracket,
+    `QIso.Supplement.SimplyLaced.LocalData.onto]) noPanelShortcut
+  let weights := [
+    `QIso.Supplement.SimplyLaced.LocalData.exists_cartan, `QIso.Supplement.SimplyLaced.LocalData.cartan,
+    `QIso.Supplement.SimplyLaced.LocalData.adjacent_weight, `QIso.Supplement.SimplyLaced.LocalData.remote,
+    `QIso.Supplement.SimplyLaced.LocalData.repin, `QIso.Supplement.SimplyLaced.LocalData.newFrame,
+    `QIso.Supplement.SimplyLaced.LocalData.coherent, `QIso.Supplement.SimplyLaced.Form.peel_graph,
+    `QIso.Supplement.SimplyLaced.LocalData.inverse_edge, `QIso.Supplement.SimplyLaced.LocalData.shift,
+    `QIso.Supplement.SimplyLaced.LocalData.edgeEquiv, `QIso.Supplement.SimplyLaced.LocalData.edgeMap,
+    `QIso.Supplement.SimplyLaced.LocalData.edge_scalar, `QIso.Supplement.SimplyLaced.LocalData.linear_entry,
+    `QIso.Supplement.SimplyLaced.LocalData.quadratic, `QIso.Supplement.SimplyLaced.LocalData.entry_add,
+    `QIso.Supplement.SimplyLaced.LocalData.entry_compose, `QIso.Supplement.SimplyLaced.LocalData.neighbors,
+    `QIso.Supplement.SimplyLaced.LocalData.string_stable, `QIso.Supplement.SimplyLaced.LocalData.turn_on,
+    `QIso.Supplement.SimplyLaced.LocalData.string, `QIso.Supplement.SimplyLaced.LocalData.detects,
+    `QIso.Supplement.SimplyLaced.LocalData.onto, `QIso.Supplement.SimplyLaced.Pin.component,
+    `QIso.Supplement.SimplyLaced.Pin.switched, `QIso.Supplement.SimplyLaced.Pin.relabel,
+    `QIso.Supplement.SimplyLaced.Pin.relabel_scale, `QIso.Supplement.SimplyLaced.Pin.reciprocal,
+    `QIso.Supplement.SimplyLaced.Pin.orthogonal, `QIso.Supplement.Hexagon.Axis.opposed]
+  inspect `QIso.Supplement.SimplyLaced.LocalData.exists_cartan true weights
+    (noPanelShortcut ++ [
+    `QIso.Supplement.SimplyLaced.Roots.Cartan.action, `QIso.Supplement.SimplyLaced.LocalData.parameter,
+    `QIso.Supplement.SimplyLaced.LocalData.power, `QIso.Supplement.SimplyLaced.Model.data])
+  let axisModel := simpleAxes ++ weights ++ [`QIso.Supplement.SimplyLaced.Model.data]
+  inspect `QIso.Supplement.SimplyLaced.Model.data true axisModel noPanelShortcut
+  let bruhat := axisModel ++ panelAction ++ [
     `QIso.Supplement.SimplyLaced.LocalData.chambers, `QIso.Supplement.SimplyLaced.LocalData.position,
     `QIso.Supplement.SimplyLaced.LocalData.descent, `QIso.Supplement.SimplyLaced.LocalData.exchange,
     `QIso.Supplement.SimplyLaced.LocalData.flip, `QIso.Supplement.SimplyLaced.LocalData.negative,
@@ -1112,7 +1180,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimplyLaced.LocalData.count_cells, `QIso.Supplement.SimplyLaced.LocalData.upper_order,
     `QIso.Supplement.SimplyLaced.Form.unique_word, `QIso.Supplement.Panels.Chambers.index,
     `QIso.Supplement.Panels.Frame.Permutes.square_bound]
-  let splitPair := forkPair ++ upperTriangle ++ [
+  let splitPair := axisModel ++ forkPair ++ upperTriangle ++ [
     `QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.pinned,
     `QIso.Supplement.SimplyLaced.LocalData.entry, `QIso.Supplement.SimplyLaced.LocalData.roots,
     `QIso.Supplement.SimplyLaced.LocalData.bracket, `QIso.Supplement.SimplyLaced.Shape.entry,
@@ -1885,7 +1953,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2008,6 +2076,9 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit
+#print axioms QIso.Supplement.SimplyLaced.model_iff_local
+#print axioms QIso.Supplement.SimplyLaced.RankTwo.motion
+#print axioms QIso.Supplement.SimplyLaced.LocalData.exists_cartan
 #print axioms QIso.Supplement.SimplyLaced.Model.pair
 #print axioms QIso.Supplement.SimplyLaced.Model.outer
 #print axioms QIso.Supplement.SimplyLaced.Model.test

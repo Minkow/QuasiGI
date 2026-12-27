@@ -1,13 +1,15 @@
 import Supplement.Bruhat.Order
+import Supplement.Pinning.Conclusion
+import Supplement.Amalgam.Restriction
 import Supplement.Split.Budget
 
 /-!
 # The four reductions for a simply laced fork
 
 The hypotheses are a diagram specified by edges, a positive
-integral form, local root-group data and the simple Cartan action.
-No order, Sylow, diagram symmetry, central commutator formula
-or Bruhat decomposition is supplied.
+integral form and rank-two relations on the simple axes. All
+other root subgroups, reflection action, commutator relations
+and Cartan weights are derived.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -21,14 +23,26 @@ open Equiv Primitive Factors Diagonal Fusion
 
 def Model (G : Type v) [Group G] : Prop :=
   ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
-    (Q : Form J) (_ : Shape Q) (D : LocalData Q L G), D.roots.Cartan
+    (Q : Form J) (_ : Shape Q), Nonempty (RankTwo Q L G)
+
+theorem model_iff_local : Model G ↔
+    ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
+      (Q : Form J) (_ : Shape Q), Nonempty (LocalData Q L G) := by
+  unfold Model
+  simp only [rankTwo_iff_local]
 
 namespace Model
 variable (h : Model G)
 include h
 
+theorem data : ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
+    (Q : Form J) (_ : Shape Q) (D : LocalData Q L G), D.roots.Cartan := by
+  obtain ⟨J,L,_,_,_,Q,S,⟨W⟩⟩ := h
+  obtain ⟨η,m⟩ := W.toLocal.exists_cartan
+  exact ⟨J,L,inferInstance,inferInstance,inferInstance,Q,S,W.toLocal.repin η,m⟩
+
 theorem pinned : Pinned G := by
-  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h
+  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h.data
   exact ⟨J,L,inferInstance,inferInstance,inferInstance,Q,D.roots,S.fork D.obtuse,D.entry S C⟩
 
 theorem pair : ∃ x y : G, closure {x,y} = ⊤ := h.pinned.pair
@@ -36,11 +50,11 @@ theorem pair : ∃ x y : G, closure {x,y} = ⊤ := h.pinned.pair
 variable [Finite G] [IsSimpleGroup G]
 
 theorem outer : IsSolvable (Out G) := by
-  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h
+  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h.data
   exact LocalData.outer C S
 
 theorem power : Power G (Nat.card (MulAut G)) := by
-  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h
+  obtain ⟨J,L,_,_,_,Q,S,D,C⟩ := h.data
   exact (LocalData.power C S).mono (LocalData.automorphisms C S)
 
 theorem test : Threshold.Test G := h.power.test

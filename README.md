@@ -292,9 +292,29 @@ For a subgroup containing $n$, the labels of the root groups it contains form a 
 
 Over the binary field, $n$ and the first root element $X_i(1)$ suffice. Otherwise require two initial steps $i,j,k$ and the [Cartan weights](Supplement/Fork/Cartan.lean) on distinct simple pairs. For a primitive unit $u$, set $t=h_i(u)h_j(u)$. Then $t$ and $ntn^{-1}$ commute and act on $X_i$ by [multipliers](Supplement/Fork/Torus.lean) $u$ and $u^{-1}$, including over the field of three elements. A [commutator](Supplement/Fork/Extraction.lean) in $\langle t,X_i(1)n\rangle$ recovers a nonzero root element, and powers of $t$ give the first root group. The [two-generator criterion](Supplement/Fork/Pair.lean) requires the specified data. No identification by abstract family name is asserted.
 
+### A criterion using only pairs of simple axes
+
+Use a positive definite integral form with diagonal two and nonpositive off-diagonal entries. Take one embedded $\mathrm{SL}_2(K)$ at each vertex, with $K$ a common finite field. The positive and negative simple groups generate. Across distinct vertices opposite signs commute, as do like signs on nonedges. At each ordered edge $i,j$, for each sign, write $X_i,X_j$ for the groups of that sign and $Y_i$ for its opposite at $i$. The remaining [rank-two conditions](Supplement/Amalgam/Data.lean) are
+
+$$
+[X_i,[X_i,X_j]]=1,\qquad [Y_i,[X_i,X_j]]=X_j.
+$$
+
+No other root group is supplied. In $X_j\vee [X_i,X_j]$, taking commutators with $X_i$ and $Y_i$ [recovers both factors](Supplement/Amalgam/Blocks.lean). Every rank-one reflection word at $i$ with nonzero parameter [exchanges them](Supplement/Amalgam/Edge.lean). Along an edge, two reflections transport the pair at $i$ to the pair at $j$. Conjugating the first reflection therefore gives [a reflection word at $j$](Supplement/Amalgam/Transport.lean). This proves the [braid relation on generated subgroups](Supplement/Amalgam/Braid.lean).
+
+Grow a positive root by successive simple steps, transporting the subgroup by the corresponding reflections. [Path independence](Supplement/Amalgam/Uniqueness.lean) follows by height induction. Adjacent final steps force a root of height two. Orthogonal final steps can be removed in either order. The braid relation handles [a simple reflection orthogonal to the root](Supplement/Amalgam/Orthogonal.lean). This constructs [both signs with the prescribed reflection action](Supplement/Amalgam/Reflection.lean).
+
+For a root pair of inner product $0$ or $-1$, maximize the height of its sum over the finite orbit to [make both roots positive](Supplement/Amalgam/Dominant.lean). Among positive images, minimizing that height [makes both roots simple](Supplement/Amalgam/Pair.lean). Thus the [remaining commutators](Supplement/Amalgam/Rotate.lean) follow from the simple relations, reversing one sign for inner product $1$. Conversely, [restriction](Supplement/Amalgam/Restriction.lean) recovers the two displayed relations from [local root data](Supplement/Split/Data.lean) with reflection action and just upper commutator inclusions at inner product $-1$.
+
+### Recovering the Cartan action
+
+For adjacent $i,j$ the rank-one word $X_i(a)Y_i(-1/a)X_i(a)$ sends $X_j(t)$ by conjugation to [the commutator](Supplement/Pinning/String.lean) $[X_i(a),X_j(t)]$. Pull back along the reflection at $a=1$ to read a coordinate $F_a(t)$ on $X_j$. The maps are [additive in $a$ and compose multiplicatively](Supplement/Pinning/Coordinate.lean). For $a\ne0$ the inducing diagonal normalizes both root subgroups. Semilinearity gives $F_a(t^2)F_a(1)=F_a(t)^2$, also true at zero. Applying this to $a$ and $a+1$ yields $[F_a(t)-F_a(1)t]^2=0$, [including in characteristic two](Supplement/Pinning/Scalar.lean).
+
+The automorphisms $a\mapsto F_a(1)$ on reversed edges are inverse. [Peeling leaves](Supplement/Pinning/Coherence.lean) gives a compatible field change at every vertex. The [resulting parametrization](Supplement/Pinning/Conclusion.lean) has the Cartan weights and keeps the labelled root groups and simple reflections fixed.
+
 ### A degree bound from local commutator inclusions
 
-There is a second route to the [generating pair](Supplement/Split/Diagram.lean). Require nonpositive off-diagonal entries and a [path of at least three vertices](Supplement/Lattice/Shape.lean), ending at a vertex with two further arms of lengths one and two. The path and the arms exhaust the simple roots. The [nonedges](Supplement/Lattice/Path.lean) and [step conditions](Supplement/Lattice/Steps.lean) follow. The [local group data](Supplement/Split/Data.lean) still include rank-one pairs and reflection action. For inner product $-1$ require only $[A_x,A_y]\le A_{x+y}$. At nonnegative inner product require commutation. Also impose the simple Cartan action as above.
+There is a second route to the [generating pair](Supplement/Split/Diagram.lean). Require nonpositive off-diagonal entries and a [path of at least three vertices](Supplement/Lattice/Shape.lean), ending at a vertex with two further arms of lengths one and two. The path and the arms exhaust the simple roots. The [nonedges](Supplement/Lattice/Path.lean) and [step conditions](Supplement/Lattice/Steps.lean) follow. Use either the [local data](Supplement/Split/Data.lean) or the equivalent rank-two conditions above.
 
 [Rank one](Supplement/Split/Separation.lean) excludes commuting nonidentity elements in the first case. For each fixed nonidentity element of $A_x$, the commutator map from $A_y$ to $A_{x+y}$ is [bijective](Supplement/Split/Bracket.lean). For a root $z$ let $M(z)$ be the roots pairing to one with $z$. Only pairs $x,z-x$ can interact in $M(z)$. As soon as $|M(z)|\ge3$, a [third direction](Supplement/Lattice/Partners.lean) gives a diagonal fixing the second group and scaling the first and the central group by the same multiplier. This proves [linearity](Supplement/Split/Linear.lean), [independence and fusion](Supplement/Split/Directions.lean).
 
@@ -308,7 +328,7 @@ Thus every faithful permutation action has [degree at least $q^{2r-1}$](Suppleme
 
 ### From the fork relations to the order estimates
 
-The [fork model](Supplement/Bruhat/Model.lean) has exactly the local hypotheses of the preceding degree bound. For a finite simple group these suffice for all four reductions. In particular the model does not ask for a Sylow subgroup, a list of relative positions or the order of the group.
+The [fork model](Supplement/Bruhat/Model.lean) uses the path and the rank-two conditions. It derives reflection action and the Cartan weights before applying the degree bound. For a finite simple group these suffice for all four reductions. In particular the model does not ask for a Sylow subgroup, a list of relative positions or the order of the group.
 
 Write $U$ for the subgroup generated by the positive root groups. [Deleting a root of minimum height](Supplement/Bruhat/Closed.lean) proves that $U$ is a [group of order at most $q^N$](Supplement/Bruhat/Positive.lean) and a $p$-group for the field characteristic $p$. A [long word](Supplement/Lattice/Longest.lean) carries $U$ to the opposite subgroup $V$. Their intersection lies in every [remainder](Supplement/Bruhat/Remove.lean) obtained by deleting a simple root. It is [normal](Supplement/Bruhat/Disjoint.lean) and hence trivial by simplicity.
 
@@ -539,6 +559,10 @@ import Supplement
 #print QIso.Supplement.PairInput
 #print axioms QIso.Supplement.ClassicalFrom.generators
 #print QIso.Supplement.SchreierInput
+#check QIso.Supplement.SimplyLaced.model_iff_local
+#check QIso.Supplement.SimplyLaced.RankTwo.motion
+#check QIso.Supplement.SimplyLaced.LocalData.exists_cartan
+#check QIso.Supplement.SimplyLaced.Model.data
 #check QIso.Supplement.AltAction.pair
 #check QIso.Supplement.AltAction.series
 #print QIso.Supplement.LinearOrderInput

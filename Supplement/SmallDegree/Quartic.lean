@@ -28,13 +28,13 @@ theorem flat_directions (hi : 6 ≤ finrank K V) (h : Flat O) (q : 2 < Nat.card 
   letI := Implementer.finiteLinear K V
   let π := QuotientGroup.mk' (Subgroup.center (Recognition.Derived O))
   letI := MulAction.compHom X (ρ.comp π)
-  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (by omega)) (faithful_quotient ρ k)
+  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (.inl (by omega))) (faithful_quotient ρ k)
   obtain ⟨Z,_,_,c,χ,n⟩ := Index.find (class_two P) x s
   by_cases a : Constant P χ.val
   · obtain ⟨y,_,b⟩ := level P hi c χ a n
     exact ((flat_shell P h y).trans b).trans
       ((Nat.le_mul_of_pos_left _ (by omega : 0 < Nat.card K-1)).trans (Nat.le_add_left _ _))
-  have b := direction_count P (by omega) c χ (new_label P (by omega) h q χ a)
+  have b := direction_count P (by omega) c χ (new_label P (.inl (by omega)) h q χ a)
   rw [Module.natCard_eq_pow_finrank (K := K) (V := P.part.rest),
     show finrank K P.part.rest = finrank K V - 2 by have := P.rank; omega] at b
   exact b

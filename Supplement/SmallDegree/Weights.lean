@@ -30,9 +30,9 @@ theorem weighted (hi : 6 ≤ finrank K V) (a : ¬ Flat O ∨ (2 : K) ≠ 0)
     (m : ∀ y : R, t ≤ Nat.card (Shell P.residual y)) :
     r*(t-1) ≤ (r-1)*Nat.card X := by
   letI := Implementer.finiteLinear K V
-  obtain ⟨x,h⟩ := Index.moved (FullDegree.visible P (by omega)) k
+  obtain ⟨x,h⟩ := Index.moved (FullDegree.visible P (.inl (by omega))) k
   obtain ⟨Z,_,_,c,χ,n⟩ := Index.find (class_two P) x h
-  obtain ⟨f,l,j,y,nz,v⟩ := vector P (by omega) χ.val (constant P (by omega) a _) c n
+  obtain ⟨f,l,j,y,nz,v⟩ := vector P (.inl (by omega)) χ.val (constant P (.inl (by omega)) a _) c n
   have s := (m y).trans (shell_support P hi χ l j y nz v)
   exact (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right s 1)).trans (short_orbits c b)
 

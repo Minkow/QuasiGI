@@ -1,4 +1,4 @@
-import Supplement.Unital.Conjugation
+import Supplement.Unital.Bracket
 import Supplement.Unital.Support
 
 /-!
@@ -18,8 +18,8 @@ universe v w
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
   {O : Model K V} {P : Pair O} {T : Type v} [Group T]
 
-namespace Frame
-variable (A : Frame O) [Finite K] [Finite V]
+namespace RootGroup
+variable (A : RootGroup O) [Finite K] [Finite V]
 
 open SmallDegree
 local notation "P₀" => A.pair
@@ -37,17 +37,31 @@ theorem dilations (x : F) :
     ∃ (g : D) (f : Z₀ →* Z₀), (∀ z : Z₀, (f z).val.val = g*z.val.val*g⁻¹) ∧
       A.Acts f x.val.val := by
   obtain ⟨a,n,k⟩ := norm_onto A.twist x.val.ne_zero ((divU_iff _ _).mp x.property)
-  obtain ⟨g,w,_⟩ := A.weights n
-  have h (z : Z₀) : A.rescale w z.val ∈ Z₀ := by
+  obtain ⟨u,m,b⟩ := A.scale a n
+  let g : D := ⟨u,m⟩
+  have step (z : Z₀) {t : K} (l : Long O A.pair.u t z.val.val.val) :
+      Long O A.pair.u (t*x.val.val) (g*z.val.val*g⁻¹).val := by
+    have r := l.conj (Recognition.inside O m)
+    rw [b] at r
+    rw [←k,←mul_assoc]
+    exact r.scale
+  have lift (z : Z₀) : ∃ v : Z₀, v.val.val = g*z.val.val*g⁻¹ := by
     obtain ⟨t,l⟩ := (A.long_iff z.val).mp z.property
-    exact (A.long_iff _).mpr ⟨_,A.rescale_long w l⟩
-  let f : Z₀ →* Z₀ := {
-    toFun z := ⟨_,h z⟩
-    map_one' := Subtype.ext (map_one (A.rescale w))
-    map_mul' z y := Subtype.ext (map_mul (A.rescale w) z.val y.val) }
-  refine ⟨g,f,fun z => rfl,fun z t l => ?_⟩
-  rw [←k]
-  exact A.rescale_long w l
+    have r := step z l
+    let y : U := ⟨_,0,_,r.slide⟩
+    exact ⟨⟨y,(A.long_iff y).mpr ⟨_,r⟩⟩,rfl⟩
+  choose f e using lift
+  let d : Z₀ →* Z₀ := {
+    toFun := f
+    map_one' := Subtype.ext (Subtype.ext ((e 1).trans (map_one (MulAut.conj g))))
+    map_mul' z y := Subtype.ext (Subtype.ext (by
+      change (f (z*y)).val.val = (f z).val.val * (f y).val.val
+      rw [e,e,e]
+      exact map_mul (MulAut.conj g) z.val.val y.val.val)) }
+  refine ⟨g,d,e,fun z t l => ?_⟩
+  change Long O A.pair.u (t*x.val.val) (f z).val.val.val
+  rw [e]
+  exact step z l
 
 set_option synthInstance.maxHeartbeats 120000
 set_option maxHeartbeats 1400000
@@ -76,5 +90,5 @@ theorem distinct {χ : Z₀ →* Z} {x y : F} {f g : Z₀ →* Z₀} (h : A.Acts
   change χ z = 1
   rw [←e,map_mul,map_inv,a',mul_inv_cancel]
 
-end Frame
+end RootGroup
 end QIso.Supplement.Unital

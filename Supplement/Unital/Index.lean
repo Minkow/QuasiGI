@@ -3,7 +3,7 @@ import Supplement.Unital.Pairing
 /-!
 # A lower bound for a permutation orbit
 
-Let C be central of order r and the whole group have order r cubed.
+Let C be central of index r squared.
 A nontrivial character supported at a point gives at least r distinct
 C-orbits inside its orbit under the whole group.
 -/
@@ -35,12 +35,12 @@ theorem index_bound (H : Subgroup G) (c : PrimeLine Z)
   rw [←D.card_mul_index,sq,←mul_assoc,mul_comm (Nat.card C)]
   exact Nat.mul_le_mul_right _ t
 
-theorem orbit_bound {r : ℕ} (e : Nat.card G = r^3) (o : Nat.card C = r)
+theorem orbit_bound {r : ℕ} (e : Nat.card G = Nat.card C * r^2)
     (H : Subgroup G) (c : PrimeLine Z) {χ : C →* Z} (n : χ ≠ 1)
     (m : H.subgroupOf C ≤ χ.ker) : r * (H.subgroupOf C).index ≤ H.index := by
   have b := a.index_bound H c n m
-  rw [e,o,show r^3 = r*r^2 by ring] at b
-  have h := Nat.le_of_mul_le_mul_left b (o ▸ Nat.card_pos (α := C))
+  rw [e] at b
+  have h := Nat.le_of_mul_le_mul_left b (Nat.card_pos (α := C))
   have l : r ≤ (H ⊔ C).index := by
     by_contra! k
     exact (not_lt_of_ge h) (Nat.pow_lt_pow_left k (by decide))

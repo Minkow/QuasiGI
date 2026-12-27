@@ -1,4 +1,5 @@
 import Supplement.Index.Implementations
+import Supplement.LowPolar.Fixed
 import Supplement.Faces.Semilinear
 import Supplement.Index.LastPlane
 import Supplement.PolarIndex.Plane
@@ -8,7 +9,7 @@ import Supplement.PolarIndex.Plane
 
 Linear transformations implementing a quotient automorphism are
 counted with all their nonzero scalar multiples. This absorbs the
-cost of the field twist. In the polar case they are similitudes. Equality
+cost of the field twist. In the polar case the multipliers are fixed by the field involution. Equality
 of the multipliers forces the ratio to preserve the original form,
 including the quadratic marking in characteristic two.
 -/
@@ -49,8 +50,9 @@ theorem linear_order [Nontrivial V] (T : Subgroup (V ≃ₗ[K] V)) (h : ∀ a, R
 
 variable (O : Model K V)
 
-theorem similitudes (hi : Recognition.PolarRange O) :
-    Nat.card (Matrices (Recognition.Derived O)) ≤ Nat.card (fullGroup O) := by
+theorem fixed_multipliers (hi : Recognition.PolarRange O) :
+    Nat.card Kˣ * Nat.card (Matrices (Recognition.Derived O)) ≤
+      Nat.card (LowPolar.fixedUnits O.s) * Nat.card (fullGroup O) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   letI : Nontrivial V := finrank_pos_iff.mp (by have := hi.dim; omega : 0 < finrank K V)
   letI := Implementer.finiteLinear K V
@@ -75,17 +77,32 @@ theorem similitudes (hi : Recognition.PolarRange O) :
     have k := t b ((f b).symm v) ((f b).symm u)
     rw [LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply,l,z,zero_mul] at k
     exact one_ne_zero k
-  apply Nat.le_of_mul_le_mul_left _ (Nat.card_pos (α := Kˣ))
+  have fixed (b : Kˣ × Matrices T) : O.s.σ (c b) = c b := by
+    obtain ⟨u,n⟩ := exists_ne (0 : V)
+    obtain ⟨v,l⟩ := O.unit n
+    have k := O.swap (f b v) (f b u)
+    rw [t,t,O.swap v u,l,mul_one] at k
+    change c b * -(O.s.η * O.s.σ 1) = -(O.s.η * O.s.σ (c b)) at k
+    rw [map_one,mul_one,mul_neg,neg_inj,mul_comm] at k
+    exact (mul_left_cancel₀ (PolarPair.eta_ne O) k).symm
+  let label (b : Kˣ × Matrices T) : LowPolar.fixedUnits O.s :=
+    ⟨Units.mk0 (c b) (m b),(Hyperbolic.divU_iff _ _).mpr (fixed b)⟩
   rw [←Nat.card_prod]
-  apply label_count (fullGroup O) f inj (fun a => Units.mk0 (c a) (m a))
+  apply label_count (fullGroup O) f inj label
   intro a b h
-  have e : c a = c b := congrArg Units.val h
+  have e : c a = c b := congrArg (fun u : LowPolar.fixedUnits O.s => u.val.val) h
   apply fixed_refinement O hi ((s b).inv.mul (s a))
   intro v w
   apply mul_left_cancel₀ (m b)
   rw [←t b,LinearEquiv.mul_apply,LinearEquiv.mul_apply]
   change O.B (f b ((f b).symm _)) (f b ((f b).symm _)) = _
   rw [LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply,t,e]
+
+theorem similitudes (hi : Recognition.PolarRange O) :
+    Nat.card (Matrices (Recognition.Derived O)) ≤ Nat.card (fullGroup O) := by
+  apply Nat.le_of_mul_le_mul_left _ (Nat.card_pos (α := Kˣ))
+  exact (fixed_multipliers O hi).trans
+    (Nat.mul_le_mul_right _ (LowPolar.fixedUnits O.s).card_le_card_group)
 
 variable (hi : 5 ≤ finrank K V)
 include hi

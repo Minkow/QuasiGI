@@ -44,14 +44,14 @@ variable [Finite K] [Finite V] {Z : Type u} [CommGroup Z]
 def OnPerp (χ ψ : group P →* Z) (u : R) : Prop :=
   ∀ g : group P, O.B u.val (param P g).val = 0 → ψ g = χ g
 
-theorem one_direction (hi : 5 ≤ finrank K V) {χ ψ : group P →* Z} (k : ψ ≠ χ)
+theorem one_direction (hi : PolarRange O) {χ ψ : group P →* Z} (k : ψ ≠ χ)
     {x y : R} (n : y ≠ 0) (a : OnPerp P χ ψ x) (b : OnPerp P χ ψ y) :
     x ∈ K ∙ y := by
   by_contra l
   apply k
   ext g
   obtain ⟨w,u,v⟩ := cut (O := P.residual) n l (O.B x.val (param P g).val)
-  obtain ⟨f,t⟩ := exists_param P hi w
+  obtain ⟨f,t⟩ := exists_param_range P hi w
   have r := unique P (spec P f) t
   have e := b f (by rw [r]; exact v)
   have j := a (g*f⁻¹) (by
@@ -65,14 +65,18 @@ theorem one_direction (hi : 5 ≤ finrank K V) {χ ψ : group P →* Z} (k : ψ 
 
 variable {X : Type w} [MulAction (Recognition.Derived O) X] [Finite X] [Finite Z]
 
-theorem direction_count (hi : 5 ≤ finrank K V) (c : PrimeLine Z) (χ : Support (group P) X Z)
+abbrev Family (χ : Support (group P) X Z) :=
+  {ψ : Support (group P) X Z //
+    ψ.val ≠ χ.val ∧ ∃ u : R, u ≠ 0 ∧ OnPerp P χ.val ψ.val u}
+
+omit [Finite X] in
+theorem family_size (hi : PolarRange O) (χ : Support (group P) X Z)
     (a : ∀ u : R, u ≠ 0 → ∃ ψ : Support (group P) X Z,
       ψ.val ≠ χ.val ∧ OnPerp P χ.val ψ.val u) :
-    Nat.card R ≤ 1 + (Nat.card K-1)*Nat.card X := by
+    Nat.card R ≤ 1 + (Nat.card K-1)*Nat.card (Family P χ) := by
   letI := Implementer.finiteLinear K V
   letI : Finite (group P →* Z) := Index.finiteHom
-  let A := {ψ : Support (group P) X Z //
-    ψ.val ≠ χ.val ∧ ∃ u : R, u ≠ 0 ∧ OnPerp P χ.val ψ.val u}
+  let A := Family P χ
   choose y m b using fun ψ : A => ψ.property.2
   let f : Unit ⊕ (Kˣ × A) → R := Sum.elim (fun _ => 0) (fun z => z.1.val • y z.2)
   have s : Function.Surjective f := by
@@ -86,7 +90,16 @@ theorem direction_count (hi : 5 ≤ finrank K V) (c : PrimeLine Z) (χ : Support
     exact ⟨Sum.inr (Units.mk0 d t,z),e⟩
   have l := Nat.card_le_card_of_surjective f s
   rw [Nat.card_sum,Nat.card_prod,Nat.card_units,show Nat.card Unit = 1 from Nat.card_unique] at l
-  have j : Nat.card A ≤ Nat.card (Support (group P) X Z) :=
+  exact l
+
+theorem direction_count (hi : 5 ≤ finrank K V) (c : PrimeLine Z) (χ : Support (group P) X Z)
+    (a : ∀ u : R, u ≠ 0 → ∃ ψ : Support (group P) X Z,
+      ψ.val ≠ χ.val ∧ OnPerp P χ.val ψ.val u) :
+    Nat.card R ≤ 1 + (Nat.card K-1)*Nat.card X := by
+  letI := Implementer.finiteLinear K V
+  letI : Finite (group P →* Z) := Index.finiteHom
+  have l := family_size P (.inl hi) χ a
+  have j : Nat.card (Family P χ) ≤ Nat.card (Support (group P) X Z) :=
     Nat.card_le_card_of_injective _ Subtype.val_injective
   exact l.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (j.trans (support_bound _ _ c))) _)
 

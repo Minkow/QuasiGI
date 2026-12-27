@@ -21,6 +21,16 @@ open FullDegree Hyperbolic Index SmallDegree
 
 variable [Finite K]
 
+theorem fixed_units (s : QIso.Parabolic.Shape K) :
+    Nat.card (LowPolar.fixedUnits s) ≤ Nat.card {x : K // s.σ x = x} - 1 := by
+  let F := {x : K // s.σ x = x}
+  let f (x : LowPolar.fixedUnits s) : {b : F // b ≠ (⟨0,map_zero _⟩ : F)} :=
+    ⟨⟨x.val.val,(divU_iff _ _).mp x.property⟩,fun e => x.val.ne_zero (congrArg Subtype.val e)⟩
+  have v := Nat.card_le_card_of_injective f (fun _ _ e => Subtype.ext (Units.ext
+    (congrArg (fun u : {b : F // b ≠ (⟨0,map_zero _⟩ : F)} => u.val.val) e)))
+  rw [except_one] at v
+  exact v
+
 theorem fixed_square (s : QIso.Parabolic.Shape K) (t : Twisted s) :
     Nat.card K = Nat.card {x : K // s.σ x = x} ^ 2 := by
   let F := {x : K // s.σ x = x}
@@ -40,11 +50,7 @@ theorem fixed_square (s : QIso.Parabolic.Shape K) (t : Twisted s) :
   have b := Nat.card_le_card_of_injective j i
   rw [Nat.card_prod,←sq] at b
   apply le_antisymm _ b
-  let f (x : LowPolar.fixedUnits s) : {b : F // b ≠ (⟨0,map_zero _⟩ : F)} :=
-    ⟨⟨x.val.val,(divU_iff _ _).mp x.property⟩,fun e => x.val.ne_zero (congrArg Subtype.val e)⟩
-  have v := Nat.card_le_card_of_injective f (fun _ _ e => Subtype.ext (Units.ext
-    (congrArg (fun u : {b : F // b ≠ (⟨0,map_zero _⟩ : F)} => u.val.val) e)))
-  rw [except_one] at v
+  have v : Nat.card (LowPolar.fixedUnits s) ≤ Nat.card F-1 := fixed_units s
   letI : Nonempty F := ⟨⟨0,map_zero _⟩⟩
   have k : 0 < Nat.card F := Nat.card_pos
   exact (LowPolar.field_square s).trans

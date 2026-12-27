@@ -89,7 +89,7 @@ theorem orbit (hi : 6 ≤ finrank K V) [Finite Z] [Finite X]
 theorem level (hi : 6 ≤ finrank K V) [Finite Z] [Finite X]
     (c : PrimeLine Z) (χ : Support (group P) X Z) (a : Constant P χ.val) (n : χ.val ≠ 1) :
     ∃ y : R, y ≠ 0 ∧ Nat.card (Shell P.residual y) ≤ Nat.card X := by
-  obtain ⟨f,l,m,y,nz,r⟩ := vector P (by omega) χ.val a c n
+  obtain ⟨f,l,m,y,nz,r⟩ := vector P (.inl (by omega)) χ.val a c n
   exact ⟨y,nz,orbit P hi c χ l m y nz r⟩
 
 end QIso.Supplement.FullDegree

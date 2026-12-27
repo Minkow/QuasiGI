@@ -57,7 +57,7 @@ theorem supported_label {X : Type w} [MulAction (Recognition.Derived O) X]
     (χ : Support (group P) X Z) (c : PrimeLine Z) (n : χ.val ≠ 1) :
     ∃ f : K → Z, ∃ l : AdditiveLabel f, (∃ a, f a ≠ 1) ∧
       ∃ z ∈ labels P l X, z ≠ 0 := by
-  obtain ⟨f,k,b,z,m,t⟩ := vector P hi χ.val (constant P hi (Or.inl a) _) c n
+  obtain ⟨f,k,b,z,m,t⟩ := vector P (.inl hi) χ.val (constant P (.inl hi) (Or.inl a) _) c n
   obtain ⟨x,h⟩ := χ.property
   refine ⟨f,k,b,z,⟨x,?_⟩,m⟩
   intro g r

@@ -1,7 +1,7 @@
 import Supplement.Index.MatrixOrder
 
 /-!
-# Field twists on fields of order four or nine
+# Counting field twists by the extension degree
 
 Each field map is an algebra homomorphism over the prime field.
 Count these maps by the extension degree before multiplying by
@@ -34,9 +34,9 @@ theorem room_two (p r : ℕ) (a : 2 ≤ p) (e : p^r = 4 ∨ p^r = 9) : r ≤ 2 :
   have k : 2^4 ≤ 2^r := Nat.pow_le_pow_right (by decide) (by omega)
   omega
 
-theorem quadratic_field (q : Nat.card K = 4 ∨ Nat.card K = 9)
-    (O : Model K V) (hi : 5 ≤ finrank K V) :
-    Nat.card (MulAut (Projectivization (fullGroup O))) ≤ 3 * (2 * Nat.card (fullGroup O)) := by
+theorem field_bound (O : Model K V) {b : ℕ}
+    (k : ∀ p n : ℕ, 2 ≤ p → p^n = Nat.card K → n ≤ b) :
+    Nat.card (Faces.semi O) ≤ b * Nat.card (Index.Matrices (Recognition.Derived O)) := by
   letI := Implementer.finiteLinear K V
   let p := ringChar K
   have h : p.Prime := CharP.char_is_prime K _
@@ -45,13 +45,19 @@ theorem quadratic_field (q : Nat.card K = 4 ∨ Nat.card K = 9)
   letI : FiniteDimensional (ZMod p) K := Module.Finite.of_finite
   have e := Module.natCard_eq_pow_finrank (K := ZMod p) (V := K)
   rw [Nat.card_eq_fintype_card (α := ZMod p),ZMod.card] at e
-  rw [e] at q
-  have c := (card_algHom_le_finrank (ZMod p) K K).trans (room_two p _ h.two_le q)
+  have c := (card_algHom_le_finrank (ZMod p) K K).trans (k p _ h.two_le e.symm)
   let j (σ : K ≃+* K) := (Hermitian.asAlg p σ).toAlgHom
   have i : Function.Injective j := fun _ _ b => RingEquiv.ext (fun x => DFunLike.congr_fun b x)
   have u := field_labels (Recognition.Derived O) j i
+  exact u.trans (Nat.mul_le_mul_right _ c)
+
+theorem quadratic_field (q : Nat.card K = 4 ∨ Nat.card K = 9)
+    (O : Model K V) (hi : 5 ≤ finrank K V) :
+    Nat.card (MulAut (Projectivization (fullGroup O))) ≤ 3 * (2 * Nat.card (fullGroup O)) := by
+  letI := Implementer.finiteLinear K V
+  have u := field_bound O (b := 2) (fun p n h e => room_two p n h (by rw [e]; exact q))
   exact (Faces.semi O).index_mul_card.ge.trans
-    (Nat.mul_le_mul (Faces.index hi O) (u.trans (Nat.mul_le_mul c (similitudes O (.inl hi)))))
+    (Nat.mul_le_mul (Faces.index hi O) (u.trans (Nat.mul_le_mul_left _ (similitudes O (.inl hi)))))
 
 omit [Finite V] in
 theorem odd_size (n : (2 : K) ≠ 0) (b : ¬ (Nat.card K).Prime) :

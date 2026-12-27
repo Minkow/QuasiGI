@@ -35,7 +35,7 @@ theorem degree (d : finrank K V = 5) {X : Type w} [Finite X]
   letI := Implementer.finiteLinear K V
   let π := QuotientGroup.mk' (Subgroup.center (Recognition.Derived O))
   letI := MulAction.compHom X (ρ.comp π)
-  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (by omega)) (faithful_quotient ρ k)
+  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (.inl (by omega))) (faithful_quotient ρ k)
   obtain ⟨Z,_,_,c,χ,n⟩ := Index.find (class_two P) x s
   have a := not_flat O d
   obtain ⟨g,l,b,z,m,h⟩ := supported_label P (by omega) a χ c n

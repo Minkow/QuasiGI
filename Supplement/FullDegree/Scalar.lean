@@ -84,11 +84,11 @@ theorem commutator_of_parameters (p : 0 < finrank K R)
 
 variable [Finite K]
 
-theorem central_commutator (hi : 5 ≤ finrank K V)
+theorem central_commutator (hi : PolarRange O)
     (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :
     ∃ g j : group P, Long O P.u t (⁅g,j⁆.val.val) :=
-  commutator_of_parameters P (lt_of_lt_of_le (by decide) (rest_dim P hi))
-    (exists_param P hi) h m
+  commutator_of_parameters P (by have := hi.dim; have := P.rank; omega)
+    (exists_param_range P hi) h m
 
 theorem central_small (d : 3 ≤ finrank K V) (q : 2 < Nat.card K)
     (h : ¬ Flat O ∨ (2 : K) ≠ 0) {t : K} (m : Admits O t) :

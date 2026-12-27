@@ -31,7 +31,7 @@ theorem transport {x y : X} (h : y ∈ orbit G x) :
 variable [Finite G] [Finite X] [Finite Z]
 attribute [local instance] Index.finiteHom
 
-theorem total {I : Type u} {r : ℕ} (e : Nat.card G = r^3) (o : Nat.card C = r)
+theorem total {I : Type u} {r : ℕ} (e : Nat.card G = Nat.card C * r^2)
     (c : PrimeLine Z) (f : I → (C →* Z)) (i : Function.Injective f) (n : ∀ j, f j ≠ 1)
     (m : ∀ j, ∃ x : X, (stabilizer G x).subgroupOf C ≤ (f j).ker) :
     r * Nat.card I ≤ Nat.card X := by
@@ -58,7 +58,7 @@ theorem total {I : Type u} {r : ℕ} (e : Nat.card G = r^3) (o : Nat.card C = r)
   | inr z =>
     obtain ⟨⟨⟨χ,h⟩,v⟩⟩ := z
     have y : χ ≠ 1 := fun e => v (Subtype.ext e)
-    have u := a.orbit_bound e o (stabilizer G w.out) c y h
+    have u := a.orbit_bound e (stabilizer G w.out) c y h
     apply le_trans _ u
     apply Nat.mul_le_mul_left
     exact (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans

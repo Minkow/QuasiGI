@@ -21,16 +21,17 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V)
+variable [Finite V] [Finite K] (hi : PolarRange O)
 include hi
 
 theorem visible : ∃ g : group P, g.val ∉ Subgroup.center (Recognition.Derived O) := by
   letI : FiniteDimensional K R := Module.Finite.of_finite
-  letI : Nontrivial R := finrank_pos_iff.mp (lt_of_lt_of_le (by decide) (rest_dim P hi))
+  letI : Nontrivial R := finrank_pos_iff.mp
+    (show 0 < finrank K R by have := hi.dim; have := P.rank; omega)
   obtain ⟨v,n⟩ := exists_ne (0 : R)
-  obtain ⟨g,c,s⟩ := exists_param P hi v
+  obtain ⟨g,c,s⟩ := exists_param_range P hi v
   refine ⟨g,fun z => n ?_⟩
-  obtain ⟨a,e⟩ := ((separated O (by omega)).center_iff_scalar g.val).mp z
+  obtain ⟨a,e⟩ := ((separated_range O hi).center_iff_scalar g.val).mp z
   have p := s.fixes P.uu (O.B.flip_zero (left P v))
   have u : a = 1 := smul_left_injective K (nz_u P)
     ((e P.u).symm.trans (p.trans (one_smul K _).symm))
@@ -50,8 +51,8 @@ theorem shell_bound (hi : 6 ≤ finrank K V) (h : ¬ Flat O ∨ (2 : K) ≠ 0) {
   letI := Implementer.finiteLinear K V
   let π := QuotientGroup.mk' (Subgroup.center (Recognition.Derived O))
   letI := MulAction.compHom X (ρ.comp π)
-  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (by omega)) (Index.faithful_quotient ρ k)
+  obtain ⟨x,s⟩ := Index.moved (X := X) (visible P (.inl (by omega))) (Index.faithful_quotient ρ k)
   obtain ⟨Z,_,_,c,χ,a⟩ := Index.find (class_two P) x s
-  exact ⟨P,level P hi c χ (constant P (by omega) h _) a⟩
+  exact ⟨P,level P hi c χ (constant P (.inl (by omega)) h _) a⟩
 
 end QIso.Supplement.FullDegree

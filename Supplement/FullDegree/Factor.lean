@@ -20,7 +20,7 @@ variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V]
 
 variable (P : Pair O)
 local notation "R" => P.part.rest
-variable [Finite V] [Finite K] (hi : 5 ≤ finrank K V) (h : ¬ Flat O ∨ (2 : K) ≠ 0)
+variable [Finite V] [Finite K] (hi : PolarRange O) (h : ¬ Flat O ∨ (2 : K) ≠ 0)
   {Z : Type u} [CommGroup Z] (χ : group P →* Z)
 def Constant (χ : group P →* Z) : Prop :=
   ∀ {g k : group P} {z : R}, Param P g.val z → Param P k.val z → χ g = χ k
@@ -46,7 +46,7 @@ omit h in
 theorem vector (p : Constant P χ) [Finite Z] (c : Index.PrimeLine Z) (n : χ ≠ 1) :
     ∃ f : K → Z, Index.AdditiveLabel f ∧ (∃ a, f a ≠ 1) ∧
       ∃ y : R, y ≠ 0 ∧ ∀ (g : group P) (w : R), Param P g.val w → χ g = f (O.B y.val w.val) := by
-  choose j r using exists_param P hi
+  choose j r using exists_param_range P hi
   let ψ (v : R) := χ (j v)
   have e (g : group P) (v : R) (a : Param P g.val v) : χ g = ψ v :=
     p a (r v)

@@ -31,9 +31,13 @@ theorem rest_dim : 3 ≤ finrank K P.part.rest := by
   rw [P.rank] at hi
   omega
 
-theorem exists_param (z : R) : ∃ g : group P, Param P g.val z := by
-  obtain ⟨g,h,t,k⟩ := residual_slide (.inl (by omega)) (singular_u P) (left P z)
+omit hi in
+theorem exists_param_range (h : PolarRange O) (z : R) : ∃ g : group P, Param P g.val z := by
+  obtain ⟨g,h,t,k⟩ := residual_slide h (singular_u P) (left P z)
   exact ⟨⟨⟨g,h⟩,z,t,k⟩,t,k⟩
+
+theorem exists_param (z : R) : ∃ g : group P, Param P g.val z :=
+  exists_param_range P (.inl hi) z
 
 omit hi in
 theorem arbitrary (q : 2 < Nat.card K) (z : R) : ∃ g : group P, Param P g.val z := by

@@ -37,12 +37,12 @@ theorem crossing {u : R} (n : u ≠ 0) {t : K} (a : t ≠ 0) :
 
 variable {X : Type w} [MulAction (Recognition.Derived O) X] {Z : Type u} [CommGroup Z]
 
-theorem new_label (hi : 5 ≤ finrank K V) (h : Flat O) (q : 2 < Nat.card K)
+theorem new_label (hi : PolarRange O) (h : Flat O) (q : 2 < Nat.card K)
     (χ : Support (group P) X Z) (b : ¬ Constant P χ.val) (u : R) (n : u ≠ 0) :
     ∃ ψ : Support (group P) X Z, ψ.val ≠ χ.val ∧ OnPerp P χ.val ψ.val u := by
   obtain ⟨f,t,a,r,k⟩ := detected P hi h q χ.val b u
   obtain ⟨z,c,p⟩ := crossing P n a
-  obtain ⟨j,m,l⟩ := Simplicity.long (.inl hi) (h u.val) (all_admit P h (O.B u.val z.val)⁻¹)
+  obtain ⟨j,m,l⟩ := Simplicity.long hi (h u.val) (all_admit P h (O.B u.val z.val)⁻¹)
   let g : Recognition.Derived O := ⟨j,m⟩
   have i : g.val P.u = P.u := by
     change j P.u = _
@@ -55,7 +55,7 @@ theorem new_label (hi : 5 ≤ finrank K V) (h : Flat O) (q : 2 < Nat.card K)
     exact ⟨_,FullDegree.conjugate P i v s⟩
   obtain ⟨ψ,e⟩ := Index.pull (H := group P) g norm χ
   refine ⟨ψ,?_,?_⟩
-  · obtain ⟨y,d,s⟩ := exists_param P hi z
+  · obtain ⟨y,d,s⟩ := exists_param_range P hi z
     have prod := s.mul r (h P.u) (left P z) (left P u)
     rw [c,add_neg_cancel_right] at prod
     have conj := s.conj (inside O g.property)

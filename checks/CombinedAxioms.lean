@@ -185,7 +185,7 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (s : LowPolar.SplitCase O) : Nonempty (fullGroup O ≃* Equiv.Perm (Fin 6)) :=
   BinaryFour.symmetric O d q s
 example (a : OrderInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] :
-    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ SLImage T → ¬ ClassicalFrom 5 T → ¬ Unital.Image T →
+    Diagonal.Nonabelian T → (∀ l, ¬ Factors.Alternating T l) → ¬ ClassicalFrom 0 T →
       ∀ (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J) (B : Subgroup J), IsCoatom B →
         ¬ (Primitive.inside h).range ≤ B → 2^26 < Nat.card J →
           Primitive.ComponentCost B.index (Factors.bits J) := a T
@@ -815,7 +815,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Unital.Frame.equal, `QIso.Supplement.Unital.Frame.scalar_map,
     `QIso.Supplement.Unital.Frame.norm_one, `QIso.Supplement.Unital.Frame.cube_weight,
     `QIso.Supplement.Unital.Frame.commutes, `QIso.Supplement.Unital.Frame.respects,
-    `QIso.Supplement.Unital.Frame.comm_onto, `QIso.Supplement.Unital.rigid,
+    `QIso.Supplement.Unital.RootGroup.comm_onto, `QIso.Supplement.Unital.rigid,
     `QIso.Supplement.Unital.pair_eq, `QIso.Supplement.Unital.Frame.diagonal_onto,
     `QIso.Supplement.Unital.Frame.orbit, `QIso.Supplement.Unital.Frame.fixes_iff,
     `QIso.Supplement.Unital.Frame.coprime, `QIso.Supplement.Unital.Frame.central_free,
@@ -851,12 +851,31 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
   inspect `QIso.Supplement.SchreierInput.full true classicalSchreier
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
+  let fourOrder := [
+    `QIso.Supplement.RankTwo.Image.component, `QIso.Supplement.RankTwo.symplectic,
+    `QIso.Supplement.RankTwo.degree, `QIso.Supplement.RankTwo.cost,
+    `QIso.Supplement.RankTwo.product, `QIso.Supplement.RankTwo.apart,
+    `QIso.Supplement.RankTwo.fourth, `QIso.Supplement.RankTwo.torus,
+    `QIso.Supplement.RankTwo.linear, `QIso.Supplement.RankTwo.complement,
+    `QIso.Supplement.RankTwo.cross, `QIso.Supplement.RankTwo.bound,
+    `QIso.Supplement.SmallDegree.family_size, `QIso.Supplement.FullDegree.exists_param_range,
+    `QIso.Supplement.RankTwo.unitary, `QIso.Supplement.RankTwo.unitary_degree,
+    `QIso.Supplement.RankTwo.unitary_log, `QIso.Supplement.RankTwo.unitary_order,
+    `QIso.Supplement.RankTwo.matrices, `QIso.Supplement.RankTwo.remove_scalars,
+    `QIso.Supplement.RankTwo.isometries, `QIso.Supplement.RankTwo.plane,
+    `QIso.Supplement.RankTwo.endpoints, `QIso.Supplement.RankTwo.square_le,
+    `QIso.Supplement.Index.fixed_multipliers, `QIso.Supplement.FiveDegree.fixed_units,
+    `QIso.Supplement.FiveDegree.field_bound, `QIso.Supplement.Unital.RootGroup.moving,
+    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.distinct,
+    `QIso.Supplement.Unital.RootGroup.comm_onto, `QIso.Supplement.Unital.RootGroup.translations_order,
+    `QIso.Supplement.Unital.Pairing.total, `QIso.Supplement.Unital.Pairing.index_bound]
+  inspect `QIso.Supplement.RankTwo.Image.component true fourOrder (retired ++ external)
   let unitaryOrder := [
     `QIso.Supplement.Unital.Image.component, `QIso.Supplement.Unital.cost,
     `QIso.Supplement.Unital.Frame.count, `QIso.Supplement.Unital.Frame.few,
     `QIso.Supplement.Unital.pair_bound, `QIso.Supplement.Unital.count_fix,
-    `QIso.Supplement.Unital.Frame.degree, `QIso.Supplement.Unital.Frame.moving,
-    `QIso.Supplement.Unital.Frame.dilations, `QIso.Supplement.Unital.Frame.distinct,
+    `QIso.Supplement.Unital.Frame.degree, `QIso.Supplement.Unital.RootGroup.moving,
+    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.distinct,
     `QIso.Supplement.Unital.Pairing.total, `QIso.Supplement.Unital.Pairing.orbit_bound,
     `QIso.Supplement.Unital.Pairing.index_bound, `QIso.Supplement.Unital.Pairing.radical,
     `QIso.Supplement.Unital.Pairing.isotropic
@@ -879,7 +898,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallDegree.cut, `QIso.Supplement.SmallDegree.difference_nonzero]
   inspect `QIso.Supplement.ClassicalFrom.component true (smallClassical ++ sizes)
     (retired ++ external)
-  inspect `QIso.Supplement.OrderInput.full true (unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
+  inspect `QIso.Supplement.OrderInput.full true (fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
     `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.ClassicalFrom.order]) (retired ++ other ++ [
     `QIso.Supplement.ComponentInput.of_full, `QIso.Supplement.OrderInput.of_full])
@@ -1016,7 +1035,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
+  let reduced := fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.SmallPolar.pair] ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
@@ -1127,7 +1146,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS classical outer groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS classical permutation and outer groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1163,6 +1182,7 @@ run_cmd do
   IO.println s!"Axioms {(audit.axioms.qsort fun a b => a.toString < b.toString).toList}"
 
 #print axioms QIso.Supplement.LargeClassical.order
+#print axioms QIso.Supplement.RankTwo.Image.component
 #print axioms QIso.Supplement.OrderInput.full
 #print axioms QIso.Supplement.OrderInput.of_full
 #print axioms QIso.Supplement.order_iff_primitive

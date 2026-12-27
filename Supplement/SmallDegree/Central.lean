@@ -33,10 +33,10 @@ theorem all_admit (h : Flat O) (t : K) : PolarPair.Admits O t := by
 
 variable [Finite K] [Finite V]
 
-theorem slides (hi : 5 ≤ finrank K V) (h : Flat O) (u : R) (t : K) :
+theorem slides (hi : PolarRange O) (h : Flat O) (u : R) (t : K) :
     ∃ g : group P, Slide O P.u u.val t g.val.val := by
-  obtain ⟨g,a,b⟩ := short_derived hi (h P.u) (h u.val) (left P u)
-  obtain ⟨k,m,l⟩ := Simplicity.long (.inl hi) (h P.u) (all_admit P h t)
+  obtain ⟨g,a,b⟩ := hi.short (h P.u) (h u.val) (left P u)
+  obtain ⟨k,m,l⟩ := Simplicity.long hi (h P.u) (all_admit P h t)
   have e := b.slide.mul l.slide (h P.u) (left P u) (O.B.zero_right _)
   rw [O.B.zero_right,mul_zero,add_zero,zero_add,add_zero] at e
   exact ⟨⟨⟨g*k,Subgroup.mul_mem _ a m⟩,u,t,e⟩,e⟩
@@ -51,7 +51,7 @@ theorem difference_nonzero (q : 2 < Nat.card K) (t : K) :
   have m : a.val ≠ t := fun k => e (Units.ext k)
   exact ⟨a.val,a.val-t,a.ne_zero,sub_ne_zero.mpr m,sub_sub_cancel _ _⟩
 
-theorem detected (hi : 5 ≤ finrank K V) (h : Flat O) (q : 2 < Nat.card K)
+theorem detected (hi : PolarRange O) (h : Flat O) (q : 2 < Nat.card K)
     {Z : Type u} [CommGroup Z] (χ : group P →* Z) (b : ¬ Constant P χ) (u : R) :
     ∃ g : group P, ∃ t : K, t ≠ 0 ∧ Slide O P.u u.val t g.val.val ∧ χ g ≠ 1 := by
   unfold Constant at b

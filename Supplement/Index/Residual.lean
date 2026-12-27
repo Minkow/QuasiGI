@@ -47,7 +47,7 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
       exact r.component J h f inj
     by_cases z : Hexagon.RootModel T
     · rw [B.index_eq_card]
-      exact z.component na J h f inj v
+      exact z.component J h f inj v
     exact a T na other (fun k => k.elim c (fun l => l.elim s (fun m => m.elim r z))) J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b

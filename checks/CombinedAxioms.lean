@@ -186,6 +186,20 @@ example (D : Hexagon.Gallery C) (size : 2 < Nat.card K) (p : ℕ) [CharP F p] {m
     (e : Nat.card K = p^m) (r : Nat.card F = p^n) :
     Nat.card (MulAut G) ≤ (Nat.card K * Nat.card F)^7 *
       ((if Nat.card K = Nat.card F then 4 else 1) * (m*n)) := D.estimate size p e r
+example : Hexagon.PositiveOrder C ↔ Hexagon.Relations C := Hexagon.positive_iff_relations
+example : Nonempty (Hexagon.Gallery C) ↔ Hexagon.Relations C := Hexagon.gallery_iff_relations
+example (D : Hexagon.Gallery C) : D.U = C.tail true 0 := D.positive_unique
+example (D : Hexagon.Gallery C) : Subgroup.center G = ⊥ := D.centerless
+example (D : Hexagon.Gallery C) : Function.Injective (MulAut.conj : G →* MulAut G) :=
+  D.faithful_conjugation
+example {B : Hexagon.Coroots (Hexagon.Edge.split F) G} (D : Hexagon.Gallery B)
+    (s : 2 < Nat.card F) : IsSimpleGroup G ∧ Diagonal.Nonabelian G := D.split_simple s
+example {B : Hexagon.Coroots (Hexagon.Edge.split F) G} (D : Hexagon.Gallery B)
+    (s : 2 < Nat.card F) : ExplicitModel G := D.split_explicit s
+example {r : Module.finrank F K = 3} {B : Hexagon.Coroots (Hexagon.Edge.cubic r) G}
+    (D : Hexagon.Gallery B) : IsSimpleGroup G ∧ Diagonal.Nonabelian G := D.cubic_simple
+example {r : Module.finrank F K = 3} {B : Hexagon.Coroots (Hexagon.Edge.cubic r) G}
+    (D : Hexagon.Gallery B) : ExplicitModel G := D.cubic_explicit
 example (R : Hexagon.Relations C) : Nat.card (C.tail true 0) = (Nat.card K * Nat.card F)^3 :=
   R.cardinal
 example (R : Hexagon.Relations C) (s : 2 < Nat.card K) : Hexagon.Covered G := R.covered s
@@ -195,11 +209,11 @@ example (h : Hexagon.RootModel G) (s : 2^26 < Nat.card (MulAut G)) {X : Type w} 
     (ρ : G →* Equiv.Perm X) (i : Function.Injective ρ) :
     ∃ m : ℕ, 5 ≤ m ∧ 2^m ≤ Nat.card X ∧ Nat.card (MulAut G) ≤ Nat.card X^(m+1) :=
   h.estimate s ρ i
-example [IsSimpleGroup G] (r : Hexagon.RootModel G)
-    (na : Diagonal.Nonabelian G) (J : Subgroup (MulAut G)) (h : Primitive.ContainsInner J)
+example (r : Hexagon.RootModel G)
+    (J : Subgroup (MulAut G)) (h : Primitive.ContainsInner J)
     {X : Type w} [Finite X] (ρ : J →* Equiv.Perm X) (i : Function.Injective ρ)
     (s : 2^26 < Nat.card J) : Primitive.ComponentCost (Nat.card X) (Factors.bits J) :=
-  r.component na J h ρ i s
+  r.component J h ρ i s
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T := Iff.rfl
@@ -887,7 +901,10 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Shears.Direction.joint, `QIso.Supplement.Shears.Direction.doubled,
     `QIso.Supplement.Shears.Direction.moved, `QIso.Supplement.Shears.Direction.two_families,
     `QIso.Supplement.Shears.Direction.degree, `QIso.Supplement.Shears.visible_bound]
-  let rootCost := `QIso.Supplement.Hexagon.RootModel.component :: rootBounds
+  let rootCost := rootBounds ++ [
+    `QIso.Supplement.Hexagon.RootModel.component, `QIso.Supplement.Hexagon.Covered.inner_faithful,
+    `QIso.Supplement.Hexagon.Gallery.faithful_conjugation, `QIso.Supplement.Hexagon.Gallery.trivial_inside,
+    `QIso.Supplement.Hexagon.Gallery.inside_both]
   inspect `QIso.Supplement.Hexagon.RootModel.component true rootCost (retired ++ external)
   let stringCount := [
     `QIso.Supplement.Hexagon.Relations.opposite, `QIso.Supplement.Hexagon.Relations.distance,
@@ -943,6 +960,48 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Hexagon.Apartment.both, `QIso.Supplement.Hexagon.Apartment.act_B,
     `QIso.Supplement.Hexagon.Apartment.act_A, `QIso.Supplement.Hexagon.Apartment.AC,
     `QIso.Supplement.Hexagon.Apartment.a_one, `QIso.Supplement.Hexagon.Apartment.split_ratio]) (retired ++ external)
+  let positiveOrder := [
+    `QIso.Supplement.Hexagon.PositiveOrder.relations, `QIso.Supplement.Hexagon.PositiveOrder.forward_bracket,
+    `QIso.Supplement.Hexagon.PositiveOrder.intersection, `QIso.Supplement.Hexagon.PositiveOrder.divide,
+    `QIso.Supplement.Hexagon.PositiveOrder.cut, `QIso.Supplement.Hexagon.PositiveOrder.normalizes,
+    `QIso.Supplement.Hexagon.PositiveOrder.one_normalizer, `QIso.Supplement.Hexagon.normalizer_witness,
+    `QIso.Supplement.Hexagon.PositiveOrder.factor, `QIso.Supplement.Hexagon.PositiveOrder.exact_step,
+    `QIso.Supplement.Hexagon.PositiveOrder.ends, `QIso.Supplement.Hexagon.PositiveOrder.decreasing,
+    `QIso.Supplement.Hexagon.PositiveOrder.lower, `QIso.Supplement.Hexagon.PositiveOrder.inject,
+    `QIso.Supplement.Hexagon.PositiveOrder.separate, `QIso.Supplement.Hexagon.PositiveOrder.first,
+    `QIso.Supplement.Hexagon.PositiveOrder.primary, `QIso.Supplement.Hexagon.Coroots.even_weight,
+    `QIso.Supplement.Hexagon.Axis.separate]
+  let galleryOrder := positiveOrder ++ [
+    `QIso.Supplement.Hexagon.Gallery.order_input, `QIso.Supplement.Hexagon.Gallery.all_roots,
+    `QIso.Supplement.Hexagon.Gallery.leading_roots, `QIso.Supplement.Hexagon.Gallery.reflection_data,
+    `QIso.Supplement.Hexagon.Gallery.divides]
+  inspect `QIso.Supplement.Hexagon.PositiveOrder.relations true positiveOrder (retired ++ external ++ [
+    `QIso.Supplement.Hexagon.Relations.gallery, `QIso.Supplement.Hexagon.Relations.cardinal,
+    `QIso.Supplement.Hexagon.Relations.unique, `QIso.Supplement.Hexagon.Relations.collect,
+    `QIso.Supplement.Hexagon.Relations.trim])
+  inspect `QIso.Supplement.Hexagon.Gallery.positive_unique true (galleryOrder ++ stringCount)
+    (retired ++ external)
+  inspect `QIso.Supplement.Hexagon.Gallery.cubic_explicit true (galleryOrder ++ products)
+    (retired ++ external)
+  inspect `QIso.Supplement.Hexagon.Gallery.split_explicit true (galleryOrder ++ products)
+    (retired ++ external)
+  let hexagonSimple := galleryOrder ++ [
+    `QIso.Supplement.Hexagon.Apartment.nonabelian, `QIso.Supplement.Hexagon.Apartment.simple,
+    `QIso.Supplement.Hexagon.Apartment.odd_kernel, `QIso.Supplement.Hexagon.Apartment.even_kernel,
+    `QIso.Supplement.Hexagon.Apartment.span, `QIso.Supplement.Hexagon.Apartment.long_kills,
+    `QIso.Supplement.Hexagon.Apartment.short_kills, `QIso.Supplement.Hexagon.Apartment.kill_sign,
+    `QIso.Supplement.Hexagon.Apartment.short_fixed, `QIso.Supplement.Hexagon.Apartment.short_zero,
+    `QIso.Supplement.Hexagon.Apartment.reciprocal, `QIso.Supplement.Hexagon.Apartment.from_short,
+    `QIso.Supplement.Hexagon.Apartment.from_long, `QIso.Supplement.Hexagon.Apartment.bz_of_two,
+    `QIso.Supplement.Hexagon.Apartment.BE, `QIso.Supplement.Hexagon.Gallery.identify_turn,
+    `QIso.Supplement.Hexagon.Gallery.kill_turn, `QIso.Supplement.Hexagon.Gallery.dropped,
+    `QIso.Supplement.Hexagon.Gallery.trivial_inside, `QIso.Supplement.Hexagon.Gallery.inside_both,
+    `QIso.Supplement.Hexagon.Gallery.diagonal, `QIso.Supplement.Hexagon.Gallery.polar,
+    `QIso.Supplement.Hexagon.Gallery.has_negative, `QIso.Supplement.Hexagon.Gallery.image_primary,
+    `QIso.Supplement.Hexagon.Axis.fourth, `QIso.Supplement.Hexagon.Axis.third,
+    `QIso.Supplement.Hexagon.p_image]
+  inspect `QIso.Supplement.Hexagon.Gallery.split_simple true hexagonSimple (retired ++ external)
+  inspect `QIso.Supplement.Hexagon.Gallery.cubic_simple true hexagonSimple (retired ++ external)
   let suzukiPair := [
     `QIso.Supplement.Suzuki.generators, `QIso.Supplement.Ovoid.seed,
     `QIso.Supplement.Suzuki.first, `QIso.Supplement.Suzuki.fill,
@@ -1525,7 +1584,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS split and triality actions from root relations, Suzuki and Ree models, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS positive order, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1636,6 +1695,10 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Gallery.estimate
 #print axioms QIso.Supplement.Hexagon.RootModel.component
 #print axioms QIso.Supplement.Hexagon.Relations.model
+#print axioms QIso.Supplement.Hexagon.PositiveOrder.relations
+#print axioms QIso.Supplement.Hexagon.Gallery.positive_unique
+#print axioms QIso.Supplement.Hexagon.Gallery.split_simple
+#print axioms QIso.Supplement.Hexagon.Gallery.cubic_simple
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit

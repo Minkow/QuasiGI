@@ -1,4 +1,5 @@
 import Supplement.HexagonDegree.Power
+import Supplement.RootSimple.Core
 import Supplement.FiveDegree.Cost
 import Supplement.Primitive.Compatibility
 
@@ -35,12 +36,18 @@ theorem RootModel.estimate [Finite G] (h : RootModel G) (s : 2^26 < Nat.card (Mu
   obtain ⟨K,F,_,_,_,_,_,L,C,t,⟨D⟩,a⟩ := h
   exact D.powers ρ t a s i
 
-theorem RootModel.component [Finite G] [IsSimpleGroup G] (r : RootModel G)
-    (na : Diagonal.Nonabelian G) (J : Subgroup (MulAut G)) (h : ContainsInner J)
+theorem Covered.inner_faithful [Finite G] (r : Covered G)
+    {J : Subgroup (MulAut G)} (h : ContainsInner J) : Function.Injective (inside h) := by
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,⟨D⟩⟩ := r
+  intro x y m
+  exact D.faithful_conjugation (congrArg Subtype.val m)
+
+theorem RootModel.component [Finite G] (r : RootModel G)
+    (J : Subgroup (MulAut G)) (h : ContainsInner J)
     {X : Type w} [Finite X] (ρ : J →* Perm X) (i : Function.Injective ρ)
     (s : 2^26 < Nat.card J) : ComponentCost (Nat.card X) (bits J) := by
   obtain ⟨m,y,d,e⟩ := r.estimate (s.trans_le J.card_le_card_group) (ρ.comp (inside h))
-    (i.comp (inside_injective h na))
+    (i.comp (r.covered.inner_faithful h))
   have u : 2^5 ≤ Nat.card X := (Nat.pow_le_pow_right (by decide : 0 < 2) y).trans d
   exact ⟨fun _ => FiveDegree.from_power d (J.card_le_card_group.trans e) Nat.card_pos,
     fun _ => False.elim (by omega)⟩

@@ -61,12 +61,16 @@ theorem bound (d : Diagram.Small P.adjacent) : Nat.card D.both ≤ Nat.card D.U 
   letI : ∀ i, Algebra (ZMod p) (K i) := fun i => ZMod.algebra (K i) p
   exact (D.permutes.square_bound d p).trans (Nat.pow_le_pow_left (P.order_in D.positive) 2)
 
-include D in
-theorem square (d : Diagram.Small P.adjacent) :
+theorem square_of_labels (h : Nat.card D.both ≤ Nat.card D.U ^ 2) :
     Nat.card (MulAut G) ≤ Nat.card G ^ 2 := by
   rw [←D.both.index_mul_card,sq]
   exact Nat.mul_le_mul (D.index.trans (Nat.le_of_dvd Nat.card_pos D.torus.index_dvd_card))
-    ((D.bound d).trans D.separate)
+    (h.trans D.separate)
+
+include D in
+theorem square (d : Diagram.Small P.adjacent) :
+    Nat.card (MulAut G) ≤ Nat.card G ^ 2 :=
+  D.square_of_labels (D.bound d)
 
 include D in
 theorem outer (d : Diagram.Small P.adjacent) : IsSolvable (Factors.Out G) := by

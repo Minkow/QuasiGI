@@ -76,20 +76,25 @@ namespace Frame.Permutes
 variable {P : Frame I K G} {A : Subgroup (MulAut G)} (w : P.Permutes A)
   [∀ i, Finite (K i)] [Fintype I]
 
-include w in
-theorem square_bound (d : Diagram.Small P.adjacent) (p : ℕ) [hp : Fact p.Prime]
+theorem by_factorial {l : ℕ} (h : l ≤ 4) (t : l ≤ Fintype.card I)
+    (b₀ : w.action.ker.index ≤ l.factorial) (p : ℕ) [hp : Fact p.Prime]
     [∀ i, Algebra (ZMod p) (K i)] : Nat.card A ≤ (∏ i, Nat.card (K i))^2 := by
   let f (i : I) := Module.finrank (ZMod p) (K i)
-  have t : Nat.card (Diagram.Leaves P.adjacent) ≤ Fintype.card I := by
-    rw [←Nat.card_eq_fintype_card]
-    exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
   have b (i : I) : 2 ^ f i ≤ Nat.card (K i) := by
     have r := Module.natCard_eq_pow_finrank (K := ZMod p) (V := K i)
     rw [Nat.card_eq_fintype_card (α := ZMod p),ZMod.card] at r
     exact (Nat.pow_le_pow_left hp.out.two_le _).trans_eq r.symm
   rw [←w.action.ker.index_mul_card]
-  exact (Nat.mul_le_mul (d.factorial w.preserves) (w.kernel_bound p)).trans
-    (label_product (fun i => Nat.card (K i)) f d.few t b)
+  exact (Nat.mul_le_mul b₀ (w.kernel_bound p)).trans
+    (label_product (fun i => Nat.card (K i)) f h t b)
+
+include w in
+theorem square_bound (d : Diagram.Small P.adjacent) (p : ℕ) [Fact p.Prime]
+    [∀ i, Algebra (ZMod p) (K i)] : Nat.card A ≤ (∏ i, Nat.card (K i))^2 := by
+  have t : Nat.card (Diagram.Leaves P.adjacent) ≤ Fintype.card I := by
+    rw [←Nat.card_eq_fintype_card]
+    exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+  exact w.by_factorial d.few t (d.factorial w.preserves) p
 
 end Frame.Permutes
 

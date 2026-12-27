@@ -45,7 +45,7 @@ For the permutation estimate the acting group must also have order above $2^{26}
 | Parameter | Remaining hypothesis |
 | --- | --- |
 | [Permutation](Supplement/Index/Residual.lean) | The order estimate below for a faithful primitive coset action of an almost simple group with socle $T$ |
-| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning) and [fork](#two-generators-at-a-simply-laced-fork) presentations |
+| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork) and [two-length path](#two-generators-along-a-path-with-two-root-lengths) presentations |
 | [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root](#the-stabilizer-of-opposite-chambers) and [arbitrary-rank chamber](#a-chamber-criterion-in-arbitrary-rank) presentations |
 | [Automorphism order](Supplement/Threshold/Input.lean) | $\lvert\operatorname{Aut}(T)\rvert\,(\lvert D\rvert-1)\le \lvert V\rvert^{40}$ for a faithful dense $D$-linear action of a quasisimple group $G$ with $G/Z(G)=T$ and $\dim_D V\ge40$ |
 
@@ -301,6 +301,14 @@ A [fixed-point-free square](Supplement/Ovoid/Simplicity.lean) on the nonzero poi
 
 These permutation models address the Suzuki and small Ree families with the stated parameters. They do not cover the large Ree family $^2F_4$.
 
+### Two generators along a path with two root lengths
+
+Take four [rank-one axes](Supplement/MixedPair/Rotation.lean) $A,B,C,D$ over $F,F,K,K$. Write $n=s_A s_B s_C s_D$. The [path conditions](Supplement/MixedPair/Path.lean) require generation by the eight signed groups, an exponent reversing the four positive simple groups, commuting nonneighbors and the signed rank-two identities on $AB$ and $CD$. The latter follow from [images of adjacent blocks in degree three](Supplement/MixedPair/Edge.lean). They give $nX_A n^{-1}=X_B$ and $n^{-1}X_D n=X_C$ for the positive subgroups. Thus $n$ and the two positive end groups suffice.
+
+For a nonidentity primitive unit $a$ of $K$, use $tX_A(1)$ and $X_D(1)n$. In the split case $K=F$ take $t=h_A(a)h_B(a^2)h_C(a)h_D(a)$. For the field extension take $t=h_C(a)h_D(a)$. Under the respective [Cartan relations](Supplement/MixedPair/Cartan.lean), the four multipliers are $(1,a,a^{-1},a)$ and $(1,N(a)^{-1},a,a)$, where $N$ is the field norm. Taking the $|K|$-th power of the first generator isolates $t$. The [commuting diagonals](Supplement/MixedPair/Torus.lean) allow a [commutator](Supplement/MixedPair/Extraction.lean) to recover a nonzero element in $X_D$. Its conjugates give $X_D$, hence $n$. The multiplier on $X_B$ spreads the first transported element over all nonidentity elements of $X_B$, even if $|F|=2$.
+
+If both fields are binary, put $t=X_D(1)s_D$ and use $X_A(1)t,n$. The factors have coprime orders dividing two and three. The first end and its images under powers of $n$ recover $s_A,s_B$, hence $w=s_Cs_D$. Write $x=X_C(1),y=X_D(1)$ and $\delta=[x,y]$. The [two words](Supplement/MixedPair/Words.lean) $(tw^{-1})^2$ and $w(t^{-1}w^{-1})^2w^{-1}$ equal $y\delta$ and $\delta x$. Taking their commutator in reverse order [isolates](Supplement/MixedPair/Small.lean) $\delta$, hence $y$. This case uses no diagonal data. The [conclusion](Supplement/MixedPair/Conclusion.lean) concerns the stated presentations. It does not identify groups by type.
+
 ### Two generators at a simply laced fork
 
 Take a [positive definite integral form](Supplement/Lattice/Form.lean) in a finite basis of simple roots of squared length two. The [root data](Supplement/Fork/Roots.lean) assign a subgroup $A_x$ to each vector of squared length two. The signed simple roots give a generating family of rank-one pairs. Their standard reflections permute the labels by integral reflections. Require $A_{x+y}\le [A_x,A_y]$ when the inner product is $-1$.
@@ -450,17 +458,39 @@ Otherwise, in the quotient a [negative simple root](Supplement/RootSimple/Outsid
 
 For a finite $G$, [Panels.Covered](Supplement/Panels/Covered.lean) implies both solvability of $\operatorname{Out}(G)$ and $|\operatorname{Aut}(G)|\le |G|^2$. Neither conclusion assumes simplicity or two-generation. The presentation requires the following data.
 
-* A [generating family](Supplement/Panels/Frame.lean) of pairs $X_i,Y_i$ of upper and lower root groups of embedded $\mathrm{SL}_2(K_i)$. Distinct indices commute across the two signs. Join $i,j$ when $X_i,X_j$ do not commute elementwise. Each nonempty induced subgraph must have a vertex of degree at most one. At most four vertices in the whole graph have degree at most one, including isolated vertices.
+* A [generating family](Supplement/Panels/Frame.lean) of pairs $X_i,Y_i$ of upper and lower root groups of embedded $\mathrm{SL}_2(K_i)$. Distinct indices commute across the two signs. Join $i,j$ when $X_i,X_j$ do not commute elementwise. With [at most four indices](Supplement/Panels/Four.lean) no further graph assumption is needed. Otherwise each nonempty induced subgraph must have a vertex of degree at most one, and at most four vertices in the whole graph can have degree at most one, counting isolated vertices.
 * A [Sylow subgroup](Supplement/Panels/Positions.lean) $U$ containing the $X_i$ and an element $w$ exchanging $U$ with a disjoint conjugate $V$. It sends the $X_i$ to the $Y_i$ up to a permutation. A set of conjugate positions meets every $B=N_G(U)$ orbit and is stable under $w$. Each chosen position other than $U$ contains some $Y_i$.
 * For the standard reflection $s_i$ and rank-one diagonals, the diagonals lie in $B$ and $B s_i\subseteq X_i s_i B$.
 
 The [opposite position](Supplement/Panels/Alignment.lean) is unique among the representatives. After aligning one Sylow subgroup, an inner adjustment by $B$ therefore aligns the other. The [panel calculation](Supplement/Panels/Panel.lean) gives $V\cap\langle B,Y_i\rangle=Y_i$. It uses the bound $1+|K_i|$ for the number of cosets and divisibility by $|K_i|$. [Descent in both directions](Supplement/Panels/Recognize.lean) recovers the permutation of the root groups. Noncommutation matches the two signs.
 
-The [leaf action](Supplement/Diagram/Action.lean) detects the diagram permutation. Its kernel has [derived length at most two](Supplement/Panels/Solvable.lean). On each axis the [rank-one word](Supplement/Weyl/Reflection.lean) recovers square multipliers. Differences of squares then give [semilinearity](Supplement/Weyl/Labels.lean), also in characteristic two. The proof requires no surjectivity of diagonal weights.
+Use the permutation of all indices in rank at most four. In higher rank the [leaf action](Supplement/Diagram/Action.lean) detects the diagram permutation. Its kernel has [derived length at most two](Supplement/Panels/Solvable.lean). On each axis the [rank-one word](Supplement/Weyl/Reflection.lean) recovers square multipliers. Differences of squares then give [semilinearity](Supplement/Weyl/Labels.lean), also in characteristic two. The proof requires no surjectivity of diagonal weights.
 
-Write $q_i=|K_i|$, $f_i=[K_i:\mathbb F_p]$ and let $l$ count the leaves. The aligned subgroup has order at most $l!\prod_i(q_i-1)f_i$. The [factor comparison](Supplement/Panels/Factors.lean) bounds this by $(\prod_i q_i)^2$. Each $Y_i$ detects its own [positive parameter](Supplement/Panels/Positive.lean), so $\prod_i q_i\le |U|$ and $|U|^2\le |G|$. The alignment costs at most another factor $|G|$.
+Write $q_i=|K_i|$, $f_i=[K_i:\mathbb F_p]$ and let $l$ count the indices used for this permutation action. The aligned subgroup has order at most $l!\prod_i(q_i-1)f_i$. The [factor comparison](Supplement/Panels/Factors.lean) bounds this by $(\prod_i q_i)^2$. Each $Y_i$ detects its own [positive parameter](Supplement/Panels/Positive.lean), so $\prod_i q_i\le |U|$ and $|U|^2\le |G|$. The alignment costs at most another factor $|G|$.
 
 The [residual outer-group input](Supplement/Residual.lean) excludes all such presentations. The [two order estimates](Supplement/Panels/Estimates.lean) also follow in the presence of the paired directions and size inequality above. Those directions can be different from the simple roots. These are sufficient criteria on the data, with no claim that an abstract family name supplies them.
+
+### Deriving chambers with different parameter fields
+
+The [root chart](Supplement/RootSystem/Chart.lean) assigns two subgroups $A_x,Z_x$ to each index $x$ of a positive root. Simple indices are the opposite pairs of a generating frame. A simple reflection exchanges its own pair and permutes the other pairs preserving signs. Repeated descent in height reaches a simple index. The simple scales act by reciprocal multipliers on every simple pair. Positive commutators lie in the subgroup generated at heights strictly above both arguments. Assume a finite simple ambient group, finitely many indices and finite fields of the same characteristic $p$.
+
+[Collection](Supplement/RootSystem/Positive.lean) gives a $p$-group $U$ of order at most $\prod_x|A_x|$. Let $T$ be the group acting by reciprocal scalars on the simple pairs. It [normalizes](Supplement/RootSystem/Scalars.lean) every positive root group by height descent. To reduce a reflection word $s_iw$, pull the simple pair at $i$ back through $w$. If the positive member stays positive then the image of $U$ contains the negative simple group at $i$. Otherwise the first turn that changes its sign [cancels](Supplement/RootSystem/Deletion.lean) with $s_i$ up to a factor in $T$. Transport of the two ordered groups suffices even with different parameter fields.
+
+This [deletion argument](Supplement/RootSystem/Descent.lean) and the [rank-one covering argument](Supplement/RootSystem/Cover.lean) give $N(U)=UT$. Since no [nonidentity diagonal](Supplement/RootSystem/Torus.lean) has order $p$, the [normalizer criterion](Supplement/RootSystem/Sylow.lean) makes $U$ a Sylow subgroup. A word sending the positive simple groups to the negative ones up to permutation [also reverses the other side](Supplement/RootSystem/Reversal.lean). The [intersection](Supplement/RootSystem/Opposite.lean) is normal and hence trivial. Each relative position is [encoded](Supplement/RootSystem/Positions.lean) by one sign per positive index, so there are at most $\prod_x|A_x|$ positions. This yields the [chamber hypotheses and both counts](Supplement/RootSystem/Chambers.lean) below without assuming a group order or a Weyl group presentation.
+
+### Unequal fields in rank at most four
+
+Suppose $U$ itself can move each conjugate of $U$ to a chosen position. Let $N$ bound both $|U|$ and the number of positions by $q^N$, and let $\prod_i |K_i|\le q^r$. To count ordered opposite pairs, first choose a position and an element of $U$. A second element of $U$ suffices to [align the opposite](Supplement/OrbitCost/Strong.lean) by uniqueness. This bounds the index of the ordered stabilizer by $q^{3N}$ and gives [automorphism order](Supplement/OrbitCost/Sizes.lean) at most $q^{3N+2r}$.
+
+The [three comparisons](Supplement/OrbitCost/Prices.lean) use four ordinary pairs and three further pairs of parameters over a ground field of order $q$. The commutation and conjugation laws are hypotheses.
+
+| Further pairs | $(N,r)$ | Lower bound on degree | Upper bound on automorphism order from the chamber data |
+| --- | --- | --- | --- |
+| Scalar coefficient $2\ne0$ | $(24,4)$ | $q^8$ | $q^{80}$ |
+| Commuting parameters with the quadratic moves in characteristic two | $(24,4)$ | $q^9$ | $q^{80}$ |
+| Involutory trace on a quadratic field extension | $(36,6)$ | $q^{11}$ | $q^{120}$ |
+
+In the first row scale one side by $1/2$. In the third, for $a$ moved by the [relative Frobenius](Supplement/PairedForms/Frobenius.lean) $\sigma$, put $d=a-\sigma(a)$. The lists $(1,a)$ and $(a/d,-1/d)$ are [dual](Supplement/PairedForms/Trace.lean) for $x\sigma(y)+\sigma(x)y$. Each extension pair therefore supplies two ordinary pairs even in characteristic two. In both rows the detecting line must be fused. The middle row uses the central character argument above. These comparisons do not by themselves construct the chamber or identify the group.
 
 ### Centralizer descent without a generation assumption
 
@@ -591,6 +621,10 @@ import Supplement
 #check QIso.Supplement.Amplification.Model.degree
 #check QIso.Supplement.Shears.Direction.paired
 #check QIso.Supplement.QuadraticLabels.Frame.degree
+#check QIso.Supplement.Panels.Chambers.Sizes.count
+#check QIso.Supplement.Panels.Chambers.Sizes.odd
+#check QIso.Supplement.Panels.Chambers.Sizes.even
+#check QIso.Supplement.Panels.Chambers.Sizes.twisted
 #check QIso.Supplement.QuadraticLabels.Frame.power
 #check QIso.Supplement.CentralCoordinates.Array.Moves.certificate
 #check QIso.Supplement.SimplyLaced.Planes.model

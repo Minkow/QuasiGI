@@ -1,4 +1,4 @@
-import Supplement.Panels.Outer
+import Supplement.Panels.Four
 
 /-!
 # The chamber data needed for the outer group
@@ -16,19 +16,20 @@ variable {I : Type u} {K : I → Type v} [∀ i, Field (K i)] {G : Type v} [Grou
 
 def Covered (G : Type v) [Group G] : Prop :=
   ∃ (J : Type) (L : J → Type v) (_ : ∀ j, Field (L j)) (A : Frame J L G)
-    (p : ℕ), p.Prime ∧ Diagram.Small A.adjacent ∧ Nonempty (Chambers A p)
+    (p : ℕ), p.Prime ∧ (Diagram.Small A.adjacent ∨ Nat.card J ≤ 4) ∧
+      Nonempty (Chambers A p)
 
 variable [Finite G]
 
 theorem Covered.solvable (h : Covered G) : IsSolvable (Factors.Out G) := by
   obtain ⟨J,L,_,A,p,b,d,⟨D⟩⟩ := h
   letI : Fact p.Prime := ⟨b⟩
-  exact D.outer d
+  exact d.elim D.outer D.four_outer
 
 theorem Covered.square (h : Covered G) : Nat.card (MulAut G) ≤ Nat.card G^2 := by
   obtain ⟨J,L,_,A,p,b,d,⟨D⟩⟩ := h
   letI : Fact p.Prime := ⟨b⟩
-  exact D.square d
+  exact d.elim D.square D.four_square
 
 omit [Finite G] in
 theorem Frame.small_of_order [Finite I] (P : Frame I K G)

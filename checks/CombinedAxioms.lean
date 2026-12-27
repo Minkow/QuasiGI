@@ -190,6 +190,10 @@ end
 section
 variable {K F G : Type v} [Field K] [Field F] [Algebra F K] [Group G]
   [Finite K] [Finite F] [Finite G] {L : Hexagon.Edge F K} {C : Hexagon.Coroots L G}
+example (H : MixedPair.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
+example {F K : Type v} [Field F] [Field K] [Subsingleton Fˣ] [Subsingleton Kˣ]
+    {S : MixedPair.Axes F K G} (p : S.Path) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ :=
+  p.pair_binary
 example (H : SimplyLaced.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
 example (H : Hexagon.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
 example (D : Hexagon.Gallery C) : Nat.card G ≤ (Nat.card K * Nat.card F)^7 := D.order
@@ -311,6 +315,50 @@ example : Amplification.Model G (Nat.card F ^ 9) := m.certificate b P h n l e c
 example {X : Type w} [Finite X] (ρ : G →* Equiv.Perm X) (j : Function.Injective ρ) :
     Nat.card F ^ 9 ≤ Nat.card X := (m.certificate b P h n l e c).degree ρ j
 end
+section
+open QIso.Supplement.RootSystem
+variable {I : Type u} {R : Type w} {K : I → Type v} [∀ i, Field (K i)]
+    {G : Type v} [Group G] {P : Panels.Frame I K G} (D : Chart P R) [Fintype R]
+example (l : List I) : word P l ∈ torus P ∨ ∃ i, P.neg i ≤ Hexagon.move (word P l) D.U :=
+  D.descent l
+example : Nat.card D.positions ≤ 2 ^ Nat.card R := D.bound
+variable [Finite G] [∀ i, Finite (K i)] (i : I) (p : ℕ) [∀ j, CharP (K j) p]
+example : D.U.normalizer = D.B := D.normalizer p
+variable [IsSimpleGroup G] [Fact p.Prime] {l : List I} {f : Equiv.Perm I}
+    (r : Reverses P l f)
+example : (D.chambers i p r).Strong := D.strong i p r
+example (a : Nat.card I ≤ 4) : IsSolvable (Factors.Out G) := D.outer i p r a
+example [Fintype I] {q N d : ℕ} (a : Nat.card I ≤ 4)
+    (b : (∏ x, Nat.card (D.A x)) ≤ q ^ N) (c : (∏ j, Nat.card (K j)) ≤ q ^ d) :
+    Nat.card (MulAut G) ≤ q ^ (3*N + 2*d) := D.automorphisms i p r a b c
+end
+section
+open PairedForms Multiplicative
+variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
+    {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
+    {P : Panels.Frame I K G} {p : ℕ} [Fact p.Prime] {D : Panels.Chambers P p}
+    {L : Multiplicative F →* G} (A : Pairs B L)
+example (T : Involution F E) (i j : Bool) :
+    T.form (T.u i) (T.v j) = if i = j then 1 else 0 := T.dual i j
+example (M : D.Sizes (Nat.card F) 24 4)
+    (S : Blocks C F L) (b : A.toBlocks.Apart S) (r : PairedForms.Transitive L)
+    (l : 7 ≤ Nat.card B + Nat.card C) (k : (2 : F) ≠ 0)
+    (h : ∀ i t s, ⁅S.x i t,S.y i s⁆ = L (ofAdd (2*t*s))) :
+    Fusion.Power G (Nat.card (MulAut G)) := M.odd A S b r l k h
+example [CharP F 2] (M : D.Sizes (Nat.card F) 24 4)
+    {S : CentralCoordinates.Array C F G} (R : Pairs B S.z) (m : S.Moves) (b : S.Abelian)
+    (n : S.z (ofAdd 1) ≠ 1) (l : 4 ≤ Nat.card B) (s : 3 ≤ Nat.card C)
+    (u : ∀ i t, ∀ z ∈ S.entries, Commute (R.x i t) z)
+    (v : ∀ i t, ∀ z ∈ S.entries, Commute (R.y i t) z) :
+    Fusion.Power G (Nat.card (MulAut G)) := M.even R m b n l s u v
+example [Algebra F E] [Finite E] (M : D.Sizes (Nat.card F) 36 6)
+    (d : Module.finrank F E = 2)
+    (S : Blocks C E L) (b : A.toBlocks.Apart S)
+    (r : PairedForms.Transitive L) (l : 10 ≤ Nat.card B + Nat.card C * 2)
+    (h : ∀ i x y a, x*y^Nat.card F + x^Nat.card F*y = algebraMap F E a →
+      ⁅S.x i x,S.y i y⁆ = L (ofAdd a)) :
+    Fusion.Power G (Nat.card (MulAut G)) := M.twisted d A S b r l h
+end
 example (a : BaseInput.{v}) : RemainingBases.{v} := a.remaining
 example (a : RemainingBases.{v}) : OrderInput.{v} := a.order
 example (a : RemainingBases.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := a.test p
@@ -381,6 +429,16 @@ example [Fact p.Prime] (d : Diagram.Small P.adjacent) :
     Nat.card (MulAut G) ≤ Nat.card G^2 := D.square d
 example [Fact p.Prime] (d : Diagram.Small P.adjacent) :
     IsSolvable (Factors.Out G) := D.outer d
+example [Fact p.Prime] (h : Nat.card I ≤ 4) : IsSolvable (Factors.Out G) :=
+  D.four_outer h
+example [Fact p.Prime] (h : Nat.card I ≤ 4) : Nat.card (MulAut G) ≤ Nat.card G ^ 2 :=
+  D.four_square h
+example (h : D.Strong) :
+    D.torus.index ≤ Nat.card D.U ^ 2 * Nat.card D.positions := h.cost
+example [Fintype I] [Fact p.Prime] {q N r : ℕ} (C : D.Sizes q N r) :
+    Nat.card (MulAut G) ≤ q ^ (3*N + 2*r) := C.count
+example [Fintype I] [Fact p.Prime] {q N r : ℕ} (C : D.Sizes q N r) :
+    IsSolvable (Factors.Out G) := C.outer
 example (h : Panels.Covered G) (b : Fusion.Power G (Nat.card G^2)) :
     Fusion.Power G (Nat.card (MulAut G)) := h.power b
 end
@@ -471,7 +529,7 @@ example {K F G : Type v} [Field F] [Field K] [Algebra F K] [Finite K] [Finite F]
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
       ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ¬ SimplyLaced.Pinned G →
-        ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+        ¬ MixedPair.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
     (na : Diagonal.Nonabelian G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
@@ -1040,6 +1098,38 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimplyLaced.Form.radical]
   inspect `QIso.Supplement.SimplyLaced.Pinned.pair true forkPair
     (retired ++ external ++ [`QIso.Supplement.Hexagon.Pinned.pair])
+  let mixedBinary := [
+    `QIso.Supplement.MixedPair.Axes.Path.pair_binary, `QIso.Supplement.MixedPair.Axes.Rotation.binary,
+    `QIso.Supplement.MixedPair.Axes.Rotation.last_turns, `QIso.Supplement.MixedPair.Binary.cube,
+    `QIso.Supplement.MixedPair.Binary.x_two, `QIso.Supplement.MixedPair.Binary.last,
+    `QIso.Supplement.MixedPair.Binary.remove, `QIso.Supplement.MixedPair.Edge.first_word,
+    `QIso.Supplement.MixedPair.Edge.second_word, `QIso.Supplement.MixedPair.Edge.reverse_step,
+    `QIso.Supplement.MixedPair.Edge.braid, `QIso.Supplement.MixedPair.Edge.final,
+    `QIso.Supplement.MixedPair.Edge.initial]
+  let mixedRegular := [
+    `QIso.Supplement.MixedPair.Axes.Split.pair, `QIso.Supplement.MixedPair.Axes.Twisted.pair,
+    `QIso.Supplement.MixedPair.Axes.Cartan.stable, `QIso.Supplement.MixedPair.Axes.Stable.rotate,
+    `QIso.Supplement.MixedPair.Axes.Stable.criterion, `QIso.Supplement.MixedPair.Axes.Rotation.regular,
+    `QIso.Supplement.MixedPair.Axes.Rotation.start, `QIso.Supplement.MixedPair.Axes.constant,
+    `QIso.Supplement.MixedPair.Axes.upper_period, `QIso.Supplement.MixedPair.Axes.scalar_period,
+    `QIso.Supplement.MixedPair.Axes.inverse_generator, `QIso.Supplement.MixedPair.Axes.generator_ne_one,
+    `QIso.Supplement.MixedPair.Moves.transport, `QIso.Supplement.MixedPair.isolate,
+    `QIso.Supplement.MixedPair.moves, `QIso.Supplement.MixedPair.transitive,
+    `QIso.Supplement.Hexagon.norm_generator]
+  let mixedPath := mixedBinary ++ mixedRegular ++ [
+    `QIso.Supplement.MixedPair.Pinned.pair, `QIso.Supplement.MixedPair.Axes.Path.rotation,
+    `QIso.Supplement.MixedPair.Axes.Rotation.full, `QIso.Supplement.MixedPair.Edge.swap,
+    `QIso.Supplement.MixedPair.Edge.shift, `QIso.Supplement.MixedPair.separate,
+    `QIso.Supplement.MixedPair.Remote.fixed, `QIso.Supplement.MixedPair.Remote.commute,
+    `QIso.Supplement.SimplyLaced.StringLaw.interchange]
+  let noMixedShortcut := retired ++ external ++ [`QIso.Supplement.Hexagon.Pinned.pair,
+    `QIso.Supplement.SimplyLaced.Pinned.pair]
+  inspect `QIso.Supplement.MixedPair.Pinned.pair true mixedPath noMixedShortcut
+  inspect `QIso.Supplement.MixedPair.Axes.Path.pair_binary true mixedBinary
+    (noMixedShortcut ++ mixedRegular)
+  inspect `QIso.Supplement.PairInput.residual true (mixedPath ++
+    [`QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.SimplyLaced.Pinned.pair])
+    (retired ++ [`QIso.Factors.PairGeneration, `QIso.Supplement.PairInput.full])
   let pinnedPair := [
     `QIso.Supplement.Hexagon.Pinned.pair, `QIso.Supplement.Hexagon.Pinning.generators,
     `QIso.Supplement.Hexagon.Pinning.full, `QIso.Supplement.Hexagon.Pinning.power,
@@ -1495,7 +1585,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Suzuki.Image.pair true suzukiPair (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.outer true suzukiOut (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.estimate true suzukiBounds (retired ++ external)
-  inspect `QIso.Supplement.PairInput.full true (splitPair ++ pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
+  inspect `QIso.Supplement.PairInput.full true (splitPair ++ mixedPath ++ pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -1804,6 +1894,94 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.CentralCoordinates.Array.Transfer.preserves, `QIso.Supplement.CentralCoordinates.Array.Twist.preserves,
     `QIso.Supplement.CentralCoordinates.Array.Twist.flip_preserves, `QIso.Supplement.CentralCoordinates.Array.block,
     `QIso.Supplement.CentralCoordinates.binary, `QIso.Supplement.CentralCoordinates.Block.Strings.certificate]) noFusion
+  let fewAxes := [
+    `QIso.Supplement.Panels.Frame.Permutes.four_solvable, `QIso.Supplement.Panels.Frame.Permutes.metabelian,
+    `QIso.Supplement.RankOne.perm, `QIso.Supplement.Panels.Chambers.four_outer,
+    `QIso.Supplement.Hexagon.Opposition.outer]
+  inspect `QIso.Supplement.Panels.Covered.solvable true fewAxes noPanelShortcut
+  let fourCount := [
+    `QIso.Supplement.Panels.Chambers.four_labels, `QIso.Supplement.Panels.Frame.Permutes.four_bound,
+    `QIso.Supplement.Panels.Frame.Permutes.by_factorial, `QIso.Supplement.Panels.Frame.Permutes.kernel_bound,
+    `QIso.Supplement.Panels.label_product, `QIso.Supplement.Panels.Chambers.index]
+  inspect `QIso.Supplement.Panels.Covered.square true (fourCount ++ [
+    `QIso.Supplement.Panels.Chambers.four_square, `QIso.Supplement.Panels.Chambers.square_of_labels]) noPanelShortcut
+  let costOfPairs := fourCount ++ [
+    `QIso.Supplement.Panels.Chambers.Sizes.count, `QIso.Supplement.Panels.Chambers.Strong.cost,
+    `QIso.Supplement.Panels.Chambers.Strong.second, `QIso.Supplement.Panels.Chambers.representative,
+    `QIso.Supplement.Panels.Chambers.unique_opposite, `QIso.Supplement.Hexagon.Opposition.index]
+  let noFewShortcut := noPanelShortcut ++ [
+    `QIso.Supplement.Panels.Chambers.square, `QIso.Supplement.Panels.Chambers.four_square,
+    `QIso.Supplement.Panels.Covered.square, `QIso.Supplement.Panels.Frame.Permutes.square_bound,
+    `QIso.Supplement.Fusion.Power.pair]
+  inspect `QIso.Supplement.Panels.Chambers.Sizes.count true costOfPairs noFewShortcut
+  inspect `QIso.Supplement.Panels.Chambers.Sizes.outer true fewAxes noFewShortcut
+  let dualParameters := costOfPairs ++ [
+    `QIso.Supplement.PairedForms.Pairs.directions, `QIso.Supplement.PairedForms.Pairs.independent,
+    `QIso.Supplement.PairedForms.Pairs.bracket, `QIso.Supplement.PairedForms.Transitive.injective,
+    `QIso.Supplement.Fusion.power_of_evidence]
+  let nondegenerate := dualParameters ++ [
+    `QIso.Supplement.PairedForms.Pairs.line, `QIso.Supplement.PairedForms.Pairs.join,
+    `QIso.Supplement.Fusion.Directions.bound, `QIso.Supplement.Fusion.Directions.index,
+    `QIso.Supplement.Fusion.Directions.pairing, `QIso.Supplement.Fusion.power_of_field]
+  inspect `QIso.Supplement.Panels.Chambers.Sizes.odd true (nondegenerate ++ [
+    `QIso.Supplement.PairedForms.Pairs.seven, `QIso.Supplement.PairedForms.Pairs.scalar,
+    `QIso.Supplement.PairedForms.Blocks.scalar]) noFewShortcut
+  inspect `QIso.Supplement.Panels.Chambers.Sizes.twisted true (nondegenerate ++ [
+    `QIso.Supplement.PairedForms.Pairs.ten, `QIso.Supplement.PairedForms.Pairs.quadratic,
+    `QIso.Supplement.PairedForms.Pairs.trace, `QIso.Supplement.PairedForms.Blocks.doubled,
+    `QIso.Supplement.PairedForms.Blocks.expand, `QIso.Supplement.PairedForms.Involution.quadratic,
+    `QIso.Supplement.PairedForms.Involution.dual, `QIso.Supplement.PairedForms.Involution.nonzero,
+    `QIso.Supplement.PairedForms.Involution.bilinear, `QIso.Supplement.PairedForms.Involution.opposite]) noFewShortcut
+  inspect `QIso.Supplement.Panels.Chambers.Sizes.even true (dualParameters ++ ambient ++ [
+    `QIso.Supplement.PairedForms.Binary.scaling, `QIso.Supplement.PairedForms.Binary.model,
+    `QIso.Supplement.CentralCoordinates.Array.Moves.certificate, `QIso.Supplement.Fusion.power_of_labels])
+    (noFewShortcut ++ [`QIso.Supplement.Fusion.Directions.bound, `QIso.Supplement.PairedForms.Blocks.scalar])
+  let deletePair := [
+    `QIso.Supplement.RootSystem.Chart.descent, `QIso.Supplement.RootSystem.Chart.shorten,
+    `QIso.Supplement.RootSystem.Chart.cancel, `QIso.Supplement.RootSystem.Chart.pull,
+    `QIso.Supplement.RootSystem.Chart.across,
+    `QIso.Supplement.SimplyLaced.Pin.transported_between,
+    `QIso.Supplement.RootSystem.negative_fixed]
+  let coverRoots := deletePair ++ [
+    `QIso.Supplement.RootSystem.Chart.normalizer, `QIso.Supplement.RootSystem.Chart.neutral,
+    `QIso.Supplement.RootSystem.Chart.certified, `QIso.Supplement.RootSystem.Chart.exclusive,
+    `QIso.Supplement.RootSystem.Chart.cover, `QIso.Supplement.RootSystem.Chart.turn,
+    `QIso.Supplement.RootSystem.Chart.multiply, `QIso.Supplement.RootSystem.Chart.cross,
+    `QIso.Supplement.RootSystem.Chart.extend, `QIso.Supplement.RootSystem.Chart.fold,
+    `QIso.Supplement.RootSystem.Chart.either_side, `QIso.Supplement.RootSystem.Chart.permutes,
+    `QIso.Supplement.RootSystem.Chart.follows, `QIso.Supplement.RootSystem.Chart.simple,
+    `QIso.Supplement.RootSystem.Chart.fixes, `QIso.Supplement.RootSystem.Chart.torus_normalizes,
+    `QIso.Supplement.RootSystem.Chart.conjugate,
+    `QIso.Supplement.SimplyLaced.LocalData.gauss,
+    `QIso.Supplement.SimplyLaced.Weight.through]
+  let pairedRoots := coverRoots ++ [
+    `QIso.Supplement.RootSystem.Chart.chambers, `QIso.Supplement.RootSystem.Chart.sylow,
+    `QIso.Supplement.RootSystem.Chart.prime_index, `QIso.Supplement.RootSystem.Chart.borel_card,
+    `QIso.Supplement.RootSystem.Chart.disjoint, `QIso.Supplement.RootSystem.Chart.common_normal,
+    `QIso.Supplement.RootSystem.Chart.invariant, `QIso.Supplement.RootSystem.Chart.exchange,
+    `QIso.Supplement.RootSystem.Chart.reverse_pair, `QIso.Supplement.RootSystem.Chart.unique,
+    `QIso.Supplement.RootSystem.Chart.separate, `QIso.Supplement.RootSystem.Chart.impossible,
+    `QIso.Supplement.RootSystem.Chart.omit_simple, `QIso.Supplement.RootSystem.Chart.minus_normal,
+    `QIso.Supplement.RootSystem.Chart.detect, `QIso.Supplement.RootSystem.Chart.representative,
+    `QIso.Supplement.RootSystem.Chart.primary, `QIso.Supplement.RootSystem.Chart.count,
+    `QIso.Supplement.RootSystem.Chart.size, `QIso.Supplement.RootSystem.Chart.reduce,
+    `QIso.Supplement.RootSystem.Chart.tail, `QIso.Supplement.RootSystem.Chart.normal_tail,
+    `QIso.Supplement.RootSystem.Chart.normalized,
+    `QIso.Supplement.RootSystem.coprime, `QIso.Supplement.RootSystem.exact_one,
+    `QIso.Supplement.RootSystem.trivial_multiplier, `QIso.Supplement.RootSystem.action_pow]
+  let rootTotals := pairedRoots ++ costOfPairs ++ [
+    `QIso.Supplement.RootSystem.Chart.automorphisms, `QIso.Supplement.RootSystem.Chart.sizes,
+    `QIso.Supplement.RootSystem.Chart.strong, `QIso.Supplement.RootSystem.Chart.cost,
+    `QIso.Supplement.RootSystem.Chart.bound, `QIso.Supplement.RootSystem.Chart.encode,
+    `QIso.Supplement.RootSystem.Chart.order]
+  let noRootShortcut := noFewShortcut ++ [`QIso.Supplement.SimplyLaced.LocalData.chambers,
+    `QIso.Supplement.SimplyLaced.LocalData.normalizer,
+    `QIso.Supplement.SimplyLaced.LocalData.count_cells,
+    `QIso.Supplement.SimplyLaced.Model.power, `QIso.Supplement.MixedPair.Pinned.pair]
+  inspect `QIso.Supplement.RootSystem.Chart.descent true deletePair noRootShortcut
+  inspect `QIso.Supplement.RootSystem.Chart.normalizer true coverRoots noRootShortcut
+  inspect `QIso.Supplement.RootSystem.Chart.outer true (pairedRoots ++ fewAxes) noRootShortcut
+  inspect `QIso.Supplement.RootSystem.Chart.automorphisms true rootTotals noRootShortcut
   let supportSize := [
     `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
     `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
@@ -1835,7 +2013,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (directions.erase `QIso.Supplement.Index.aut_pair).erase `QIso.Supplement.Fusion.Power.pair ++ [
       `QIso.Supplement.Fusion.Power.test, `QIso.Supplement.Fusion.Power.component,
       `QIso.Supplement.Panels.Covered.power]) noPanelShortcut
-  let coupled := fusedLine ++ weighted ++ [
+  let coupled := fusedLine ++ weighted ++ mixedPath ++ [
     `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.Fusion.Power.test,
     `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least,
     `QIso.Supplement.FiveDegree.from_power, `QIso.Supplement.RemainingBases,
@@ -1994,7 +2172,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
   let reduced := splitOrder ++ splitPair ++ splitOut ++ [
-    `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
+    `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ mixedPath ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
@@ -2107,7 +2285,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2180,6 +2358,15 @@ run_cmd do
 #print axioms QIso.Supplement.Panels.Covered.solvable
 #print axioms QIso.Supplement.Unital.Pairing.moved
 #print axioms QIso.Supplement.Fusion.Directions.price
+#print axioms QIso.Supplement.RootSystem.Chart.descent
+#print axioms QIso.Supplement.RootSystem.Chart.normalizer
+#print axioms QIso.Supplement.RootSystem.Chart.outer
+#print axioms QIso.Supplement.RootSystem.Chart.automorphisms
+#print axioms QIso.Supplement.Panels.Chambers.Sizes.count
+#print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
+#print axioms QIso.Supplement.Panels.Chambers.Sizes.odd
+#print axioms QIso.Supplement.Panels.Chambers.Sizes.even
+#print axioms QIso.Supplement.Panels.Chambers.Sizes.twisted
 #print axioms QIso.Supplement.Amplification.Model.degree
 #print axioms QIso.Supplement.Shears.Direction.paired
 #print axioms QIso.Supplement.QuadraticLabels.Frame.degree
@@ -2255,6 +2442,8 @@ run_cmd do
 #print axioms QIso.Supplement.SimplyLaced.LocalData.pair
 #print axioms QIso.Supplement.SimplyLaced.LocalData.degree
 #print axioms QIso.Supplement.SimplyLaced.LocalData.power
+#print axioms QIso.Supplement.MixedPair.Pinned.pair
+#print axioms QIso.Supplement.MixedPair.Axes.Path.pair_binary
 #print axioms QIso.Supplement.SimplyLaced.Pinned.pair
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full

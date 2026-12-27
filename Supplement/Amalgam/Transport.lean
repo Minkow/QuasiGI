@@ -14,9 +14,9 @@ variable {K G : Type v} [Field K] [Group G]
 namespace Pin
 variable (R : Axis K G)
 
-theorem transported (S : Axis K G) {g : G} (p : move g R.pos = S.pos)
+theorem transported_between {L : Type v} [Field L] (S : Axis L G) {g : G} (p : move g R.pos = S.pos)
     (n : move g R.negRoot = S.negRoot) :
-    ∃ a : Kˣ, g * R.s = turn S a * g := by
+    ∃ a : Lˣ, g * R.s = turn S a * g := by
   have u := move_intro g (R.X_mem 1)
   have v := move_intro g (R.Y_mem (-1))
   rw [p] at u
@@ -37,12 +37,17 @@ theorem transported (S : Axis K G) {g : G} (p : move g R.pos = S.pos)
   change MulAut.conj g (R.s * R.X 1) = MulAut.conj g (R.Y (-1) * R.s) at e
   rw [map_mul,map_mul,w,←hx,←hy] at e
   let a := Units.mk0 x k
-  have t : y = -(↑(a⁻¹) : K) := by
+  have t : y = -(↑(a⁻¹) : L) := by
     apply mul_left_cancel₀ a.ne_zero
     rw [mul_neg,Units.mul_inv]
     exact S.parameter k e
   rw [MulAut.conj_apply,mul_inv_eq_iff_eq_mul,t] at w
   exact ⟨a,by rw [word]; exact w⟩
+
+theorem transported (S : Axis K G) {g : G} (p : move g R.pos = S.pos)
+    (n : move g R.negRoot = S.negRoot) :
+    ∃ a : Kˣ, g * R.s = turn S a * g :=
+  transported_between R S p n
 
 end Pin
 

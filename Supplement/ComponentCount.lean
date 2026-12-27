@@ -24,9 +24,9 @@ variable (B : Projection A f) [Finite K] [Finite V] [Nontrivial V] [Finite F]
 include B irr prim a na sub
 
 theorem action_bound {Y : Subgroup P} (le : Y ≤ A.H) :
-    Nat.card Y ≤ Nat.card K ^ (6 * A.width (S.comap f)) * Nat.card (cut Y (S.comap f)) ∧
+    Nat.card Y ≤ Nat.card K ^ (2 * A.width (S.comap f)) * Nat.card (cut Y (S.comap f)) ∧
     (¬IsSimpleGroup S →
-      Nat.card Y ≤ Nat.card K ^ (24 * finrank K V) * Nat.card (cut Y (S.comap f))) := by
+      Nat.card Y ≤ Nat.card K ^ (6 * finrank K V - 1) * Nat.card (cut Y (S.comap f))) := by
   obtain ⟨b⟩ := Component.nonempty a
   choose c sep using fun i : Component S => B.piece_labels irr prim a na sub le i b
   let code (x : Y) (i : Component S) := c i x
@@ -46,9 +46,9 @@ theorem action_bound {Y : Subgroup P} (le : Y ≤ A.H) :
   have h := B.total_product irr prim a na sub b
   have lo := B.piece_two sub b
   have one : 1 ≤ Nat.card (Component S) := @Nat.card_pos _ ⟨b⟩ _
-  exact ⟨count.trans (Nat.mul_le_mul_right _ (many_small hq le_rfl lo one h)),fun ns =>
+  exact ⟨count.trans (Nat.mul_le_mul_right _ (many_small hq lo one h)),fun ns =>
     count.trans (Nat.mul_le_mul_right _
-      (many_large hq le_rfl lo (Component.multiple a ns) (h.trans (A.width_le _))))⟩
+      (many_large hq lo (Component.multiple a ns) (h.trans (A.width_le _))))⟩
 
 end Projection
 end QIso.Supplement.Matrix.Frame

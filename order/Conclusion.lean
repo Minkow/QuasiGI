@@ -1,3 +1,4 @@
+import Supplement.StandardSocles.Inputs
 import Supplement.Ranking.Conclusion
 
 /-!
@@ -42,5 +43,19 @@ theorem from_nonclassical (orders : Nonclassical.{0})
     PrimeCuts.tableZ n Rebuilt.saving = Verification.orderCut n (10^12) ∧
     (cutoff k).bound n = (cutoff k).factor * Paper.ceiling n 40 (1/10^12) :=
   finiteColors orders.residual k hn
+
+/-- Two action statements suffice even if the outer order bound is
+restricted to the same socles as the base theorem. -/
+theorem from_actions (b : StandardSocles.MinimalBase.{0})
+    (o : StandardSocles.OutsideOuter.{0})
+    (k : ℕ) {n : ℕ} (hn : 0 < n) :
+    let law := (Inputs.mk (b.orders o).residual).laws
+    Guarantees.{u,v,w,t} (cutoff k) law n ∧
+    Verification.Evidence.{w,t} (cutoff k) law n ∧
+    Grids.Evidence.{w,t} (cutoff k) law n ∧
+    Ranking.Evidence.{w,t} (cutoff k) law n ∧
+    PrimeCuts.tableZ n Rebuilt.saving = Verification.orderCut n (10^12) ∧
+    (cutoff k).bound n = (cutoff k).factor * Paper.ceiling n 40 (1/10^12) :=
+  finiteColors (b.orders o).residual k hn
 
 end QIso.Supplement.OrderBounds

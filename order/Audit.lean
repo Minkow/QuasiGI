@@ -110,6 +110,14 @@ private def checkPaths (items : Std.HashMap Name ConstantInfo) : CommandElabM Un
   check `QIso.Supplement.OrderBounds.from_nonclassical true
     [`QIso.Supplement.SimpleOrders.Nonclassical, `QIso.Supplement.SimpleOrders.Nonclassical.residual,
      `QIso.Supplement.OrderBounds.finiteColors] old
+  check `QIso.Supplement.OrderBounds.from_actions true [
+    `QIso.Supplement.StandardSocles.MinimalBase, `QIso.Supplement.StandardSocles.OutsideOuter,
+    `QIso.Supplement.StandardSocles.MinimalBase.power, `QIso.Supplement.StandardSocles.least,
+    `QIso.Supplement.StandardSocles.primitive, `QIso.Supplement.StandardSocles.Row.source,
+    `QIso.Supplement.StandardSocles.restrict_image, `QIso.Supplement.StandardSocles.scalar_kernel,
+    `QIso.Supplement.StandardSocles.image_derived, `QIso.Supplement.SimpleOrders.odd_derived,
+    `QIso.Supplement.StandardSocles.Orders.residual, `QIso.Supplement.OrderBounds.finiteColors]
+    (`QIso.Supplement.StandardSocles.UniformOuter :: `QIso.Supplement.SimpleOrders.Seven :: old)
   let forbidden := old ++ [`QIso.Supplement.Trace.code, `QIso.Supplement.Trace.recordOf,
     `QIso.Supplement.Trace.latinCode, `QIso.Rebuilt.answer, `QIso.Supplement.Colors.answer,
     `QIso.Supplement.Colors.Tagged.answer, `QIso.Rebuilt.search, `QIso.Rebuilt.receipts,
@@ -158,3 +166,4 @@ run_cmd do
 #print axioms QIso.Supplement.OrderBounds.finiteColors
 
 #print axioms QIso.Supplement.OrderBounds.from_nonclassical
+#print axioms QIso.Supplement.OrderBounds.from_actions

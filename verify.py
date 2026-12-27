@@ -118,7 +118,7 @@ def main():
     inputs = "INPUTS PASS permutation pair schreier nonalternating"
     check(inputs in axioms, "Missing finite-group input audit")
     print(inputs, flush=True)
-    check("PATHS PASS simple orders and primitive costs, orbit labels and joint charges, group and representation reductions, search and verification"
+    check("PATHS PASS soluble powers, factor 20 from outer mass, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
           in axioms, "Missing group, representation, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")
@@ -136,6 +136,11 @@ def main():
     check(len(skipped) == 1 and
           f"KERNEL PASS {total - skipped[0]} declarations in {count} modules" in kernel,
           "Replay count does not agree with the declaration audit")
+    theorem = "QIso.Supplement.TableWeight.bound"
+    env["QISO_FOCUS"] = "Supplement.TableWeight.Interfaces " + theorem
+    env.pop("QISO_SOURCES", None)
+    focus = logged("focused.log", *lean, "checks/FocusedReplay.lean", extra_path=True)
+    check("FOCUS PASS " + theorem in focus, "Missing replay of the table theorem")
     check((modules, cache, fingerprint) == sources(), "Changed inventory during verification")
     print("PASS. Conditional correctness and the specified counts only.", flush=True)
 

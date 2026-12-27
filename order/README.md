@@ -19,7 +19,7 @@ $$
   Here $r^2\le m$ and $5\log_2 m\le m$. The small degrees, regular, diagonal and alternating cases keep their own arguments. On the simple group itself the [minimum-degree action](../Supplement/Bases/Minimum.lean) gives $\log_2|T|\le25w(T)^2$. This controls the conversion of the [section cap](../Supplement/SimpleOrders/Conversion.lean) with multiplicities.
 * **Simple layers.** At position $i$, mark the orbit of the batch point under the product of the other factors. Only lifts with a common base are compared. [The orbit test](../Supplement/OrbitLabels/Detection.lean) detects exactly the missing coordinate. The [route](../Supplement/OrbitLabels/Route.lean) uses these labels in the actual search. It does not require a generating pair for an unknown factor.
 * **The soluble restriction.** For the normal subgroup $N$, set $x=\Xi(N)$. The [index estimate](../Supplement/SimpleOrders/Automorphisms.lean) becomes $x(16+\log_2(2+x))$. If $z\ge16$, $z^{15}\le y$, $\log_2 y\le z$ and $0\le x\le z^4 y\sqrt y$, then $x\le y^2$. The parenthesis is at most $18+2z\le4z$. Since $4z^7\le\sqrt y$, the same allowance $y^2/z^2$ suffices.
-* **Weight of a table group.** Write $c_1=\max(c_*,6)+4$. The [joint charge](../Supplement/SimpleOrders/Weight.lean) for one factor is $w(T)+\Xi(\operatorname{Out}(T))+4$. Where the outer group is proved soluble, the previous replacement bound $w(T)\le4\Lambda(D)$ suffices because $w(T)\ge1$. In the other case $T$ is nonalternating, $w(T)=\log_2\mu(T)\ge2$ and $\Xi(\operatorname{Out}(T))\le16w(T)$. Keep $T$ itself. The charge is at most $20\Lambda(D)$ in either case. The [orbit argument](../Supplement/JointWeight/Product.lean) gives a coefficient $40c_1=1760$ at $c_*=40$. This fits the [existing allowance](../Supplement/SimpleOrders/Kernel.lean) of $1840$. The sharper [coefficient $10c_1=440$](../Supplement/JointWeight/Tables.lean) uses additional outer-group control and is not needed in this build.
+* **Weight of a table group.** Write $c_1=\max(c_*,6)+4$. The [joint charge](../Supplement/SimpleOrders/Weight.lean) for one factor is $w(T)+\Xi(\operatorname{Out}(T))+4$. Where the outer group is proved soluble, the previous replacement bound $w(T)\le4\Lambda(D)$ suffices because $w(T)\ge1$. In the other case $T$ is nonalternating, $w(T)=\log_2\mu(T)\ge2$ and $\Xi(\operatorname{Out}(T))\le16w(T)$. Keep $T$ itself. The charge is at most $20\Lambda(D)$ in either case. The [orbit argument](../Supplement/JointWeight/Product.lean) gives a coefficient $40c_1=1760$ at $c_*=40$. This fits the [existing allowance](../Supplement/SimpleOrders/Kernel.lean) of $1840$. Neither the [coefficient of 440](../Supplement/JointWeight/Tables.lean) nor the [coefficient of 20](../Supplement/TableWeight/Interfaces.lean) is needed in this build. Both use extra outer-group control.
 
 ## The precise residual class
 
@@ -38,7 +38,14 @@ The following is a sufficient argument on paper. The file [Previous.lean](../Sup
 2. A group element is determined by the images of a base. Hence $|T|\le\mu(T)^7$. By [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6), $|\operatorname{Out}(T)|\le l(T)$ for every finite nonabelian simple $T$. Their $l(T)$ is the least degree of a faithful transitive action, equal here to $\mu(T)$ by the core argument.
 3. Since $T$ is centerless, $|\operatorname{Aut}(T)|=|T||\operatorname{Out}(T)|\le\mu(T)^8$. [`Seven.power`](../Supplement/SimpleOrders/Previous.lean) needs no extension of the action from $T$ to $\operatorname{Aut}(T)$. It does not assume that automorphisms preserve the class of $B$.
 
-The base hypothesis `Seven` excludes [`MatrixSource`](../Supplement/SimpleOrders/Models.lean), a surjection from the derived group of a full matrix model with central kernel. The lemma `matrix_iff` identifies this condition with `ClassicalFrom 0` for a nonabelian simple target. Centrality forces the kernel to be the whole center, and `of_scalars` handles the usual scalar kernel. In characteristic two the orthogonal model retains its quadratic form. In odd dimension the [lift on the full groups](../Supplement/OddLift.lean) passes to an isomorphism of derived groups and then to their central quotients. It does not identify the natural modules. The external theorems and the assertion that all the classical socles in the published convention admit the indicated presentations are outside the replay.
+The [action version](Conclusion.lean) of the search uses two explicit hypotheses, [MinimalBase and OutsideOuter](../Supplement/StandardSocles/Inputs.lean). Both are restricted to nonalternating groups outside the classical rows. We verify the following changes of convention.
+
+* [Minimum degree](../Supplement/StandardSocles/Minimum.lean) is defined by finite nonempty faithful transitive actions. Lean proves that its least value is $\mu(T)$ and that any such action at minimum degree is primitive. The proof of the order inequality first gives exponent eight.
+* The [classical rows](../Supplement/StandardSocles/Families.lean) use the families displayed in [Burness, §2.4, Table 2.1](https://seis.bristol.ac.uk/~tb13602/docs/burness_proceedings_4.pdf#page=13), in [*Simple groups, fixed point ratios and applications*](https://doi.org/10.4171/185-1/6). We allow additional presentations and impose simplicity and noncommutativity on the target. We do not infer simplicity from a dimension or a field size.
+* A [projective image](../Supplement/StandardSocles/Points.lean) is the permutation image on lines. Its kernel consists of scalar transformations in the acting group. For linear and unitary groups take the determinant-one subgroup first. In the symplectic row the prime on $\mathrm{PSp}$ is allowed **after** taking the projective image. For $H'\le S\le H$, restriction to $H'$ [preserves a central surjection](../Supplement/StandardSocles/Interval.lean) onto a nonabelian simple group. We do not identify $S$ with $H'$.
+* For an orthogonal group use the derived subgroup of the full isometry group of the quadratic form, or its projective image. This is the convention of [Hiss, Husen and Magaard, §2.1.1](https://arxiv.org/pdf/1211.6350#page=14), [Memoirs of the AMS 234 (2015), no. 1104](https://doi.org/10.1090/memo/1104). In odd dimension in characteristic two the [isomorphism of full groups](../Supplement/OddLift.lean) induces an isomorphism of the derived groups and then of their [central quotients](../Supplement/SimpleOrders/Models.lean). This is not an isomorphism of the two natural modules.
+
+These arguments verify that each listed presentation gives the matrix exclusion used by the search. The published base and outer order results, including the scope of their classifications, remain external. The search assumes no catalogue of parameter coincidences or extension of an action to all automorphisms.
 
 ## Reproduction
 
@@ -52,6 +59,16 @@ python3 order/check.py
 
 [Audit.lean](Audit.lean) checks the exact input fields, follows the actual driver and reader definitions, checks proof dependencies and collects the transitive axioms of every imported project declaration. The path checks distinguish references in proofs from references in definitions. [Kernel.lean](Kernel.lean) replays the search closure with the frozen kernel checker, starting from the external imports. The two checks must see the same project modules. Only compiler declarations named with the suffix `._unsafe_rec` may be skipped. This inventory overlaps the root build and must not be added to it.
 
+For a [focused replay](../README.md#replaying-one-theorem) of the action version after both builds, start from the repository root and run
+
+```sh
+(
+  cd .lake/order
+  QISO_FOCUS='OrderRoute.Conclusion QIso.Supplement.OrderBounds.from_actions' \
+    LEAN_PATH="$PWD/../checks" lake env lean -DwarningAsError=true ../../checks/FocusedReplay.lean
+)
+```
+
 Inspect the results in the separate environment with
 
 ```sh
@@ -64,6 +81,9 @@ import OrderRoute
 #check QIso.Supplement.OrderBounds.search
 #check QIso.Supplement.OrderBounds.finiteColors
 #check QIso.Supplement.OrderBounds.from_nonclassical
+#print QIso.Supplement.StandardSocles.MinimalBase
+#print QIso.Supplement.StandardSocles.OutsideOuter
+#check QIso.Supplement.OrderBounds.from_actions
 #print axioms QIso.Supplement.OrderBounds.finiteColors
 LEAN
 ```

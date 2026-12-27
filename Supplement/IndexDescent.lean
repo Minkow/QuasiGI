@@ -22,14 +22,14 @@ def Cheap (P : Type v) [Group P] (M : ℕ) :=
 def Progress (H : Subgroup P) (q d : ℕ) (size : Subgroup P → ℕ) : Prop :=
   ∀ K : Subgroup P, K.Normal → K ≤ H → q < Nat.card K →
     ∃ (D : Subgroup P) (a : ℕ), D.Normal ∧ D ≤ H ∧ 2 ≤ a ∧ a ≤ d ∧
-      a * size D ≤ size K ∧ Nat.card K ≤ q^(6*a) * Nat.card D
+      a * size D ≤ size K ∧ Nat.card K ≤ q^(2*a) * Nat.card D
 
 variable {H : Subgroup P} {size : Subgroup P → ℕ}
 
 theorem chain (positive : ∀ K ≤ H, 0 < size K)
     (step : Progress H q d size) (K : Subgroup P) (n : K.Normal) (sub : K ≤ H) :
     ∃ l : List ℕ, (∀ a ∈ l, 2 ≤ a ∧ a ≤ d) ∧ l.prod ≤ size K ∧
-      Nat.card K ≤ q^(6*l.sum+1) := by
+      Nat.card K ≤ q^(2*l.sum+1) := by
   generalize eq : size K = b
   induction b using Nat.strong_induction_on generalizing K with
   | h b ih =>
@@ -45,20 +45,20 @@ theorem chain (positive : ∀ K ≤ H, 0 < size K)
     rw [List.sum_cons,mul_add,add_assoc,pow_add]
     exact f.trans (Nat.mul_le_mul_left _ g)
 
-theorem large_step_required (hq : 2 ≤ q) (hd : 0 < d)
+theorem large_step_required (hq : 2 ≤ q) (hd : 7 ≤ d)
     (normal : H.Normal) (index : H.index ≤ q) (cap : size H ≤ d^2)
     (positive : ∀ K ≤ H, 0 < size K) (step : Progress H q d size)
-    (big : (q^d)^40 < Nat.card P) : False := by
+    (big : (q^d)^7 < Nat.card P) : False := by
   obtain ⟨l,ok,p,e⟩ := chain positive step H normal le_rfl
-  have b := total hd ok (p.trans cap)
+  have b := total (by omega : 0 < d) ok (p.trans cap)
   have c := Nat.mul_le_mul index e
   rw [index_mul_card,←pow_succ'] at c
   rw [←pow_mul] at big
   exact big.not_ge (c.trans (Nat.pow_le_pow_right (by omega) (by omega)))
 
-theorem discard (hq : 2 ≤ q) (hd : 0 < d) (index : H.index ≤ q)
-    (big : (q^d)^40 < Nat.card P) {D : Subgroup P} (small : Nat.card D ≤ q^d)
-    (cost : Nat.card H ≤ q^(24*d) * Nat.card D) : False := by
+theorem discard (hq : 2 ≤ q) (hd : 7 ≤ d) (index : H.index ≤ q)
+    (big : (q^d)^7 < Nat.card P) {D : Subgroup P} (small : Nat.card D ≤ q^d)
+    (cost : Nat.card H ≤ q^(6*d-1) * Nat.card D) : False := by
   have e := Nat.mul_le_mul index (cost.trans (Nat.mul_le_mul_left _ small))
   rw [index_mul_card,←pow_add,←pow_succ'] at e
   rw [←pow_mul] at big

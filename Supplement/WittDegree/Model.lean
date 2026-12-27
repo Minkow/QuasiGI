@@ -1,8 +1,8 @@
-import Supplement.WittDegree.Bounds
-import Supplement.LongCycle.Design
+import Supplement.PlaneAction.Bounds
+import Supplement.PlaneDesign.Order
 
 /-!
-# Explicit actions for the two large Witt designs
+# Explicit actions for the large Witt design and two derivatives
 
 The cardinality of the acting group can either be supplied
 or deduced by exhibiting the design. No automorphism group,
@@ -18,7 +18,8 @@ universe u v w
 variable {G : Type v} [Group G] {X : Type u} [MulAction G X]
 
 def Presented (G : Type v) (X : Type u) [Group G] [MulAction G X] : Prop :=
-  Action G X ∨
+  Action G X ∨ Plane G X ∨
+    (IsMultiplyPretransitive G X 3 ∧ ∃ S : Octads X 0, Preserves G S) ∨
     (IsMultiplyPretransitive G X 4 ∧ ∃ S : Octads X 1, Preserves G S) ∨
     (IsMultiplyPretransitive G X 5 ∧ ∃ S : Octads X 2, Preserves G S)
 
@@ -28,24 +29,29 @@ def Model (G : Type v) [Group G] : Prop :=
 variable [Finite G] [IsSimpleGroup G] (na : Diagonal.Nonabelian G)
 include na
 
-theorem Presented.action [Finite X] [FaithfulSMul G X] (v : Presented G X) : Action G X := by
-  rcases v with h|⟨t,S,d⟩|⟨t,S,d⟩
-  · exact h
-  · exact d.four t (even_action na)
-  exact d.five t (even_action na)
+theorem Presented.action [Finite X] [FaithfulSMul G X] (v : Presented G X) :
+    Action G X ∨ Plane G X := by
+  rcases v with h|h|⟨t,S,d⟩|⟨t,S,d⟩|⟨t,S,d⟩
+  · exact Or.inl h
+  · exact Or.inr h
+  · exact Or.inr (d.three t (even_action na))
+  · exact Or.inl (d.four t (even_action na))
+  exact Or.inl (d.five t (even_action na))
 
 theorem Model.pair (h : Model G) : ∃ x y : G, closure {x,y} = ⊤ := by
   obtain ⟨Y,_,_,_,v⟩ := h
-  obtain ⟨x,y,_,_,t⟩ := (v.action na).generating
-  exact ⟨x,y,t⟩
+  rcases v.action na with a|a
+  · obtain ⟨x,y,_,_,t⟩ := a.generating
+    exact ⟨x,y,t⟩
+  exact a.pair
 
 theorem Model.outer (h : Model G) : IsSolvable (Out G) := by
   obtain ⟨Y,_,_,_,v⟩ := h
-  exact (v.action na).outer
+  exact (v.action na).elim (fun a => a.outer) (fun a => a.outer)
 
 theorem Model.test (h : Model G) : Threshold.Test G := by
   obtain ⟨Y,_,_,_,v⟩ := h
-  exact (v.action na).test
+  exact (v.action na).elim (fun a => a.test) (fun a => a.test)
 
 theorem Model.component (v : Model G) (J : Subgroup (MulAut G)) (h : ContainsInner J)
     (B : Subgroup J) (miss : ¬ (Primitive.inside h).range ≤ B) :
@@ -53,6 +59,8 @@ theorem Model.component (v : Model G) (J : Subgroup (MulAut G)) (h : ContainsInn
   obtain ⟨Y,_,_,_,w⟩ := v
   haveI : FaithfulSMul J (J ⧸ B) :=
     ⟨fun {_ _} e => coset_faithful h miss (Equiv.ext e)⟩
-  exact (w.action na).component J h _
+  rcases w.action na with a|a
+  · exact a.component J h _
+  exact a.component na J h B miss
 
 end QIso.Supplement.Witt

@@ -259,11 +259,11 @@ example [Finite G] [IsSimpleGroup G] : Threshold.Test G := W.test T
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
-      SimplyLaced.Model T ∨ TwoLengths.Presented T := Iff.rfl
+      SimplyLaced.Model T ∨ TwoLengths.Presented T ∨ Octagon.Covered T := Iff.rfl
 example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
     ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (.inl m))))
 example {T : Type v} [Group T] (m : TwoLengths.Presented T) :
-    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (.inr m))))
+    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (.inl m)))))
 example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
     ∃ x y : T, Subgroup.closure {x,y} = ⊤ := m.pair
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (m : SimplyLaced.Model T) :
@@ -375,6 +375,24 @@ example [CharP F 2] {P : TwoLengths.Frame F F G} (T : TwoLengths.Data P)
 example [Algebra F K] {P : TwoLengths.Frame F K G} (T : TwoLengths.Data P)
     (d : Module.finrank F K = 2) (s : (TwoLengths.axes P).Twisted) :
     Fusion.Power G (Nat.card (MulAut G)) := T.twisted_power d s
+end
+section
+open Octagon
+variable {F G : Type v} [Field F] [CharP F 2] [Group G] {S : Suzuki.Twist F}
+  {P : Link S G} [Finite F] [Finite G]
+
+example (h : P.Ends) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := P.generators h
+example (h : P.Intervals) : Nat.card P.U = Nat.card F^12 := h.cardinal
+example (h : P.Intervals) : Nat.card G ≤ Nat.card F^28 := h.order
+example (h : P.Intervals) : Nat.card (MulAut G) ≤ Nat.card F^30 := h.automorphisms
+example (h : P.Intervals) : IsSolvable (Factors.Out G) := h.solvable
+example (h : P.Intervals) : Nonempty (IndependentShears.Family Bool F G) := h.two_rows
+example (h : P.Intervals) : Amplification.Model G (Nat.card F^3) := by
+  obtain ⟨d⟩ := h.two_rows
+  simpa using d.certificate
+example (h : Octagon.Covered G) : ExplicitModel G := h.explicit
+example (h : Octagon.Covered G) : Fusion.Power G (Nat.card (MulAut G)) := h.power
+example [IsSimpleGroup G] (h : Octagon.Covered G) : Threshold.Test G := h.test
 end
 section
 open PairedForms Multiplicative
@@ -574,7 +592,7 @@ example {K F G : Type v} [Field F] [Field K] [Algebra F K] [Finite K] [Finite F]
 example (p : PairInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
       ¬ ExplicitModel G → ¬ Hexagon.Pinned G → ¬ SimplyLaced.Pinned G →
-        ¬ MixedPair.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
+        ¬ MixedPair.Pinned G → ¬ Octagon.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤ := p G
 example {G : Type v} [Group G] [IsSimpleGroup G] (c : ClassicalFrom 0 G)
     (na : Diagonal.Nonabelian G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := c.generators na
@@ -2200,6 +2218,67 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.TwoLengths.Presented.power, `QIso.Supplement.TwoLengths.Presented.test])
   inspect `QIso.Supplement.SchreierInput.full true [`QIso.Supplement.TwoLengths.Presented.outer]
     (retired ++ [`QIso.Supplement.TwoLengths.Presented.power])
+  let eightPair := [
+    `QIso.Supplement.Octagon.Pinned.pair, `QIso.Supplement.Octagon.Link.generators,
+    `QIso.Supplement.Octagon.Link.recover_roots, `QIso.Supplement.Octagon.Link.extract,
+    `QIso.Supplement.Octagon.Link.both_sides]
+  let eightOpp := [
+    `QIso.Supplement.Octagon.Link.Intervals.align, `QIso.Supplement.Octagon.Link.Intervals.sylow,
+    `QIso.Supplement.Octagon.Link.Intervals.normalizer, `QIso.Supplement.Octagon.Link.Intervals.disjoint,
+    `QIso.Supplement.Octagon.Link.Intervals.primary, `QIso.Supplement.Octagon.Link.Intervals.cover,
+    `QIso.Supplement.Octagon.Link.Intervals.disjoint_end, `QIso.Supplement.Octagon.Link.Intervals.positive_end,
+    `QIso.Supplement.Octagon.Link.Intervals.recover, `QIso.Supplement.Octagon.Link.Intervals.invariant,
+    `QIso.Supplement.Octagon.Link.Intervals.faithful]
+  let eightOut := eightOpp ++ [
+    `QIso.Supplement.Octagon.Covered.outer, `QIso.Supplement.Octagon.Link.Intervals.solvable,
+    `QIso.Supplement.Octagon.Link.Intervals.metabelian]
+  let eightPrice := eightOpp ++ [
+    `QIso.Supplement.Octagon.Link.Intervals.automorphisms, `QIso.Supplement.Octagon.Link.Intervals.both_count,
+    `QIso.Supplement.Octagon.Link.Intervals.linear_count, `QIso.Supplement.Octagon.Link.Intervals.torus_index,
+    `QIso.Supplement.Octagon.Link.Intervals.cardinal]
+  let eightTest := eightPrice ++ [
+    `QIso.Supplement.Octagon.Covered.test, `QIso.Supplement.Suzuki.degree]
+  let eightDegree := [
+    `QIso.Supplement.Octagon.Link.Intervals.two_rows, `QIso.Supplement.Octagon.Link.Intervals.quiet_rows,
+    `QIso.Supplement.Octagon.Link.Intervals.active_rows, `QIso.Supplement.Octagon.Link.Intervals.forces,
+    `QIso.Supplement.Octagon.Link.Intervals.detects, `QIso.Supplement.Octagon.Link.Intervals.long_pair,
+    `QIso.Supplement.Octagon.Link.Intervals.first_pair, `QIso.Supplement.Octagon.Link.Intervals.final_two,
+    `QIso.Supplement.Octagon.Link.Intervals.upper_comm, `QIso.Supplement.Octagon.Link.Intervals.far_comm,
+    `QIso.Supplement.Octagon.Link.Intervals.wing_pair, `QIso.Supplement.Octagon.Link.Intervals.alternate,
+    `QIso.Supplement.Octagon.Link.Intervals.remove_second, `QIso.Supplement.Octagon.Link.Intervals.remove_first,
+    `QIso.Supplement.Octagon.Link.Intervals.discard, `QIso.Supplement.Octagon.Link.Intervals.doubled,
+    `QIso.Supplement.Octagon.Link.Intervals.apart, `QIso.Supplement.Octagon.Link.Intervals.inside,
+    `QIso.Supplement.Octagon.Link.Intervals.near,
+    `QIso.Supplement.Octagon.Rows.double, `QIso.Supplement.Octagon.Link.long_weights,
+    `QIso.Supplement.Octagon.Link.short_weights, `QIso.Supplement.Octagon.Link.Arc.fixed,
+    `QIso.Supplement.Octagon.Link.characters, `QIso.Supplement.Octagon.Weights.atA,
+    `QIso.Supplement.Octagon.Weights.atB, `QIso.Supplement.Octagon.eliminate,
+    `QIso.Supplement.Octagon.erase_map, `QIso.Supplement.Suzuki.wt_not_add,
+    `QIso.Supplement.IndependentShears.Family.certificate, `QIso.Supplement.IndependentShears.Family.growth]
+  let eightPower := eightPrice ++ eightDegree ++ [
+    `QIso.Supplement.Octagon.Covered.power, `QIso.Supplement.Octagon.Link.Intervals.power,
+    `QIso.Supplement.Fusion.power_of_labels]
+  let noEightShortcut := legacy ++ external ++ [
+    `QIso.Supplement.ExplicitModel, `QIso.Supplement.TwoLengths.Presented,
+    `QIso.Supplement.SimplyLaced.Model, `QIso.Supplement.Hexagon.RootModel]
+  inspect `QIso.Supplement.Octagon.Covered true [
+    `QIso.Supplement.Octagon.Link.Intervals, `QIso.Supplement.Octagon.Link.Arc,
+    `QIso.Supplement.Octagon.Link.Ends, `QIso.Supplement.Octagon.Wing,
+    `QIso.Supplement.Octagon.Link]
+    (noEightShortcut ++ [`QIso.Supplement.Fusion.Power, `QIso.Supplement.Threshold.Test,
+      `QIso.Supplement.IndependentShears.Family, `QIso.Supplement.Amplification.Model])
+  inspect `QIso.Supplement.Octagon.Pinned.pair true eightPair (noEightShortcut ++ [
+    `QIso.Supplement.Octagon.Link.Intervals, `QIso.Supplement.Octagon.Link.Arc])
+  inspect `QIso.Supplement.Octagon.Covered.outer true eightOut
+    (noEightShortcut ++ [`QIso.Supplement.Octagon.Link.Intervals.two_rows])
+  inspect `QIso.Supplement.Octagon.Covered.test true eightTest
+    (noEightShortcut ++ [`QIso.Supplement.Octagon.Link.Intervals.two_rows])
+  inspect `QIso.Supplement.Octagon.Covered.power true eightPower
+    (noEightShortcut ++ [`QIso.Supplement.Octagon.Covered.test])
+  inspect `QIso.Supplement.PairInput.full true eightPair retired
+  inspect `QIso.Supplement.SchreierInput.full true eightOut retired
+  inspect `QIso.Supplement.OrderInput.components true eightPower retired
+  inspect `QIso.Supplement.Threshold.choice true eightTest retired
   let supportSize := [
     `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
     `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
@@ -2389,7 +2468,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
+  let reduced := eightPair ++ eightOut ++ eightTest ++ eightPower ++ rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
     `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ twoGen ++ mixedPath ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
@@ -2503,7 +2582,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2595,6 +2674,13 @@ run_cmd do
 #print axioms QIso.Supplement.TwoLengths.Data.even_power
 #print axioms QIso.Supplement.TwoLengths.Data.twisted_power
 #print axioms QIso.Supplement.TwoLengths.Data.odd_power
+#print axioms QIso.Supplement.Octagon.Pinned.pair
+#print axioms QIso.Supplement.Octagon.Covered.outer
+#print axioms QIso.Supplement.Octagon.Covered.test
+#print axioms QIso.Supplement.Octagon.Covered.power
+#print axioms QIso.Supplement.Octagon.Link.Intervals.long_pair
+#print axioms QIso.Supplement.Octagon.Link.Intervals.two_rows
+#print axioms QIso.Supplement.IndependentShears.Family.certificate
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

@@ -1,5 +1,6 @@
 import Supplement.Threshold.Input
 import Supplement.RootCone.Conclusion
+import Supplement.OctagonOuter.Test
 import Supplement.Suzuki.Cost
 import Supplement.Ree.Cost
 import Supplement.Normalizer.Index
@@ -61,11 +62,15 @@ theorem choice (input : AutOrderInput.{v} p) (q : Quasi G) (faith : Function.Inj
     right
     have c : ClassicalFrom 0 (G ⧸ center G) := by
       by_contra r
-      have no : ¬ ExplicitModel (G ⧸ center G) :=
-        fun k => k.elim r (fun l => l.elim (fun s => fail s.test)
-          (fun m => m.elim (fun t => fail t.test)
-            (fun w => w.elim (fun z => fail z.covered.test)
-              (fun e => e.elim (fun b => fail b.test) (fun j => fail j.test)))))
+      have no : ¬ ExplicitModel (G ⧸ center G) := by
+        rintro (c|s|t|z|b|j|o)
+        · exact r c
+        · exact fail s.test
+        · exact fail t.test
+        · exact fail z.covered.test
+        · exact fail b.test
+        · exact fail j.test
+        exact fail o.test
       exact strict.not_ge (input G D V ρ q faith lin d dim (fun n h => a ⟨n,h⟩) no fail)
     exact (c.split (PrimeBridge.nonabelian q)).imp_right (fun h => h.resolve_right fail)
   have b := Index.aut_pair (known_pair known)

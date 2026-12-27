@@ -38,14 +38,14 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The proof of the primitive law uses only the fourth input. The [standalone primitive law](Supplement/Threshold/Primitive.lean) also follows from one test on abstract simple groups. **The projective law is proved independently of all four.**
 
-The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates) and [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
+The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates), [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths) and [eight-root presentations](#eight-roots-with-a-suzuki-panel). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
 
 For the permutation estimate the acting group must also have order above $2^{26}$. For the fourth input, write $\mu(T)$ for the least index of a proper subgroup and put $h(t)=\max(2^{40},\mu(T),\operatorname{ord}(t))$. The [additional test](Supplement/Threshold/Tests.lean) excludes any $T$ for which $|\operatorname{Aut}(T)|\le h(t)^{40}$ for some $t\in T$. Given the second input, $|T|\le h(t)^{20}$ suffices. These exclusions are invariant under abstract isomorphisms.
 
 | Parameter | Remaining hypothesis |
 | --- | --- |
 | [Permutation](Supplement/Index/Residual.lean) | The order estimate below for a faithful primitive coset action of an almost simple group with socle $T$ |
-| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork) and [two-length path](#two-generators-along-a-path-with-two-root-lengths) presentations |
+| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork), [two-length path](#two-generators-along-a-path-with-two-root-lengths) and [linear–Suzuki](#eight-roots-with-a-suzuki-panel) presentations |
 | [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root](#the-stabilizer-of-opposite-chambers) and [arbitrary-rank chamber](#a-chamber-criterion-in-arbitrary-rank) presentations |
 | [Automorphism order](Supplement/Threshold/Input.lean) | $\lvert\operatorname{Aut}(T)\rvert\,(\lvert D\rvert-1)\le \lvert V\rvert^{40}$ for a faithful dense $D$-linear action of a quasisimple group $G$ with $G/Z(G)=T$ and $\dim_D V\ge40$ |
 
@@ -454,6 +454,22 @@ The [split and cubic presentations](Supplement/RootSimple/Conclusion.lean) give 
 
 Otherwise, in the quotient a [negative simple root](Supplement/RootSimple/Outside.lean) maps into the image of $U$. So does its reflection. In [odd characteristic](Supplement/RootSimple/Odd.lean) its fourth power is one and its image is trivial. The reflection identifies opposite scalings on the other root and kills that root, then both. In [characteristic two](Supplement/RootSimple/Collapse.lean) the product of opposite unit elements has cube one. The reflection has the image of its positive unit element. Comparing the two conjugations on the long roots kills $B$. Then $C$ coincides with $A$ in the quotient and commutes with $D$. The short reflection centralizes the short root image while [inverting its character](Supplement/RootSimple/Equal.lean). Since the short field has more than two elements, the short root image is trivial too.
 
+### Eight roots with a Suzuki panel
+
+[The model](Supplement/OvoidPanel/Link.lean) uses a field of order $q>2$ in characteristic two with an automorphism $\sigma$ satisfying $\sigma^2(x)=x^2$. Put $\rho(x)=x\sigma(x)$. One panel is an embedded $\mathrm{SL}_2$ and the other an embedded Suzuki group. The linear diagonal at $a$ scales the leading Suzuki parameter by $a^{-1}$, and the Suzuki diagonal at $b$ scales the linear parameter by $(b\sigma^{-1}(b))^{-1}$. Opposite parameters have reciprocal weights. For a comparison with $^2F_4$ notation, see [Himstedt and Huang, Tables 1–3](https://mediatum.ub.tum.de/doc/1315608/1315608.pdf#page=3), where the field size is written $q^2$. The result here concerns the stated embeddings and relations. It does not identify a group from its family name or address the field of order two.
+
+Write $s,t$ for the two reflections. [Two generators](Supplement/OvoidPanel/Pair.lean) require only that the four signed groups generate and that $(st)^4$ sends each positive endpoint to its negative. One generator combines a torus element centralizing the Suzuki group with a Suzuki translation. Its fourth power generates that torus. The other generator is a linear translation times $st$. [Conjugation](Supplement/OvoidPanel/Extract.lean) extracts a nonzero linear entry. Its orbit fills the linear subgroup. Now $st$ is available, giving the other scalings and both signs.
+
+[The additional hypotheses](Supplement/EightRoots/Arc.lean) are $(st)^8=1$ and the commutator inclusions from each end into the intervening groups. The eight positive groups in order from the linear end are $A_0,B_1,A_2,B_3,A_4,B_5,A_6,B_7$. Write $C_i$ for the line of squares in $B_i$. The positive subgroup has [order](Supplement/EightRoots/Opposition.lean) $q^{12}$. There are at most eighteen words in the [cover](Supplement/EightRoots/Cover.lean), so the torus index is at most $18q^{24}\le q^{26}$. After aligning two opposite Sylow groups, the [two endpoint sizes](Supplement/OctagonOuter/Recognize.lean) distinguish the panels. Restriction to the Suzuki panel has [metabelian kernel](Supplement/OctagonOuter/Conclusion.lean). The image and kernel each have order at most $q^2$. This proves solvability of the outer group and the [automorphism bound](Supplement/OctagonOuter/Price.lean) $q^{30}$. The Suzuki subgroup alone supplies enough degree for the automorphism test.
+
+The permutation estimate needs more. Here is how the [two independent shears](Supplement/OctagonPairs/Cases.lean) giving degree $q^3$ arise without specifying any structure coefficients.
+
+* [Projection](Supplement/RootProjection/Eliminate.lean) to the first coordinate of an interval makes the commutator additive in its right argument. If a torus fixing the left argument scales the right argument by $\rho(b)$ and the projected value by a field automorphism applied to $b$, that value vanishes. Otherwise $\rho$ would be additive. Only the intervening subgroup must be normalized.
+* This gives $[B_1,A_4]\le C_3$ and $[A_0,C_5]\le C_3$. For the [second inclusion](Supplement/OctagonCenters/Last.lean), first square in $B_5$ to reduce the leading term to $C_1$. The three projections to $C_1,A_2,A_4$ use the identity, $\sigma$ and $\sigma^2$ respectively. The last projection reverses the order of the commuting factors. The [linear reflection](Supplement/OctagonCenters/Detection.lean) forces the pairing on $A_0,C_5$ to be nonzero.
+* If $C_1,C_5$ commute, use them as rows. Otherwise $[B_1,C_5]\subseteq C_3 A_4$ supplies an [element of $A_4$](Supplement/OctagonPairs/Split.lean) moved by $B_1$ and fixed by $A_2$. Its torus translates show that $A_2,A_4$ commute, so use those rows. In each case a [torus orbit](Supplement/OctagonPairs/Weights.lean) normalizes one nonzero pairing to field multiplication. The right reflection interchanges the rows and [fixes $C_3$ pointwise](Supplement/OctagonWeights/Reflection.lean), giving the second pairing.
+
+Thus $d=q^3\ge 2^9$ and $|\operatorname{Aut}(G)|\le d^{10}$. The [last comparison](Supplement/OctagonPairs/Conclusion.lean) uses the direct automorphism bound, independently of the generating pair.
+
 ### A chamber criterion in arbitrary rank
 
 For a finite $G$, [Panels.Covered](Supplement/Panels/Covered.lean) implies both solvability of $\operatorname{Out}(G)$ and $|\operatorname{Aut}(G)|\le |G|^2$. Neither conclusion assumes simplicity or two-generation. The presentation requires the following data.
@@ -663,6 +679,13 @@ import Supplement
 #check QIso.Supplement.Amplification.Model.degree
 #check QIso.Supplement.Shears.Direction.paired
 #check QIso.Supplement.QuadraticLabels.Frame.degree
+#check QIso.Supplement.Octagon.Pinned.pair
+#check QIso.Supplement.Octagon.Covered.outer
+#check QIso.Supplement.Octagon.Covered.test
+#check QIso.Supplement.Octagon.Covered.power
+#check QIso.Supplement.Octagon.Link.Intervals.long_pair
+#check QIso.Supplement.Octagon.Link.Intervals.two_rows
+#check QIso.Supplement.IndependentShears.Family.certificate
 #check QIso.Supplement.Panels.Chambers.Sizes.count
 #check QIso.Supplement.Panels.Chambers.Sizes.odd
 #check QIso.Supplement.Panels.Chambers.Sizes.even
@@ -725,6 +748,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* For `Octagon.Covered` the generation argument must work without intervals. The outer group and automorphism test must avoid the two-row argument. The permutation bound must pass through both choices of rows and the projection proof.
 * For `TwoLengths.Presented` the verifier traces the four reductions separately. It excludes the degree estimates and the parameter array from the presentation. The automorphism test uses the long pairs alone. The permutation estimate must reach the short strings, the norm polarization and the characteristic-two conjugations.
 * It checks the classification calls, the low-dimensional generating lists and the stabilizer estimates. It traces the six search results, colored searches, metered readers, array entry points and rank construction. For the stored labels it excludes calls to the abstract comparison and reconstruction of the vector.
 * The readers must reach the instrumented program without using the final answer and record generators. Metered readers must also avoid computing the full traversal to obtain a charge. These checks inspect static references and stop at theorems when checking the definitions.

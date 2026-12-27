@@ -16,6 +16,7 @@ import Supplement.Panels.Covered
 import Supplement.Bruhat.Model
 import Supplement.MixedPair.Conclusion
 import Supplement.TwoLengths.Model
+import Supplement.OctagonOuter.Conclusion
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -75,15 +76,18 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 Membership only requires a presentation, not a result about its automorphisms. -/
 def ExplicitModel (G : Type v) [Group G] : Prop :=
   ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G ∨
-    SimplyLaced.Model G ∨ TwoLengths.Presented G
+    SimplyLaced.Model G ∨ TwoLengths.Presented G ∨ Octagon.Covered G
 
 theorem TwoLengths.Presented.explicit {G : Type v} [Group G] (h : TwoLengths.Presented G) :
-    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
+    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+
+theorem Octagon.Covered.explicit {G : Type v} [Group G] (h : Octagon.Covered G) :
+    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G →
-      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G →
+      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G → ¬ Octagon.Pinned G →
         ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
@@ -176,27 +180,25 @@ theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
   · exact f.pair
   by_cases m : MixedPair.Pinned G
   · exact m.pair
-  exact a G na alt c h f m
+  by_cases o : Octagon.Pinned G
+  · exact o.pair
+  exact a G na alt c h f m o
 
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases c : ClassicalFrom 0 G
-  · exact c.generators na
-  by_cases s : Suzuki.Image G
-  · exact s.pair
-  by_cases r : Ree.Image G
-  · exact r.pair
-  by_cases z : Hexagon.RootModel G
-  · exact z.covered.pinned.pair
-  by_cases b : SimplyLaced.Model G
-  · exact b.pair
-  by_cases p : TwoLengths.Presented G
-  · exact p.pair
-  exact a.residual G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun t => t.elim z (fun u => u.elim b p)))))
+  by_cases k : ExplicitModel G
+  · rcases k with c|s|r|z|b|p|o
+    · exact c.generators na
+    · exact s.pair
+    · exact r.pair
+    · exact z.covered.pinned.pair
+    · exact b.pair
+    · exact p.pair
+    exact o.pinned.pair
+  exact a.residual G na (fun n w => h ⟨n,w⟩) k
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -212,26 +214,23 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   by_cases h : ∃ n, Factors.Alternating G n
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
-  by_cases c : ClassicalFrom 0 G
-  · exact c.outer na
-  by_cases s : Suzuki.Image G
-  · exact s.outer
-  by_cases r : Ree.Image G
-  · exact r.outer
-  by_cases b : SimplyLaced.Model G
-  · exact b.outer
-  by_cases p : TwoLengths.Presented G
-  · exact p.outer
+  by_cases k : ExplicitModel G
+  · rcases k with c|s|r|d|b|p|o
+    · exact c.outer na
+    · exact s.outer
+    · exact r.outer
+    · exact d.covered.solvable
+    · exact b.outer
+    · exact p.outer
+    exact o.outer
   by_cases y : Hexagon.Covered G
   · exact y.solvable
   by_cases z : Panels.Covered G
   · exact z.solvable
-  exact a G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r
-      (fun t => t.elim (fun d => y d.covered) (fun u => u.elim b p))))) y z
+  exact a G na (fun n w => h ⟨n,w⟩) k y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na

@@ -452,6 +452,29 @@ example [Nontrivial W] (a : A.Extends ρ α) (b : B.Extends (additive T.subtype)
   homothetic_descent a b d r p q h
 end
 section
+open Witt MulAction
+open scoped Pointwise
+variable {G : Type v} [Group G] [Finite G] {X : Type w} [Finite X]
+  [MulAction G X] [FaithfulSMul G X]
+example {S : Little X 0} (d : PreservesLittle G S) (v : EvenAction G X)
+    (t : IsMultiplyPretransitive G X 4) : Eleven G X := d.eleven v t
+example {S : Little X 1} (d : PreservesLittle G S) (v : EvenAction G X)
+    (t : IsMultiplyPretransitive G X 5) : Twelve G X := d.twelve v t
+example (D : Eleven G X) : ∃ a : G, orderOf a = 8 := D.eight D.signed
+example (D : Eleven G X) {x y : G} (a : orderOf x = 11) (b : orderOf y = 8) :
+    Subgroup.closure {x,y} = ⊤ := D.generate a b
+example (D : Eleven G X) : Nat.card (MulAut G) ∣ 2 * Nat.card G := D.aut_dvd
+example (D : Eleven G X) : IsSolvable (Factors.Out G) := D.outer
+example (D : Twelve G X) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := D.pair
+example (D : Twelve G X) (P : Sylow 11 G) {z : X}
+    (h : P.toSubgroup.normalizer ≤ stabilizer G z) :
+    Nat.card (orbit (stabilizer (MulAut G) P) (stabilizer G z)) ≤ 2 := D.two h
+example (D : Twelve G X) : Nat.card (MulAut G) ∣ 4 * Nat.card G := D.aut_dvd
+example (D : Twelve G X) : Nat.card (Factors.Out G) ∣ 4 := D.out_dvd
+example (D : Twelve G X) : IsSolvable (Factors.Out G) := D.outer
+example [Nontrivial G] (D : Twelve G X) : Threshold.Test G := D.test
+end
+section
 open PairedForms Multiplicative
 variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
     {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
@@ -792,6 +815,40 @@ private def references (items : Std.HashMap Name ConstantInfo)
 
 namespace WittPaths
 
+private def smallDesigns : List Name := [
+  `QIso.Supplement.Witt.Model.actions, `QIso.Supplement.Witt.LittlePresented.action,
+  `QIso.Supplement.Witt.PreservesLittle.eleven, `QIso.Supplement.Witt.PreservesLittle.twelve,
+  `QIso.Supplement.Witt.PreservesLittle.order, `QIso.Supplement.Witt.no_extra,
+  `QIso.Supplement.Witt.PreservesLittle.multiplier, `QIso.Supplement.Witt.PreservesLittle.kernel,
+  `QIso.Supplement.Witt.PreservesLittle.free, `QIso.Supplement.Witt.PreservesLittle.partners,
+  `QIso.Supplement.Witt.Little.complete, `QIso.Supplement.Witt.Little.new_point,
+  `QIso.Supplement.Witt.Little.last_fixed, `QIso.Supplement.Witt.EvenAction.moves,
+  `QIso.Supplement.Witt.Signed.even, `QIso.Supplement.Witt.long_normalizer]
+
+private def smallPair : List Name := [
+  `QIso.Supplement.Witt.Eleven.pair, `QIso.Supplement.Witt.Eleven.generate,
+  `QIso.Supplement.Witt.Eleven.order_eight_full, `QIso.Supplement.Witt.retain_eleven,
+  `QIso.Supplement.Witt.no_binary, `QIso.Supplement.Witt.singleton_at,
+  `QIso.Supplement.Witt.Eleven.signed, `QIso.Supplement.Witt.Eleven.eight,
+  `QIso.Supplement.Witt.Eleven.transposition, `QIso.Supplement.Witt.Eleven.few_involutions,
+  `QIso.Supplement.Witt.Eleven.flip_squared, `QIso.Supplement.Witt.sign_four,
+  `QIso.Supplement.Witt.square_bound, `QIso.Supplement.Witt.coset_inverts,
+  `QIso.Supplement.Witt.Twelve.pair, `QIso.Supplement.Witt.Twelve.moves,
+  `QIso.Supplement.Witt.Twelve.full, `QIso.Supplement.Witt.Twelve.derived,
+  `QIso.Supplement.Witt.faithful_remainder]
+
+private def smallAut : List Name := [
+  `QIso.Supplement.Witt.Eleven.aut_dvd, `QIso.Supplement.Witt.Eleven.recognized,
+  `QIso.Supplement.Witt.no_stabilizer_index, `QIso.Supplement.Witt.Twelve.aut_dvd,
+  `QIso.Supplement.Witt.Twelve.normalizer, `QIso.Supplement.Witt.Twelve.two,
+  `QIso.Supplement.Witt.Twelve.determined, `QIso.Supplement.Witt.Twelve.same_record,
+  `QIso.Supplement.Witt.shared, `QIso.Supplement.Witt.Twelve.five_fixed,
+  `QIso.Supplement.Witt.Eleven.determined, `QIso.Supplement.Witt.Eleven.doubles,
+  `QIso.Supplement.Witt.Eleven.centralizer, `QIso.Supplement.Witt.Eleven.five_normalizer,
+  `QIso.Supplement.Witt.Eleven.commutes, `QIso.Supplement.Witt.Eleven.square_full,
+  `QIso.Supplement.Witt.square_multiple, `QIso.Supplement.Witt.square_normalizes,
+  `QIso.Supplement.Witt.as_sylow, `QIso.Supplement.Witt.Origin.normalizes,
+  `QIso.Supplement.Witt.Origin.intertwine, `QIso.Supplement.Witt.Origin.injective]
 private def plane : List Name := [
   `QIso.Supplement.Witt.Preserves.three, `QIso.Supplement.Witt.multiplier_two,
   `QIso.Supplement.Witt.exclude_small, `QIso.Supplement.Witt.design_once,
@@ -802,7 +859,7 @@ private def plane : List Name := [
   `QIso.Supplement.Witt.no_centralizer, `QIso.Supplement.Witt.fixed_of_triples,
   `QIso.Supplement.Witt.unchanged]
 
-private def designs : List Name := plane ++ [
+private def designs : List Name := smallDesigns ++ plane ++ [
   `QIso.Supplement.Witt.Presented.action, `QIso.Supplement.Witt.Preserves.five,
   `QIso.Supplement.Witt.Preserves.four, `QIso.Supplement.Witt.Preserves.multiplier,
   `QIso.Supplement.Witt.Preserves.multiple, `QIso.Supplement.Witt.price,
@@ -822,7 +879,7 @@ private def transitiveWitt : List Name := [
   `QIso.Supplement.Witt.Action.fixed_small, `QIso.Supplement.Witt.small_index,
   `QIso.Supplement.Witt.noncentral, `QIso.Supplement.Witt.index_ratio]
 
-private def wittPair : List Name := designs ++ transitiveWitt ++ [
+private def wittPair : List Name := smallPair ++ designs ++ transitiveWitt ++ [
   `QIso.Supplement.Witt.Model.pair, `QIso.Supplement.Witt.Action.generating,
   `QIso.Supplement.Witt.Action.moving_seven, `QIso.Supplement.Witt.Action.proper,
   `QIso.Supplement.Witt.lonely, `QIso.Supplement.Witt.long_orbit,
@@ -831,7 +888,7 @@ private def wittPair : List Name := designs ++ transitiveWitt ++ [
   `QIso.Supplement.Witt.Plane.n11, `QIso.Supplement.Witt.matched_normalizer,
   `QIso.Supplement.Witt.inherited]
 
-private def wittAut : List Name := designs ++ transitiveWitt ++ [
+private def wittAut : List Name := smallAut ++ designs ++ transitiveWitt ++ [
   `QIso.Supplement.Witt.Action.automorphisms, `QIso.Supplement.Witt.Action.recognized,
   `QIso.Supplement.Witt.Action.smaller, `QIso.Supplement.Witt.orbit_mod,
   `QIso.Supplement.Witt.Recognized.intertwine, `QIso.Supplement.Witt.Recognized.injective,
@@ -842,21 +899,64 @@ private def wittAut : List Name := designs ++ transitiveWitt ++ [
   `QIso.Supplement.Witt.Recognized.divisor]
 
 private def wittOut : List Name := wittAut ++ [
+  `QIso.Supplement.Witt.Eleven.outer, `QIso.Supplement.Witt.Twelve.outer,
+  `QIso.Supplement.Witt.Twelve.out_dvd, `QIso.Supplement.Witt.Twelve.conjugation,
+  `QIso.Supplement.Witt.soluble_at_four, `QIso.Supplement.Witt.out_from_inner,
   `QIso.Supplement.Witt.Model.outer, `QIso.Supplement.Witt.Recognized.soluble,
   `QIso.Supplement.Witt.Recognized.outer_card,
   `QIso.Supplement.Witt.Plane.outer]
 
 private def wittTest : List Name := wittAut ++ [
+  `QIso.Supplement.Witt.Eleven.test, `QIso.Supplement.Witt.Twelve.test,
+  `QIso.Supplement.Witt.Eleven.automorphisms, `QIso.Supplement.Witt.Twelve.automorphisms,
+  `QIso.Supplement.Witt.small_test,
   `QIso.Supplement.Witt.Model.test, `QIso.Supplement.Witt.Action.test,
   `QIso.Supplement.Witt.Plane.test, `QIso.Supplement.Witt.Plane.automorphisms]
 
 private def wittCost : List Name := wittAut ++ [
+  `QIso.Supplement.Witt.Eleven.component, `QIso.Supplement.Witt.Twelve.component,
+  `QIso.Supplement.Witt.Eleven.automorphisms, `QIso.Supplement.Witt.Twelve.automorphisms,
+  `QIso.Supplement.Witt.small_component,
   `QIso.Supplement.Witt.Model.component, `QIso.Supplement.Witt.Action.component,
   `QIso.Supplement.Witt.cost, `QIso.Supplement.Witt.gap,
   `QIso.Supplement.Witt.fixed_divides, `QIso.Supplement.Witt.fixed_index,
   `QIso.Supplement.Primitive.coset_faithful,
   `QIso.Supplement.Witt.Plane.component, `QIso.Supplement.Witt.Plane.automorphisms,
   `QIso.Supplement.Index.small_action]
+
+private def check (inspect : Name → Bool → List Name → List Name → CommandElabM Unit)
+    (legacy external retired : List Name) : CommandElabM Unit := do
+  let noWittShortcut := legacy ++ external ++ [
+    `QIso.Supplement.ExplicitModel, `QIso.Supplement.Octagon.Covered,
+    `QIso.Supplement.TwoLengths.Presented, `QIso.Supplement.Fusion.Power]
+  inspect `QIso.Supplement.Witt.Model true [
+    `QIso.Supplement.Witt.Presented, `QIso.Supplement.Witt.Action,
+    `QIso.Supplement.Witt.Plane,
+    `QIso.Supplement.Witt.Preserves, `QIso.Supplement.Witt.Octads,
+    `QIso.Supplement.Witt.LittlePresented, `QIso.Supplement.Witt.Eleven,
+    `QIso.Supplement.Witt.Twelve, `QIso.Supplement.Witt.PreservesLittle,
+    `QIso.Supplement.Witt.Little]
+    (noWittShortcut ++ [`QIso.Supplement.Threshold.Test, `QIso.Supplement.Witt.Recognized])
+  inspect `QIso.Supplement.Witt.Model.pair true WittPaths.wittPair (noWittShortcut ++ [
+    `QIso.Supplement.Witt.Action.recognized, `QIso.Supplement.Witt.Plane.recognized,
+    `QIso.Supplement.Witt.Eleven.recognized, `QIso.Supplement.Witt.Twelve.two,
+    `QIso.Supplement.Witt.Eleven.doubles, `QIso.Supplement.Witt.Origin.normalizes])
+  inspect `QIso.Supplement.Witt.Twelve.pair true [
+    `QIso.Supplement.Witt.Eleven.order_eight_full, `QIso.Supplement.Witt.Eleven.eight,
+    `QIso.Supplement.Witt.Eleven.signed, `QIso.Supplement.Witt.Twelve.moves]
+    (noWittShortcut ++ [`QIso.Supplement.Witt.Eleven.recognized, `QIso.Supplement.Witt.Twelve.two])
+  inspect `QIso.Supplement.Witt.Twelve.two true [
+    `QIso.Supplement.Witt.Eleven.square_full, `QIso.Supplement.Witt.Eleven.centralizer,
+    `QIso.Supplement.Witt.Twelve.same_record]
+    (noWittShortcut ++ [`QIso.Supplement.Witt.Twelve.pair, `QIso.Supplement.Witt.Eleven.recognized,
+      `QIso.Supplement.Witt.Eleven.eight])
+  inspect `QIso.Supplement.Witt.Model.outer true WittPaths.wittOut noWittShortcut
+  inspect `QIso.Supplement.Witt.Model.test true WittPaths.wittTest noWittShortcut
+  inspect `QIso.Supplement.Witt.Model.component true WittPaths.wittCost noWittShortcut
+  inspect `QIso.Supplement.PairInput.full true WittPaths.wittPair retired
+  inspect `QIso.Supplement.SchreierInput.full true WittPaths.wittOut retired
+  inspect `QIso.Supplement.OrderInput.components true WittPaths.wittCost retired
+  inspect `QIso.Supplement.Threshold.choice true WittPaths.wittTest retired
 
 end WittPaths
 
@@ -2418,23 +2518,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.SchreierInput.full true eightOut retired
   inspect `QIso.Supplement.OrderInput.components true eightPower retired
   inspect `QIso.Supplement.Threshold.choice true eightTest retired
-  let noWittShortcut := legacy ++ external ++ [
-    `QIso.Supplement.ExplicitModel, `QIso.Supplement.Octagon.Covered,
-    `QIso.Supplement.TwoLengths.Presented, `QIso.Supplement.Fusion.Power]
-  inspect `QIso.Supplement.Witt.Model true [
-    `QIso.Supplement.Witt.Presented, `QIso.Supplement.Witt.Action,
-    `QIso.Supplement.Witt.Plane,
-    `QIso.Supplement.Witt.Preserves, `QIso.Supplement.Witt.Octads]
-    (noWittShortcut ++ [`QIso.Supplement.Threshold.Test, `QIso.Supplement.Witt.Recognized])
-  inspect `QIso.Supplement.Witt.Model.pair true WittPaths.wittPair (noWittShortcut ++ [
-    `QIso.Supplement.Witt.Action.recognized, `QIso.Supplement.Witt.Plane.recognized])
-  inspect `QIso.Supplement.Witt.Model.outer true WittPaths.wittOut noWittShortcut
-  inspect `QIso.Supplement.Witt.Model.test true WittPaths.wittTest noWittShortcut
-  inspect `QIso.Supplement.Witt.Model.component true WittPaths.wittCost noWittShortcut
-  inspect `QIso.Supplement.PairInput.full true WittPaths.wittPair retired
-  inspect `QIso.Supplement.SchreierInput.full true WittPaths.wittOut retired
-  inspect `QIso.Supplement.OrderInput.components true WittPaths.wittCost retired
-  inspect `QIso.Supplement.Threshold.choice true WittPaths.wittTest retired
+  WittPaths.check inspect legacy external retired
   let supportSize := [
     `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
     `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
@@ -2738,7 +2822,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS scalar descent by a common homothety, three Witt designs, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2857,6 +2941,18 @@ run_cmd do
 #print axioms QIso.Supplement.RankOneOperators.contains
 #print axioms QIso.Supplement.ScalarChart.same_scalars
 #print axioms QIso.Supplement.homothetic_descent
+#print axioms QIso.Supplement.Witt.PreservesLittle.eleven
+#print axioms QIso.Supplement.Witt.PreservesLittle.twelve
+#print axioms QIso.Supplement.Witt.Eleven.eight
+#print axioms QIso.Supplement.Witt.Eleven.pair
+#print axioms QIso.Supplement.Witt.Eleven.generate
+#print axioms QIso.Supplement.Witt.Eleven.recognized
+#print axioms QIso.Supplement.Witt.Eleven.aut_dvd
+#print axioms QIso.Supplement.Witt.Twelve.pair
+#print axioms QIso.Supplement.Witt.Twelve.two
+#print axioms QIso.Supplement.Witt.Twelve.aut_dvd
+#print axioms QIso.Supplement.Witt.Twelve.out_dvd
+#print axioms QIso.Supplement.Witt.Twelve.component
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

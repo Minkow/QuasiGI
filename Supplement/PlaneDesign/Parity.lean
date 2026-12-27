@@ -23,7 +23,7 @@ theorem fixes_singleton (u : Nat.card (Fix H X) ≤ 1) (n : a ∈ H.normalizer) 
   exact fun _ k => (Set.ncard_le_one (Set.toFinite _)).mp u _ (keeps k n) _ k
 
 theorem no_centralizer [Finite G] [FaithfulSMul G X] (v : EvenAction G X)
-    (s : Nat.card X < 4*p) (l : 7 ≤ p)
+    (s : Nat.card X < 4*p) (l : 5 ≤ p)
     (c : Nat.card H = p) (u : Nat.card (Fix H X) ≤ 1)
     (h : orderOf a = 2) (n : a ∈ H.normalizer)
     (g : G) (w : g ∈ H) (b : Commute a g) : g = 1 := by

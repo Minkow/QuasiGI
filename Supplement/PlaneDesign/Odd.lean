@@ -32,7 +32,7 @@ theorem odd_normalizer (v : EvenAction G X) (c : Nat.card H = p)
   have h := (Subgroup.orderOf_coe a).trans b
   have s : Nat.card X = 22 := S.size
   have j := fixed_bound X c a.property
-    (no_centralizer v (by omega) l c u h a.property)
+    (no_centralizer v (by omega) (by omega) c u h a.property)
   have r := (Nat.mul_le_mul_left _ l).trans j
   have e := v a.val h
   unfold Nat.ModEq at e

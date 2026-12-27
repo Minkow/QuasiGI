@@ -31,12 +31,18 @@ theorem all_even [Fintype X] [DecidableEq X] [IsSimpleGroup G]
   rw [Diagonal.perfect na] at m
   exact m (mem_top a)
 
-theorem even_action [Finite X] [FaithfulSMul G X] [IsSimpleGroup G]
-    (na : Diagonal.Nonabelian G) : EvenAction G X := by
+def Signed (G : Type v) (X : Type u) [Group G] [MulAction G X] : Prop :=
+  ∀ [Fintype X] [DecidableEq X] (g : G), Perm.sign (toPermHom G X g) = 1
+
+theorem signed [IsSimpleGroup G] (na : Diagonal.Nonabelian G) : Signed G X :=
+  fun g => all_even na g
+
+theorem Signed.even [Finite X] [FaithfulSMul G X]
+    (v : Signed G X) : EvenAction G X := by
   intro a h
   letI := Fintype.ofFinite X
   obtain ⟨k,_,b,t,_⟩ := prime_type ((orderOf_injective _ (faithful_action G X) a).trans h)
-  have u := all_even (X := X) na a
+  have u := v a
   rw [Perm.sign_of_cycleType,b,Multiset.sum_replicate,smul_eq_mul,
     Multiset.card_replicate] at u
   have e : Even (k*2+k) := by
@@ -47,5 +53,8 @@ theorem even_action [Finite X] [FaithfulSMul G X] [IsSimpleGroup G]
   rw [Nat.even_iff] at e
   unfold Nat.ModEq
   omega
+
+theorem even_action [Finite X] [FaithfulSMul G X] [IsSimpleGroup G]
+    (na : Diagonal.Nonabelian G) : EvenAction G X := Signed.even (signed na)
 
 end QIso.Supplement.Witt

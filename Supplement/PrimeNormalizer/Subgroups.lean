@@ -36,17 +36,24 @@ theorem once (P : Sylow p G) (h : p ∣ Nat.card G) (d : ¬ p^2 ∣ Nat.card G) 
   rw [occurs_once q b d,pow_one]
 
 omit [Finite G] in
+theorem as_sylow {H : Subgroup G}
+    (a : Nat.card H = p) (b : ¬ p^2 ∣ Nat.card G) :
+    ∃ P : Sylow p G, P.toSubgroup = H := by
+  have n : ¬ p ∣ H.index := by
+    intro h
+    apply b
+    rw [←H.index_mul_card,a,sq]
+    exact mul_dvd_mul h dvd_rfl
+  exact ⟨(IsPGroup.of_card (p := p) (n := 1)
+    (by rw [pow_one]; exact a : Nat.card H = _)).toSylow n,rfl⟩
+
+omit [Finite G] in
 theorem in_larger {K : Subgroup G} (P : Sylow p K) (s : Nat.card P = p)
     (d : ¬ p^2 ∣ Nat.card G) :
     ∃ Q : Sylow p G, Q.toSubgroup = P.toSubgroup.map K.subtype := by
   have c : Nat.card (P.toSubgroup.map K.subtype) = p :=
     (Subgroup.card_map_of_injective K.subtype_injective).trans s
-  have n : ¬p ∣ (P.toSubgroup.map K.subtype).index := by
-    intro h
-    apply d
-    rw [←(P.toSubgroup.map K.subtype).index_mul_card,c,sq]
-    exact mul_dvd_mul h dvd_rfl
-  exact ⟨(P.isPGroup'.map K.subtype).toSylow n,rfl⟩
+  exact as_sylow c d
 
 theorem normalizer_mono {K : Subgroup G} (H : Subgroup K) :
     Nat.card H.normalizer ∣ Nat.card (H.map K.subtype).normalizer := by

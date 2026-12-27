@@ -38,7 +38,7 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The proof of the primitive law uses only the fourth input. The [standalone primitive law](Supplement/Threshold/Primitive.lean) also follows from one test on abstract simple groups. **The projective law is proved independently of all four.**
 
-The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates), [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths), [eight-root presentations](#eight-roots-with-a-suzuki-panel) and [actions on 22, 23 and 24 letters](#actions-on-22-23-and-24-letters). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
+The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates), [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths), [eight-root presentations](#eight-roots-with-a-suzuki-panel) and [actions on 11, 12, 22, 23 and 24 letters](#actions-on-11-12-22-23-and-24-letters). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
 
 For the permutation estimate the acting group must also have order above $2^{26}$. For the fourth input, write $\mu(T)$ for the least index of a proper subgroup and put $h(t)=\max(2^{40},\mu(T),\operatorname{ord}(t))$. The [additional test](Supplement/Threshold/Tests.lean) excludes any $T$ for which $|\operatorname{Aut}(T)|\le h(t)^{40}$ for some $t\in T$. Given the second input, $|T|\le h(t)^{20}$ suffices. These exclusions are invariant under abstract isomorphisms.
 
@@ -470,17 +470,33 @@ The permutation estimate needs more. Here is how the [two independent shears](Su
 
 Thus $d=q^3\ge 2^9$ and $|\operatorname{Aut}(G)|\le d^{10}$. The [last comparison](Supplement/OctagonPairs/Conclusion.lean) uses the direct automorphism bound, independently of the generating pair.
 
-### Actions on 22, 23 and 24 letters
+### Actions on 11, 12, 22, 23 and 24 letters
 
-[The three presentations](Supplement/WittDegree/Model.lean) are faithful actions with the following parameters. The last two columns are alternatives. For the design notation and its connection with the Mathieu groups see [Beth, Jungnickel and Lenz, Chapter IV](https://doi.org/10.1017/CBO9780511549533.004). The proofs take the action as input. They do not identify an abstract simple group by its name or construct the designs.
+[The five presentations](Supplement/WittDegree/Model.lean) are faithful actions with the following parameters. The last two columns are alternatives. For the design notation and its connection with the Mathieu groups see [Beth, Jungnickel and Lenz, Chapter IV](https://doi.org/10.1017/CBO9780511549533.004). The proofs take the action as input. They do not identify an abstract simple group by its name or construct the designs.
 
 | Degree | Transitivity | Group order | Preserved Steiner system |
 | --- | --- | --- | --- |
+| 11 | 4 | 7,920 | $S(4,5,11)$ |
+| 12 | 5 | 95,040 | $S(5,6,12)$ |
 | 22 | 3 | 443,520 | $S(3,6,22)$ |
 | 23 | 4 | 10,200,960 | $S(4,7,23)$ |
 | 24 | 5 | 244,823,040 | $S(5,8,24)$ |
 
-**Recovering the order.** In strength $t$, any $t$ points determine a unique block. Two distinct blocks sharing $t-2$ points [meet in one more](Supplement/Octads/Meet.lean). A point off the first block in the second completes the common set to a $(t-1)$-set. The five remaining points in the first block determine different blocks through this set, exhausting the pencil. This [separates pairs of outside points](Supplement/Octads/Outside.lean) and proves that the pointwise block stabilizer acts freely on the 16 outside points. The setwise stabilizer induces a $t$-transitive group on $t+3$ letters, of index at most six. At strengths four and five the coset action [kills elements of order seven](Supplement/OctadAction/Index.lean), hence kills all three-cycles. The index therefore divides two. We obtain a [multiplier](Supplement/OctadAction/Multiplier.lean) $m$ dividing 32 such that $m$ times the order of the pointwise stabilizer of $t$ points equals 96. In a nonabelian simple group the action is even. The [normalizer of a 23-cycle](Supplement/LongCycle/Odd.lean) has odd order, and the Sylow congruence [forces](Supplement/LongCycle/Recover.lean) $m=2$.
+**Orders in degrees 11 and 12.** An even action and either small design suffice. A determining set has just one [completion](Supplement/SmallWitt/Completion.lean), so its pointwise stabilizer fixes the entire block. Suppose it also fixes a point $x$ outside the block. Replace three points of the block by $x$ and then put back one of the three. The three resulting determining sets have distinct completions outside the original block and different from $x$. Each completion is fixed. This leaves at most two points moved, impossible for an even nonidentity permutation.
+
+The pointwise stabilizer acts freely on six points, so its order divides six. An involution would move exactly six points. Thus the remaining multiplier divides three. In both degrees the order of the sharp action is $55$ modulo $121$. A multiplier of three would give $44$ modulo $121$. The Sylow congruence would then force the eleven-normalizer to have order $44$, which does not divide $110$. This [proves sharpness](Supplement/SmallWitt/Order.lean).
+
+**Generation in degree 11.** An even-order subgroup containing an eleven-cycle [retains its full normalizer](Supplement/SmallWitt/LongCycle.lean) by transfer. If eight also divides the subgroup order, the index divides $18$ and is one modulo $11$, hence equals one. Applied to the [sign kernel](Supplement/SmallWitt/Generation.lean) this proves evenness directly from sharpness.
+
+To [obtain an element of order eight](Supplement/SmallWitt/Eight.lean), let $B$ be the pointwise stabilizer of three letters, of order eight. Choose $a$ interchanging two of them while fixing the third and a fourth letter. In the absence of elements of order eight every member of $aB$ has order dividing four. Order four would give [two four-cycles and a transposition](Supplement/SmallWitt/Parity.lean), contrary to evenness. Thus $a$ inverts $B$, making $B$ abelian. The elements killed by squaring send the fourth letter injectively to fixed points of $a$ other than the third letter. There are at most two. Since the exponent divides four, both the kernel and the image of squaring have order at most two, a contradiction.
+
+**Generation in degree 12.** Choose an element of order eight in a point stabilizer and then an eleven-cycle fixing a letter it moves. The orbit of that letter under the generated group has size one modulo eleven and is nontrivial. The group is [transitive](Supplement/SmallWitt/Twelve.lean), and the first point stabilizer in it has order divisible by both eight and eleven. The preceding criterion finishes the proof.
+
+**Automorphisms in degrees 11 and 12.** In degree 11 the [letter stabilizers](Supplement/SmallWitt/Recognition.lean) are recovered from a five subgroup and primitivity on ten letters. In degree 12 fix a Sylow eleven subgroup $P$ and write $H$ for the stabilizer of its fixed letter $z$. All images of $H$ under automorphisms stabilizing $P$ contain $N(P)$. Fix an element $g$ of order five in $N(P)$. In any such image the [normalizer of $\langle g\rangle$](Supplement/SmallWitt/Five.lean) has order twenty and its centralizer has order five. Thus some $t$ conjugates $g$ to $g^2$. The [two Sylow congruences](Supplement/SmallWitt/Square.lean) show that $P,g,t$ generate that image.
+
+Record $tz$, one of the two fixed letters of $g$. If $t$ and $u$ give the same record, $t^{-1}u$ lies in $H$ and centralizes $g$, so it belongs to $\langle g\rangle$. The two images coincide. Hence there are [at most two images](Supplement/SmallWitt/Images.lean). Only the subgroup also stabilizing $H$ is made to act on the [original letters](Supplement/SmallWitt/Origin.lean). It embeds in the permutation normalizer of $P$ of order $110$. Since $|N(P)|=55$, the [outer order divides four](Supplement/SmallWitt/Bounds.lean). This argument does not assume that all automorphisms preserve the given action.
+
+**Orders in degrees 22, 23 and 24.** In strength $t$, any $t$ points determine a unique block. Two distinct blocks sharing $t-2$ points [meet in one more](Supplement/Octads/Meet.lean). A point off the first block in the second completes the common set to a $(t-1)$-set. The five remaining points in the first block determine different blocks through this set, exhausting the pencil. This [separates pairs of outside points](Supplement/Octads/Outside.lean) and proves that the pointwise block stabilizer acts freely on the 16 outside points. The setwise stabilizer induces a $t$-transitive group on $t+3$ letters, of index at most six. At strengths four and five the coset action [kills elements of order seven](Supplement/OctadAction/Index.lean), hence kills all three-cycles. The index therefore divides two. We obtain a [multiplier](Supplement/OctadAction/Multiplier.lean) $m$ dividing 32 such that $m$ times the order of the pointwise stabilizer of $t$ points equals 96. In a nonabelian simple group the action is even. The [normalizer of a 23-cycle](Supplement/LongCycle/Odd.lean) has odd order, and the Sylow congruence [forces](Supplement/LongCycle/Recover.lean) $m=2$.
 
 **The derived plane.** At strength three the index bound only gives $m\mid96$ and $m|G|=887040$. An involution [cannot fix just two letters](Supplement/PlaneDesign/Involution.lean). A block through one but not the other intersects its image in two or six letters, an invariant set of even size with just one fixed point. For $p=7,11$ a subgroup of order $p$ fixes at most one letter. A normalizing involution centralizing this subgroup would have support divisible by both $p$ and four. Otherwise it fixes at most one letter on each regular orbit. Thus [both normalizers are odd](Supplement/PlaneDesign/Odd.lean). Their orders divide 63 and 55 respectively. Transfer forces 55 at eleven. The two Sylow congruences then [force the multiplier two](Supplement/PlaneDesign/Order.lean).
 
@@ -714,6 +730,18 @@ import Supplement
 #check QIso.Supplement.Octagon.Link.Intervals.long_pair
 #check QIso.Supplement.Octagon.Link.Intervals.two_rows
 #check QIso.Supplement.IndependentShears.Family.certificate
+#check QIso.Supplement.Witt.PreservesLittle.eleven
+#check QIso.Supplement.Witt.PreservesLittle.twelve
+#check QIso.Supplement.Witt.Eleven.eight
+#check QIso.Supplement.Witt.Eleven.pair
+#check QIso.Supplement.Witt.Eleven.generate
+#check QIso.Supplement.Witt.Eleven.recognized
+#check QIso.Supplement.Witt.Eleven.aut_dvd
+#check QIso.Supplement.Witt.Twelve.pair
+#check QIso.Supplement.Witt.Twelve.two
+#check QIso.Supplement.Witt.Twelve.aut_dvd
+#check QIso.Supplement.Witt.Twelve.out_dvd
+#check QIso.Supplement.Witt.Twelve.component
 #check QIso.Supplement.Witt.Preserves.three
 #check QIso.Supplement.Witt.Plane.generate
 #check QIso.Supplement.Witt.Plane.recognized
@@ -797,7 +825,7 @@ The combined verifier checks the library revisions, the original search path and
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
 * For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.
-* For `Witt.Model` the checks require all three design arguments, the involution obstruction, both generation arguments, reconstruction of the actions and the gap in faithful transitive degrees for the two larger groups. Generation must avoid the recognition of point stabilizers.
+* For `Witt.Model` the checks follow all five order calculations, the parity arguments, generation and the gap in faithful transitive degrees for the two largest groups. Generation avoids the recognition of point stabilizers. The bound on the images of a stabilizer in degree twelve is checked independently of the generation theorem and the existence of an element of order eight.
 * For `Octagon.Covered` the generation argument must work without intervals. The outer group and automorphism test must avoid the two-row argument. The permutation bound must pass through both choices of rows and the projection proof.
 * For `TwoLengths.Presented` the verifier traces the four reductions separately. It excludes the degree estimates and the parameter array from the presentation. The automorphism test uses the long pairs alone. The permutation estimate must reach the short strings, the norm polarization and the characteristic-two conjugations.
 * It checks the classification calls, the low-dimensional generating lists and the stabilizer estimates. It traces the six search results, colored searches, metered readers, array entry points and rank construction. For the stored labels it excludes calls to the abstract comparison and reconstruction of the vector.

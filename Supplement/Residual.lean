@@ -17,6 +17,7 @@ import Supplement.Bruhat.Model
 import Supplement.MixedPair.Conclusion
 import Supplement.TwoLengths.Model
 import Supplement.OctagonOuter.Conclusion
+import Supplement.WittDegree.Model
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -76,13 +77,16 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 Membership only requires a presentation, not a result about its automorphisms. -/
 def ExplicitModel (G : Type v) [Group G] : Prop :=
   ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G ∨
-    SimplyLaced.Model G ∨ TwoLengths.Presented G ∨ Octagon.Covered G
+    SimplyLaced.Model G ∨ TwoLengths.Presented G ∨ Octagon.Covered G ∨ Witt.Model G
 
 theorem TwoLengths.Presented.explicit {G : Type v} [Group G] (h : TwoLengths.Presented G) :
     ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
 
 theorem Octagon.Covered.explicit {G : Type v} [Group G] (h : Octagon.Covered G) :
-    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
+    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
+
+theorem Witt.Model.explicit {G : Type v} [Group G] (h : Witt.Model G) :
+    ExplicitModel G := Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -190,14 +194,15 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact pair_transport e.symm (AltAction.pair (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases k : ExplicitModel G
-  · rcases k with c|s|r|z|b|p|o
+  · rcases k with c|s|r|z|b|p|o|w
     · exact c.generators na
     · exact s.pair
     · exact r.pair
     · exact z.covered.pinned.pair
     · exact b.pair
     · exact p.pair
-    exact o.pinned.pair
+    · exact o.pinned.pair
+    exact w.pair na
   exact a.residual G na (fun n w => h ⟨n,w⟩) k
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
@@ -215,14 +220,15 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · obtain ⟨n,k,⟨e⟩⟩ := h
     exact Outer.transport e.symm (AltAction.solvable (I := Fin n) (by rwa [Fintype.card_fin]))
   by_cases k : ExplicitModel G
-  · rcases k with c|s|r|d|b|p|o
+  · rcases k with c|s|r|d|b|p|o|w
     · exact c.outer na
     · exact s.outer
     · exact r.outer
     · exact d.covered.solvable
     · exact b.outer
     · exact p.outer
-    exact o.outer
+    · exact o.outer
+    exact w.outer na
   by_cases y : Hexagon.Covered G
   · exact y.solvable
   by_cases z : Panels.Covered G

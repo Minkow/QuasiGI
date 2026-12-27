@@ -259,7 +259,7 @@ example [Finite G] [IsSimpleGroup G] : Threshold.Test G := W.test T
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
-      SimplyLaced.Model T ∨ TwoLengths.Presented T ∨ Octagon.Covered T := Iff.rfl
+      SimplyLaced.Model T ∨ TwoLengths.Presented T ∨ Octagon.Covered T ∨ Witt.Model T := Iff.rfl
 example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
     ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr (.inl m))))
 example {T : Type v} [Group T] (m : TwoLengths.Presented T) :
@@ -393,6 +393,28 @@ example (h : P.Intervals) : Amplification.Model G (Nat.card F^3) := by
 example (h : Octagon.Covered G) : ExplicitModel G := h.explicit
 example (h : Octagon.Covered G) : Fusion.Power G (Nat.card (MulAut G)) := h.power
 example [IsSimpleGroup G] (h : Octagon.Covered G) : Threshold.Test G := h.test
+end
+section
+open Witt MulAction
+variable {G : Type v} [Group G] [Finite G] {X : Type w} [Finite X]
+  [MulAction G X] [FaithfulSMul G X]
+example (D : Witt.Action G X) :
+    ∃ a b : G, orderOf a = 23 ∧ orderOf b = 7 ∧ Subgroup.closure {a,b} = ⊤ := D.generating
+example (D : Witt.Action G X) : Nat.card (MulAut G) ∣ 2 * Nat.card G := D.automorphisms
+example (D : Witt.Action G X) : Nat.card (Factors.Out G) ∣ 2 :=
+  D.recognized.outer_card D.automorphisms
+example (D : Witt.Action G X) (J : Subgroup (MulAut G)) (h : Primitive.ContainsInner J)
+    (Y : Type u) [MulAction J Y] [IsPretransitive J Y] [Finite Y] [FaithfulSMul J Y] :
+    Primitive.ComponentCost (Nat.card Y) (Factors.bits J) := D.component J h Y
+example (m : Witt.Model G) : ExplicitModel G := m.explicit
+variable [IsSimpleGroup G] (na : Diagonal.Nonabelian G)
+include na
+example {S : Witt.Octads X 1} (t : IsMultiplyPretransitive G X 4)
+    (d : Witt.Preserves G S) : Witt.Action G X := d.four t (Witt.even_action na)
+example {S : Witt.Octads X 2} (t : IsMultiplyPretransitive G X 5)
+    (d : Witt.Preserves G S) : Witt.Action G X := d.five t (Witt.even_action na)
+example (m : Witt.Model G) : Threshold.Test G := m.test na
+example (m : Witt.Model G) : IsSolvable (Factors.Out G) := m.outer na
 end
 section
 open PairedForms Multiplicative
@@ -2279,6 +2301,60 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.SchreierInput.full true eightOut retired
   inspect `QIso.Supplement.OrderInput.components true eightPower retired
   inspect `QIso.Supplement.Threshold.choice true eightTest retired
+  let designs := [
+    `QIso.Supplement.Witt.Presented.action, `QIso.Supplement.Witt.Preserves.five,
+    `QIso.Supplement.Witt.Preserves.four, `QIso.Supplement.Witt.Preserves.multiplier,
+    `QIso.Supplement.Witt.Preserves.multiple, `QIso.Supplement.Witt.price,
+    `QIso.Supplement.Witt.narrow, `QIso.Supplement.Witt.Preserves.restrict,
+    `QIso.Supplement.Witt.Preserves.kernel, `QIso.Supplement.Witt.Preserves.free,
+    `QIso.Supplement.Witt.Octads.separate, `QIso.Supplement.Witt.Octads.meet,
+    `QIso.Supplement.Witt.Octads.pencil_bound, `QIso.Supplement.Witt.recover,
+    `QIso.Supplement.Witt.recover_index, `QIso.Supplement.Witt.odd_bound,
+    `QIso.Supplement.Witt.fixed_bound, `QIso.Supplement.Witt.no_commuting,
+    `QIso.Supplement.Witt.even_action]
+  let transitiveWitt := [
+    `QIso.Supplement.Witt.Action.full, `QIso.Supplement.Witt.Action.eleven_residue,
+    `QIso.Supplement.Witt.Action.large_residue, `QIso.Supplement.Witt.Action.fixed_factor,
+    `QIso.Supplement.Witt.Action.norm_eleven, `QIso.Supplement.Witt.Action.norm_large,
+    `QIso.Supplement.Witt.Action.inside_large, `QIso.Supplement.Witt.Action.prime_to_large,
+    `QIso.Supplement.Witt.Action.fixed_small, `QIso.Supplement.Witt.small_index,
+    `QIso.Supplement.Witt.noncentral, `QIso.Supplement.Witt.index_ratio]
+  let wittPair := designs ++ transitiveWitt ++ [
+    `QIso.Supplement.Witt.Model.pair, `QIso.Supplement.Witt.Action.generating,
+    `QIso.Supplement.Witt.Action.moving_seven, `QIso.Supplement.Witt.Action.proper,
+    `QIso.Supplement.Witt.lonely, `QIso.Supplement.Witt.long_orbit]
+  let wittAut := designs ++ transitiveWitt ++ [
+    `QIso.Supplement.Witt.Action.automorphisms, `QIso.Supplement.Witt.Action.recognized,
+    `QIso.Supplement.Witt.Action.smaller, `QIso.Supplement.Witt.orbit_mod,
+    `QIso.Supplement.Witt.Recognized.intertwine, `QIso.Supplement.Witt.Recognized.injective,
+    `QIso.Supplement.Witt.Recognized.aut, `QIso.Supplement.Witt.normalizer23,
+    `QIso.Supplement.Witt.sylow_bound, `QIso.Supplement.Witt.sylow_stable]
+  let wittOut := wittAut ++ [
+    `QIso.Supplement.Witt.Model.outer, `QIso.Supplement.Witt.Recognized.soluble,
+    `QIso.Supplement.Witt.Recognized.outer_card]
+  let wittTest := wittAut ++ [
+    `QIso.Supplement.Witt.Model.test, `QIso.Supplement.Witt.Action.test]
+  let wittCost := wittAut ++ [
+    `QIso.Supplement.Witt.Model.component, `QIso.Supplement.Witt.Action.component,
+    `QIso.Supplement.Witt.cost, `QIso.Supplement.Witt.gap,
+    `QIso.Supplement.Witt.fixed_divides, `QIso.Supplement.Witt.fixed_index,
+    `QIso.Supplement.Primitive.coset_faithful]
+  let noWittShortcut := legacy ++ external ++ [
+    `QIso.Supplement.ExplicitModel, `QIso.Supplement.Octagon.Covered,
+    `QIso.Supplement.TwoLengths.Presented, `QIso.Supplement.Fusion.Power]
+  inspect `QIso.Supplement.Witt.Model true [
+    `QIso.Supplement.Witt.Presented, `QIso.Supplement.Witt.Action,
+    `QIso.Supplement.Witt.Preserves, `QIso.Supplement.Witt.Octads]
+    (noWittShortcut ++ [`QIso.Supplement.Threshold.Test, `QIso.Supplement.Witt.Recognized])
+  inspect `QIso.Supplement.Witt.Model.pair true wittPair (noWittShortcut ++ [
+    `QIso.Supplement.Witt.Action.recognized])
+  inspect `QIso.Supplement.Witt.Model.outer true wittOut noWittShortcut
+  inspect `QIso.Supplement.Witt.Model.test true wittTest noWittShortcut
+  inspect `QIso.Supplement.Witt.Model.component true wittCost noWittShortcut
+  inspect `QIso.Supplement.PairInput.full true wittPair retired
+  inspect `QIso.Supplement.SchreierInput.full true wittOut retired
+  inspect `QIso.Supplement.OrderInput.components true wittCost retired
+  inspect `QIso.Supplement.Threshold.choice true wittTest retired
   let supportSize := [
     `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
     `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
@@ -2468,7 +2544,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := eightPair ++ eightOut ++ eightTest ++ eightPower ++ rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
+  let reduced := wittPair ++ wittOut ++ wittTest ++ wittCost ++ eightPair ++ eightOut ++ eightTest ++ eightPower ++ rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
     `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ twoGen ++ mixedPath ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
@@ -2582,7 +2658,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS Witt designs, two long-cycle actions, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2681,6 +2757,15 @@ run_cmd do
 #print axioms QIso.Supplement.Octagon.Link.Intervals.long_pair
 #print axioms QIso.Supplement.Octagon.Link.Intervals.two_rows
 #print axioms QIso.Supplement.IndependentShears.Family.certificate
+#print axioms QIso.Supplement.Witt.Preserves.five
+#print axioms QIso.Supplement.Witt.Preserves.four
+#print axioms QIso.Supplement.Witt.Action.generating
+#print axioms QIso.Supplement.Witt.Action.automorphisms
+#print axioms QIso.Supplement.Witt.Action.component
+#print axioms QIso.Supplement.Witt.Model.pair
+#print axioms QIso.Supplement.Witt.Model.outer
+#print axioms QIso.Supplement.Witt.Model.test
+#print axioms QIso.Supplement.Witt.Model.component
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

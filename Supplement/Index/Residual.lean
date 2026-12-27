@@ -13,7 +13,8 @@ import Supplement.OctagonPairs.Conclusion
 On classical models restrict the faithful coset action to the inner
 group. Small orders are treated on the actual acting subgroup.
 The Suzuki, Ree, hexagon, fork, two-length and octagon presentations
-use the same restriction. Only the remaining nonalternating groups above the
+use the same restriction. The Witt actions use transitivity on the
+cosets as well. Only the remaining nonalternating groups above the
 cutoff require an order hypothesis.
 -/
 noncomputable section
@@ -35,7 +36,7 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
   by_cases v : 2^26 < Nat.card J
   · by_cases k : ExplicitModel T
     · rw [B.index_eq_card]
-      rcases k with c|s|r|z|w|d|o
+      rcases k with c|s|r|z|w|d|o|a
       · rcases c.reduced na with l|g|u|a|r
         · exact l.order na J h f inj
         · exact g.component na J h f inj
@@ -47,7 +48,8 @@ theorem OrderInput.components (a : OrderInput.{u}) : ComponentInput.{u} := by
       · exact z.component J h f inj v
       · exact w.component na J h f inj
       · exact d.power.component na J h f inj
-      exact o.power.component na J h f inj
+      · exact o.power.component na J h f inj
+      exact a.component na J h B miss
     exact a T na other k J h B m miss v
   have b := monotone Nat.card_pos (le_of_not_gt v)
   rw [lg_pow,show lg 2 = 1 by simp [lg],mul_one] at b

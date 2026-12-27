@@ -38,7 +38,7 @@ Here $a$ is a representative and $L$ generates the source stabilizer. With both 
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The proof of the primitive law uses only the fourth input. The [standalone primitive law](Supplement/Threshold/Primitive.lean) also follows from one test on abstract simple groups. **The projective law is proved independently of all four.**
 
-The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates), [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths) and [eight-root presentations](#eight-roots-with-a-suzuki-panel). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
+The four hypotheses exclude the alternating groups $A_n$ for $n\ge5$ and every [explicit model](Supplement/Residual.lean) treated here. These include **all classical models** in every dimension over finite fields, the [Suzuki groups](#suzuki-groups), the [small Ree groups](#small-ree-groups), [split and cubic hexagon presentations](#deriving-the-actions-from-the-interval-inclusions), [simply laced fork presentations](#from-the-fork-relations-to-the-order-estimates), [rank-four presentations with two root lengths](#a-rank-four-presentation-with-two-root-lengths), [eight-root presentations](#eight-roots-with-a-suzuki-panel) and [actions on 23 and 24 letters](#actions-on-23-and-24-letters). A classical model is the derived group of one of the specified matrix groups modulo its center. Every nonabelian simple [quotient](Supplement/LinearPair/Quotients.lean) of $\mathrm{SL}_n(K)$ [has a classical presentation](Supplement/PolarIndex/Reduction.lean). The [two-generator proof](Supplement/Residual.lean) uses no assumption on the other simple groups.
 
 For the permutation estimate the acting group must also have order above $2^{26}$. For the fourth input, write $\mu(T)$ for the least index of a proper subgroup and put $h(t)=\max(2^{40},\mu(T),\operatorname{ord}(t))$. The [additional test](Supplement/Threshold/Tests.lean) excludes any $T$ for which $|\operatorname{Aut}(T)|\le h(t)^{40}$ for some $t\in T$. Given the second input, $|T|\le h(t)^{20}$ suffices. These exclusions are invariant under abstract isomorphisms.
 
@@ -470,6 +470,21 @@ The permutation estimate needs more. Here is how the [two independent shears](Su
 
 Thus $d=q^3\ge 2^9$ and $|\operatorname{Aut}(G)|\le d^{10}$. The [last comparison](Supplement/OctagonPairs/Conclusion.lean) uses the direct automorphism bound, independently of the generating pair.
 
+### Actions on 23 and 24 letters
+
+[The two presentations](Supplement/WittDegree/Model.lean) are faithful actions with the following parameters. The last two columns are alternatives. For the design notation and its connection with the Mathieu groups see [Beth, Jungnickel and Lenz, Chapter IV](https://doi.org/10.1017/CBO9780511549533.004). The proofs take the action as input. They do not identify an abstract simple group by its name or construct the designs.
+
+| Degree | Transitivity | Group order | Preserved Steiner system |
+| --- | --- | --- | --- |
+| 23 | 4 | 10,200,960 | $S(4,7,23)$ |
+| 24 | 5 | 244,823,040 | $S(5,8,24)$ |
+
+**Recovering the order.** In strength $t$, any $t$ points determine a unique block. Two distinct blocks sharing $t-2$ points [meet in one more](Supplement/Octads/Meet.lean). A point off the first block in the second completes the common set to a $(t-1)$-set. The five remaining points in the first block determine different blocks through this set, exhausting the pencil. This [separates pairs of outside points](Supplement/Octads/Outside.lean) and proves that the pointwise block stabilizer acts freely on the 16 outside points. The setwise stabilizer induces a $t$-transitive group on $t+3$ letters, of index at most six. The coset action [kills elements of order seven](Supplement/OctadAction/Index.lean), hence kills all three-cycles. The index therefore divides two. We obtain a [multiplier](Supplement/OctadAction/Multiplier.lean) $m$ dividing 32 such that $m$ times the order of the pointwise stabilizer of $t$ points equals 96. In a nonabelian simple group the action is even. The [normalizer of a 23-cycle](Supplement/LongCycle/Odd.lean) has odd order, and the Sylow congruence [forces](Supplement/LongCycle/Recover.lean) $m=2$.
+
+**Generation.** In either degree let $K$ be a transitive subgroup of order divisible by 7 and 23. Transfer forces its [23-normalizer](Supplement/WittGeneration/Inside.lean) to have order 253, as in the ambient group. This also gives the prime 11. Its normalizer in $K$ is transitive on the one or two fixed points, losing at most a factor of five. Thus $[G:K]$ divides 5760, is one modulo 23 and is one or five modulo 11. The [complementary divisor](Supplement/WittGeneration/Index.lean) forces index one. A [generating pair](Supplement/WittGeneration/Generate.lean) consists of a long cycle and an element of order seven moving the fixed point if present.
+
+**Automorphisms and degree.** The [point stabilizers](Supplement/WittLetters/Letter.lean) recover the letters. In degree 23 an orbit argument modulo 7 and 11 excludes a [split into 11 and 12](Supplement/WittLetters/Smaller.lean). In degree 24 use the transitive subgroup result. Automorphisms therefore act faithfully on the same letters. The [normalizer bound](Supplement/WittLetters/Outer.lean) gives $|\operatorname{Aut}(G)|\mid 2|G|$, enough for solvability of the outer group and the automorphism test. For any subgroup containing the inner group, a faithful transitive action has [degree at least 23 and no degree from 25 to 31](Supplement/WittDegree/Gap.lean). In that interval a 23-cycle would have between two and eight fixed points, their number dividing 22. This leaves degree 25, which cannot divide the group order. The [two-copy estimate](Supplement/WittDegree/Budget.lean) covers 23 and 24.
+
 ### A chamber criterion in arbitrary rank
 
 For a finite $G$, [Panels.Covered](Supplement/Panels/Covered.lean) implies both solvability of $\operatorname{Out}(G)$ and $|\operatorname{Aut}(G)|\le |G|^2$. Neither conclusion assumes simplicity or two-generation. The presentation requires the following data.
@@ -686,6 +701,15 @@ import Supplement
 #check QIso.Supplement.Octagon.Link.Intervals.long_pair
 #check QIso.Supplement.Octagon.Link.Intervals.two_rows
 #check QIso.Supplement.IndependentShears.Family.certificate
+#check QIso.Supplement.Witt.Preserves.five
+#check QIso.Supplement.Witt.Preserves.four
+#check QIso.Supplement.Witt.Action.generating
+#check QIso.Supplement.Witt.Action.automorphisms
+#check QIso.Supplement.Witt.Action.component
+#check QIso.Supplement.Witt.Model.pair
+#check QIso.Supplement.Witt.Model.outer
+#check QIso.Supplement.Witt.Model.test
+#check QIso.Supplement.Witt.Model.component
 #check QIso.Supplement.Panels.Chambers.Sizes.count
 #check QIso.Supplement.Panels.Chambers.Sizes.odd
 #check QIso.Supplement.Panels.Chambers.Sizes.even
@@ -748,6 +772,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* For `Witt.Model` the checks require both design arguments, the two Sylow congruences, reconstruction of the action and the gap in faithful transitive degrees. Generation must avoid the recognition of point stabilizers.
 * For `Octagon.Covered` the generation argument must work without intervals. The outer group and automorphism test must avoid the two-row argument. The permutation bound must pass through both choices of rows and the projection proof.
 * For `TwoLengths.Presented` the verifier traces the four reductions separately. It excludes the degree estimates and the parameter array from the presentation. The automorphism test uses the long pairs alone. The permutation estimate must reach the short strings, the norm polarization and the characteristic-two conjugations.
 * It checks the classification calls, the low-dimensional generating lists and the stabilizer estimates. It traces the six search results, colored searches, metered readers, array entry points and rank construction. For the stored labels it excludes calls to the abstract comparison and reconstruction of the vector.

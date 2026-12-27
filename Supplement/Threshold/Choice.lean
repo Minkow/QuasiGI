@@ -63,14 +63,15 @@ theorem choice (input : AutOrderInput.{v} p) (q : Quasi G) (faith : Function.Inj
     have c : ClassicalFrom 0 (G ⧸ center G) := by
       by_contra r
       have no : ¬ ExplicitModel (G ⧸ center G) := by
-        rintro (c|s|t|z|b|j|o)
+        rintro (c|s|t|z|b|j|o|w)
         · exact r c
         · exact fail s.test
         · exact fail t.test
         · exact fail z.covered.test
         · exact fail b.test
         · exact fail j.test
-        exact fail o.test
+        · exact fail o.test
+        exact fail (w.test (PrimeBridge.nonabelian q))
       exact strict.not_ge (input G D V ρ q faith lin d dim (fun n h => a ⟨n,h⟩) no fail)
     exact (c.split (PrimeBridge.nonabelian q)).imp_right (fun h => h.resolve_right fail)
   have b := Index.aut_pair (known_pair known)

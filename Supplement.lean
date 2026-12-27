@@ -18,3 +18,5 @@ import Supplement.JointWeight.Kernel
 import Supplement.JointWeight.Restriction
 import Supplement.JointWeight.Criteria
 import Supplement.OrbitLabels.Limit
+import Supplement.SimpleOrders.Previous
+import Supplement.SimpleOrders.Kernel

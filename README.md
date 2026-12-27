@@ -2,11 +2,21 @@
 
 Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\varepsilon})}$ time*, by Minyu Chen and Guoqiang Li.
 
-## Main entry point on the development branch
+## Two ways to check the search
 
-[Inputs.finiteColors](Supplement/Ranking/Conclusion.lean) combines the search, array validation and the construction of joint ranks for finite color families. It assumes [four finite-group hypotheses](Supplement/Search.lean), or [three via a common base bound](#a-common-hypothesis-for-both-order-estimates). For every positive order the results cover quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. They include a representative, source generators, a membership test and a structural record of rejection. The group results use given numberings of the Cayley tables.
+[OrderBounds.finiteColors](order/Conclusion.lean) assumes one [residual inequality](Supplement/SimpleOrders/Bound.lean) for finite nonabelian simple groups. A uniform sufficient condition is
 
-The [frozen snapshot](lean/README.md) accompanying Theorem A.1 is unchanged. To check this branch offline run `python3 verify.py --sources-only`. The [replay instructions](#checking-the-development-branch) below cover both libraries.
+$$
+|\operatorname{Aut}(T)| \le \mu(T)^{16}
+$$
+
+whenever $T$ is neither alternating nor one of the [classical projective models](Supplement/Residual.lean). Here $\mu(T)$ is the least index of a proper subgroup. [The proof and checks](order/README.md) explain why only one action of $T$ needs a small base, where the published group theory enters, and how to replay this version in isolation with `python3 order/check.py`.
+
+[Inputs.finiteColors](Supplement/Ranking/Conclusion.lean) is the original development entry point. It assumes [four finite-group hypotheses](Supplement/Search.lean), or [three via a common base bound](#a-common-hypothesis-for-both-order-estimates). The two builds use different label sets at a nonabelian layer and prove the same specifications for the resulting searches. They do not assert equality of chosen representatives or rejection streams.
+
+For every positive order the results cover quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. They include a representative, source generators, a membership test and a structural record of rejection. The group results use given numberings of the Cayley tables. Both builds include array validation and the construction of joint ranks for finite color families.
+
+**Scope.** Each search theorem remains conditional. The conclusions count specified operations. The paper's bit-time argument is separate. The [frozen snapshot](lean/README.md) accompanying Theorem A.1 is unchanged. Run `python3 verify.py --sources-only` to check the source manifests offline. See the [replay instructions](#checking-the-development-branch) for both builds.
 
 ## Operation counts
 
@@ -34,7 +44,7 @@ The proof chooses a uniform threshold by existence. Below it, [direct comparison
 
 Here $a$ is a representative and $L$ generates the source stabilizer. With both array checks included, the [bounds](Supplement/Grids/Cost.lean) are 21 times the displayed bound for search and 22 times for reading any stream. Both constants also cover order one. These charges count operations on arrays of natural numbers. They omit serialization and bit costs.
 
-## Representation laws on this branch
+## Representation laws in the four-field build
 
 [Inputs.concrete](Supplement/Search.lean) proves the search specification of Theorem A.1 at coefficient 40 under four explicit hypotheses. The proof of the primitive law uses only the fourth input. The [standalone primitive law](Supplement/Threshold/Primitive.lean) also follows from one test on abstract simple groups. **The projective law is proved independently of all four.**
 
@@ -76,7 +86,7 @@ Lean checks the following implications.
 
 ### Orbit labels and the table weight bound
 
-The following results can be checked independently of the four-field search.
+The following results can be checked independently of the four-field search. The [one-bound search](order/README.md) uses the same orbit labels and a coarser weight estimate.
 
 **One simple factor.** At a simple layer take the orbit of the batch mark under the product of all factors except the one at position $i$. A lift transports both the tag $i$ and the orbit. [Equality for a common base](Supplement/OrbitLabels/Detection.lean) detects the correcting element at $i$ without choosing a generating pair. The product used here need not be normal in the whole group. [Numbering](Supplement/OrbitLabels/Numbering.lean) uses one orbit table per position. The [width invariant](Supplement/OrbitLabels/Route.lean) pays for the auxiliary set once per position, even if the position set is empty. The [same fourth power](Supplement/OrbitLabels/Limit.lean) of the scale bounds the number of labels.
 
@@ -730,9 +740,9 @@ elan toolchain install "$(cat lean-toolchain)"
 python3 verify.py --fresh --fetch
 ```
 
-The first command checks the [frozen](lean/SOURCE.sha256) and [supplement](SUPPLEMENT.sha256) manifests offline. The last command builds both libraries and replays the proofs. For an incremental build and replay run `python3 verify.py`. The source inventory is checked again after replay. The checker compares the total number of declarations in the audit with the number replayed plus the skipped compiler declarations. Logs are under `.lake/checks/`.
+The first command checks the [frozen](lean/SOURCE.sha256) and [supplement](SUPPLEMENT.sha256) manifests offline. The last command builds and replays the frozen library and supplement. Then run `python3 order/check.py` from the same directory for the [separate search and replay](order/README.md#reproduction). For an incremental build and replay run `python3 verify.py`. The source inventory is checked again after replay. The checker compares the total number of declarations in the audit with the number replayed plus the skipped compiler declarations. Logs are under `.lake/checks/`.
 
-After building, inspect the assumptions and result directly with
+After building, inspect the assumptions and results of the original development build with
 
 ```sh
 lake env lean --stdin <<'LEAN'
@@ -838,6 +848,19 @@ import Supplement
 #check QIso.Supplement.Recognition.identify
 #print axioms QIso.Supplement.recognize_rows
 #check QIso.Supplement.Realization.generators
+#print QIso.Supplement.SimpleOrders.Residual
+#print QIso.Supplement.SimpleOrders.Nonclassical
+#check QIso.Supplement.SimpleOrders.matrix_iff
+#check QIso.Supplement.SimpleOrders.of_scalars
+#check QIso.Supplement.SimpleOrders.Seven.power
+#check QIso.Supplement.SimpleOrders.Seven.nonclassical
+#check QIso.Supplement.SimpleOrders.of_one_action
+#check QIso.Supplement.SimpleOrders.residual_of_previous
+#check QIso.Supplement.SimpleOrders.Nonclassical.residual
+#check QIso.Supplement.SimpleOrders.Residual.laws
+#check QIso.Supplement.SimpleOrders.Residual.table
+#check QIso.Supplement.SimpleOrders.Residual.restriction
+#check QIso.Supplement.SimpleOrders.carry
 #check QIso.Supplement.JointWeight.orbit_product
 #check QIso.Supplement.JointWeight.average
 #check QIso.Supplement.JointWeight.productBound
@@ -868,6 +891,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* Separate checks trace the simple-group order estimate through the local primitive price, the conversion of the section cap and the index bound for the soluble restriction.
 * The checks follow the orbit tables and the joint bound through their own proofs. They also require the original search to retain its pair labels and original hypotheses.
 * For `ExactLift.natural` the checks require both projection arguments, the proof that the dual action is faithful and the additive argument on lines. They exclude the four residual inputs and the frozen construction of the commuting field from this corollary. The frozen search itself is unchanged.
 * For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.

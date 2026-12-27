@@ -23,6 +23,8 @@ def inventory():
                                       "Supplement.lean", "verify.py", "lean/verify.py")}
     files.update((ROOT / "checks").rglob("*.lean"))
     files.update((ROOT / "Supplement").rglob("*.lean"))
+    files.update((ROOT / "order").glob("*.lean"))
+    files.add(ROOT / "order" / "check.py")
     names = sorted(p.relative_to(ROOT).as_posix() for p in files)
     return "".join(f"{digest(ROOT / name)}  {name}\n" for name in names)
 
@@ -116,7 +118,7 @@ def main():
     inputs = "INPUTS PASS permutation pair schreier nonalternating"
     check(inputs in axioms, "Missing finite-group input audit")
     print(inputs, flush=True)
-    check("PATHS PASS orbit labels and the joint ten-c1 bound, unique projective lifts and scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+    check("PATHS PASS simple orders and primitive costs, orbit labels and joint charges, group and representation reductions, search and verification"
           in axioms, "Missing group, representation, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")

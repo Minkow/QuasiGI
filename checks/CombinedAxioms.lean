@@ -537,6 +537,28 @@ example (F : SimpleBuild C.K) (A : FibreAction.Frame C M) :
   ⟨OrbitLabels.route F A⟩
 end
 section
+open Diagonal Factors Overlap JointWeight SimpleOrders Equiv
+variable {T : Type u} [Group T] [Finite T] [IsSimpleGroup T]
+example (na : Nonabelian T) : SimpleOrders.MatrixSource T ↔ ClassicalFrom 0 T :=
+  SimpleOrders.matrix_iff na
+example : SimpleOrders.Bound T ↔ Nat.card (MulAut T) ≤ leastIndex T ^ 16 := Iff.rfl
+example (a : Nonclassical.{u}) : SimpleOrders.Residual.{u} := a.residual
+example (a : Seven.{u}) (o : OuterOrder.{u}) (na : Nonabelian T)
+    (h : ∀ n, ¬ Alternating T n) (c : ¬ ClassicalFrom 0 T) :
+    Nat.card (MulAut T) ≤ leastIndex T ^ 8 := a.power o na h c
+example (a : SimpleOrders.Residual.{u}) :
+    Tensor.Problem.ClassicalFacts.{u,u,u} 40 ∧ PrimitivePrice.{u} ∧ LogSquare.{u} ∧
+      AutBound.{u} 16 ∧ Choices.{u} 20 := a.laws
+variable {G α : Type u} [Group G] [Finite G] [Fintype α] [Nonempty α] {c : ℝ}
+example (a : SimpleOrders.Residual.{u}) (j : PrimitiveLinear.{u} c) (P : Table α) (ρ : G →* Perm α)
+    (f : Function.Injective ρ) (e : ∀ g, P.Iso P (ρ g)) :
+    omegaSum G ≤ 40*linearConstant c*Real.logb 2 (Fintype.card α) :=
+  a.table j P ρ f e
+example (a : SimpleOrders.Residual.{u}) (N : Subgroup G) [N.Normal] :
+    ∃ J : Subgroup G, NormalGate.Restriction N J ∧
+      Real.logb 2 J.index ≤ xi N * (16 + Real.logb 2 (2 + xi N)) := a.restriction N
+end
+section
 open PairedForms Multiplicative
 variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
     {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
@@ -875,6 +897,66 @@ private def references (items : Std.HashMap Name ConstantInfo)
       if items.contains m && !seen.contains m then todo := todo.push m
   return seen
 
+private def simpleOrderChecks
+    (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
+    CommandElabM Unit := do
+  let old := [`QIso.Supplement.BaseInput, `QIso.Supplement.OrderInput,
+    `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
+    `QIso.Factors.PairGeneration, `QIso.Factors.Schreier, `QIso.Supplement.ComponentInput,
+    `QIso.Factors.PrimitiveSize, `QIso.Factors.PrimitiveSize.price,
+    `QIso.Factors.square_cost, `QIso.Factors.h29, `QIso.Carry.mass, `QIso.Factors.table_mass,
+    `QIso.Factors.kernel_mass, `QIso.NormalGate.restriction,
+    `QIso.Supplement.JointWeight.restriction, `QIso.Supplement.JointWeight.OuterMass,
+    `QIso.Supplement.JointWeight.carry]
+  let previous := [`QIso.Supplement.RemainingBases, `QIso.Supplement.JointWeight.RemainingOuter]
+  let separate := [`QIso.Supplement.JointWeight.OuterOrder, `QIso.Supplement.SimpleOrders.Seven,
+    `QIso.Supplement.SimpleOrders.Nonclassical]
+  let charges := [`QIso.Supplement.JointWeight.Choices, `QIso.Supplement.JointWeight.of_choices,
+    `QIso.Supplement.JointWeight.socle_charge, `QIso.Supplement.JointWeight.product,
+    `QIso.Supplement.JointWeight.orbit_product, `QIso.Supplement.JointWeight.average]
+  let ban := old ++ previous ++ separate ++ [`QIso.Supplement.JointWeight.AutSquare]
+  let odd := [`QIso.Supplement.SimpleOrders.matrix_iff,
+    `QIso.Supplement.SimpleOrders.MatrixSource, `QIso.Supplement.SimpleOrders.matrix,
+    `QIso.Supplement.central_kernel, `QIso.Supplement.centralQuotient,
+    `QIso.Supplement.SimpleOrders.odd_derived, `QIso.Supplement.OddForm.image_derived,
+    `QIso.Supplement.OddForm.faithful, `QIso.Supplement.OddForm.lifts]
+  inspect `QIso.Supplement.SimpleOrders.matrix_iff true odd ban
+  inspect `QIso.Supplement.SimpleOrders.of_scalars true [
+    `QIso.Supplement.SimpleOrders.MatrixSource, `QIso.Supplement.MatrixModel] ban
+  inspect `QIso.Supplement.SimpleOrders.Seven.nonclassical true (odd ++ separate ++ [
+    `QIso.Supplement.Bases.minimal, `QIso.Supplement.SimpleOrders.of_short_base,
+    `QIso.Supplement.Bases.HasBase.order]) (old ++ previous)
+  inspect `QIso.Supplement.SimpleOrders.of_one_action true [
+    `QIso.Supplement.SimpleOrders.Bound, `QIso.Supplement.Bases.HasBase.order] ban
+  inspect `QIso.Supplement.SimpleOrders.residual_of_previous true (previous ++ [
+    `QIso.Supplement.SimpleOrders.of_minimum, `QIso.Supplement.SimpleOrders.eighth,
+    `QIso.Supplement.Bases.OnCosets.minimum, `QIso.Supplement.JointWeight.RemainingOuter.square])
+    (old ++ separate)
+  inspect `QIso.Supplement.SimpleOrders.Residual.laws true [
+    `QIso.Supplement.SimpleOrders.Bound, `QIso.Supplement.SimpleOrders.Supported,
+    `QIso.Supplement.SimpleOrders.Residual.test, `QIso.Supplement.SimpleOrders.Bound.test,
+    `QIso.Supplement.primitive_of_test, `QIso.Supplement.homothetic_descent,
+    `QIso.Supplement.projective_law, `QIso.Supplement.SimpleOrders.Residual.local_bound,
+    `QIso.Supplement.ExplicitModel.local_bound, `QIso.Supplement.SimpleOrders.Bound.local_bound,
+    `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.SimpleOrders.Local.price,
+    `QIso.Supplement.SimpleOrders.Local.simple, `QIso.Supplement.SimpleOrders.five_logs,
+    `QIso.Supplement.SimpleOrders.product_price, `QIso.Supplement.SimpleOrders.nonalternating,
+    `QIso.Supplement.SimpleOrders.Residual.automorphisms,
+    `QIso.Supplement.SimpleOrders.Residual.choices, `QIso.Supplement.SimpleOrders.outer_cost,
+    `QIso.Supplement.SimpleOrders.known_choice, `QIso.Supplement.JointWeight.Direct.square,
+    `QIso.Supplement.JointWeight.Direct.soluble] ban
+  inspect `QIso.Supplement.SimpleOrders.Residual.table true charges ban
+  inspect `QIso.Supplement.SimpleOrders.carry true (charges ++ [
+    `QIso.Supplement.SimpleOrders.h29, `QIso.Supplement.SimpleOrders.conversion,
+    `QIso.Supplement.SimpleOrders.simple_conversion, `QIso.Supplement.SimpleOrders.allowance])
+    (`QIso.Supplement.SimpleOrders.Residual :: ban)
+  inspect `QIso.Supplement.SimpleOrders.Residual.restriction true [
+    `QIso.Supplement.JointWeight.by_order, `QIso.Supplement.JointWeight.AutBound,
+    `QIso.Supplement.JointWeight.socle_automorphisms, `QIso.NormalGate.detected] ban
+  inspect `QIso.Supplement.Inputs.finiteColors true [`QIso.Factors.PrimitiveSize,
+    `QIso.Factors.PrimitiveSize.price, `QIso.Factors.h29] [
+    `QIso.Supplement.SimpleOrders.Residual, `QIso.Supplement.SimpleOrders.Local.price,
+    `QIso.Supplement.SimpleOrders.carry]
 private def jointChecks
     (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
     CommandElabM Unit := do
@@ -1087,6 +1169,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     for ref in ban do
       if deps.contains ref then throwError "{name} refers to {ref}"
     IO.println s!"PATH {name} {deps.toList.length}"
+  simpleOrderChecks inspect
   jointChecks inspect
   let deleted := [`QIso.Supplement.Alternating.quotient_cover,
     `QIso.Supplement.Alternating.augmentation, `QIso.Supplement.Alternating.small_dimension,
@@ -2950,7 +3033,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS orbit labels and the joint ten-c1 bound, unique projective lifts and scalar descent by a common homothety, five Witt designs, sharp actions on eleven and twelve letters, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS simple orders and primitive costs, orbit labels and joint charges, group and representation reductions, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -3101,6 +3184,17 @@ run_cmd do
 #print axioms QIso.Supplement.OrbitLabels.small
 #print axioms QIso.Supplement.OrbitLabels.lookup
 #print axioms QIso.Supplement.OrbitLabels.scans
+#print axioms QIso.Supplement.SimpleOrders.matrix_iff
+#print axioms QIso.Supplement.SimpleOrders.of_scalars
+#print axioms QIso.Supplement.SimpleOrders.Seven.power
+#print axioms QIso.Supplement.SimpleOrders.Seven.nonclassical
+#print axioms QIso.Supplement.SimpleOrders.of_one_action
+#print axioms QIso.Supplement.SimpleOrders.residual_of_previous
+#print axioms QIso.Supplement.SimpleOrders.Nonclassical.residual
+#print axioms QIso.Supplement.SimpleOrders.Residual.laws
+#print axioms QIso.Supplement.SimpleOrders.Residual.table
+#print axioms QIso.Supplement.SimpleOrders.Residual.restriction
+#print axioms QIso.Supplement.SimpleOrders.carry
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

@@ -13,7 +13,7 @@ import Supplement.Suzuki.Image
 import Supplement.Ree.Image
 import Supplement.RootStrings.Positive
 import Supplement.Panels.Covered
-import Supplement.Fork.Pair
+import Supplement.Bruhat.Model
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -72,7 +72,8 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 /-- Nonalternating models with direct proofs for all four reductions.
 Membership only requires a presentation, not a result about its automorphisms. -/
 def ExplicitModel (G : Type v) [Group G] : Prop :=
-  ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G
+  ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G ∨ Hexagon.RootModel G ∨
+    SimplyLaced.Model G
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -182,8 +183,10 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact r.pair
   by_cases z : Hexagon.RootModel G
   · exact z.covered.pinned.pair
+  by_cases b : SimplyLaced.Model G
+  · exact b.pair
   exact a.residual G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r z)))
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun t => t.elim z b))))
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -205,12 +208,15 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact s.outer
   by_cases r : Ree.Image G
   · exact r.outer
+  by_cases b : SimplyLaced.Model G
+  · exact b.outer
   by_cases y : Hexagon.Covered G
   · exact y.solvable
   by_cases z : Panels.Covered G
   · exact z.solvable
   exact a G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun d => y d.covered)))) y z
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r
+      (fun t => t.elim (fun d => y d.covered) b)))) y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na

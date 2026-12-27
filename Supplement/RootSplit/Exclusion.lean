@@ -22,11 +22,11 @@ namespace Relations
 
 theorem split_explicit {C : Coroots (Edge.split F) G} (R : Relations C)
     (s : 2 < Nat.card F) : ExplicitModel G :=
-  Or.inr (Or.inr (Or.inr (R.split_model s)))
+  Or.inr (Or.inr (Or.inr (Or.inl (R.split_model s))))
 
 theorem cubic_explicit [Algebra F K] [Finite K] {h : Module.finrank F K = 3}
     {C : Coroots (Edge.cubic h) G} (R : Relations C) : ExplicitModel G :=
-  Or.inr (Or.inr (Or.inr R.cubic_model))
+  Or.inr (Or.inr (Or.inr (Or.inl R.cubic_model)))
 
 end Relations
 

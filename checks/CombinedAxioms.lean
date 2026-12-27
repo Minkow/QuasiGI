@@ -229,7 +229,15 @@ example (r : Hexagon.RootModel G)
   r.component J h ρ i s
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
-    ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T := Iff.rfl
+    ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
+      SimplyLaced.Model T := Iff.rfl
+example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
+    ExplicitModel T := Or.inr (Or.inr (Or.inr (Or.inr m)))
+example {T : Type v} [Group T] (m : SimplyLaced.Model T) :
+    ∃ x y : T, Subgroup.closure {x,y} = ⊤ := m.pair
+example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T] (m : SimplyLaced.Model T) :
+    IsSolvable (Factors.Out T) ∧ Threshold.Test T ∧ Fusion.Power T (Nat.card (MulAut T)) :=
+  ⟨m.outer,m.test,m.power⟩
 section
 open Subgroup
 variable {T : Type v} [Group T] [Finite T] {X : Type w} [Finite X]
@@ -1067,6 +1075,59 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.square])
   inspect `QIso.Supplement.Panels.Covered.square true panelCount
     (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.solvable])
+  let bruhat := panelAction ++ [
+    `QIso.Supplement.SimplyLaced.LocalData.chambers, `QIso.Supplement.SimplyLaced.LocalData.position,
+    `QIso.Supplement.SimplyLaced.LocalData.descent, `QIso.Supplement.SimplyLaced.LocalData.exchange,
+    `QIso.Supplement.SimplyLaced.LocalData.flip, `QIso.Supplement.SimplyLaced.LocalData.negative,
+    `QIso.Supplement.SimplyLaced.LocalData.disjoint, `QIso.Supplement.SimplyLaced.LocalData.common_normal,
+    `QIso.Supplement.SimplyLaced.LocalData.omit_simple, `QIso.Supplement.SimplyLaced.LocalData.rest_fixed,
+    `QIso.Supplement.SimplyLaced.LocalData.rest_moved, `QIso.Supplement.SimplyLaced.LocalData.minus_normal,
+    `QIso.Supplement.SimplyLaced.LocalData.opposite_primary, `QIso.Supplement.SimplyLaced.LocalData.impossible,
+    `QIso.Supplement.SimplyLaced.LocalData.primary, `QIso.Supplement.SimplyLaced.LocalData.count,
+    `QIso.Supplement.SimplyLaced.LocalData.normal_rest, `QIso.Supplement.SimplyLaced.LocalData.normalized,
+    `QIso.Supplement.SimplyLaced.Form.Closed.erase, `QIso.Supplement.SimplyLaced.LocalData.sylow,
+    `QIso.Supplement.SimplyLaced.LocalData.prime_index, `QIso.Supplement.SimplyLaced.LocalData.borel_card,
+    `QIso.Supplement.SimplyLaced.LocalData.torus_prime, `QIso.Supplement.SimplyLaced.LocalData.divides,
+    `QIso.Supplement.SimplyLaced.LocalData.scalar, `QIso.Supplement.SimplyLaced.LocalData.characters,
+    `QIso.Supplement.SimplyLaced.LocalData.neighbor, `QIso.Supplement.SimplyLaced.LocalData.determined,
+    `QIso.Supplement.SimplyLaced.LocalData.normalizer, `QIso.Supplement.SimplyLaced.LocalData.word_normal,
+    `QIso.Supplement.SimplyLaced.LocalData.neutral, `QIso.Supplement.SimplyLaced.LocalData.agreement,
+    `QIso.Supplement.SimplyLaced.LocalData.same_weight, `QIso.Supplement.SimplyLaced.LocalData.cover,
+    `QIso.Supplement.SimplyLaced.LocalData.turn, `QIso.Supplement.SimplyLaced.LocalData.multiply,
+    `QIso.Supplement.SimplyLaced.LocalData.cross, `QIso.Supplement.SimplyLaced.LocalData.gauss,
+    `QIso.Supplement.SimplyLaced.LocalData.fold, `QIso.Supplement.SimplyLaced.LocalData.collect,
+    `QIso.Supplement.SimplyLaced.LocalData.turn_mem, `QIso.Supplement.SimplyLaced.LocalData.torus_normalizes,
+    `QIso.Supplement.SimplyLaced.LocalData.scale_mem, `QIso.Supplement.SimplyLaced.LocalData.normalize,
+    `QIso.Supplement.SimplyLaced.Form.longest, `QIso.Supplement.SimplyLaced.Form.Opposes.square,
+    `QIso.Supplement.SimplyLaced.Form.Opposes.flip, `QIso.Supplement.SimplyLaced.Form.shorten,
+    `QIso.Supplement.SimplyLaced.Form.crossing, `QIso.Supplement.SimplyLaced.Form.descent,
+    `QIso.Supplement.Hexagon.Axis.separate, `QIso.Supplement.Hexagon.Axis.fixed_vector]
+  let splitOut := bruhat ++ [
+    `QIso.Supplement.SimplyLaced.Model.outer, `QIso.Supplement.SimplyLaced.LocalData.outer,
+    `QIso.Supplement.SimplyLaced.LocalData.small, `QIso.Supplement.Panels.Chambers.outer,
+    `QIso.Supplement.Panels.Frame.Permutes.solvable, `QIso.Supplement.Hexagon.Opposition.outer]
+  let splitOrder := bruhat ++ traceBound ++ [
+    `QIso.Supplement.SimplyLaced.Model.power, `QIso.Supplement.SimplyLaced.LocalData.automorphisms,
+    `QIso.Supplement.SimplyLaced.LocalData.order, `QIso.Supplement.SimplyLaced.LocalData.torus_bound,
+    `QIso.Supplement.SimplyLaced.LocalData.count_cells, `QIso.Supplement.SimplyLaced.LocalData.upper_order,
+    `QIso.Supplement.SimplyLaced.Form.unique_word, `QIso.Supplement.Panels.Chambers.index,
+    `QIso.Supplement.Panels.Frame.Permutes.square_bound]
+  let splitPair := forkPair ++ upperTriangle ++ [
+    `QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.pinned,
+    `QIso.Supplement.SimplyLaced.LocalData.entry, `QIso.Supplement.SimplyLaced.LocalData.roots,
+    `QIso.Supplement.SimplyLaced.LocalData.bracket, `QIso.Supplement.SimplyLaced.Shape.entry,
+    `QIso.Supplement.SimplyLaced.Shape.steps, `QIso.Supplement.SimplyLaced.Shape.fork]
+  inspect `QIso.Supplement.SimplyLaced.Model.pair true splitPair
+    (retired ++ external ++ [`QIso.Supplement.SimplyLaced.Model.power])
+  inspect `QIso.Supplement.SimplyLaced.Model.outer true splitOut
+    (noPanelShortcut ++ [`QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.power])
+  inspect `QIso.Supplement.SimplyLaced.Model.power true splitOrder
+    (noPanelShortcut ++ [`QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.outer,
+      `QIso.Supplement.Fusion.Power.pair, `QIso.Supplement.Panels.Chambers.square])
+  inspect `QIso.Supplement.SimplyLaced.Model.test true
+    (splitOrder ++ [`QIso.Supplement.Fusion.Power.test]) noPanelShortcut
+  inspect `QIso.Supplement.SimplyLaced.Model.component true
+    (splitOrder ++ [`QIso.Supplement.Fusion.Power.component]) noPanelShortcut
   let chamberOut := chamberLabels ++ [
     `QIso.Supplement.Hexagon.Covered.solvable, `QIso.Supplement.Hexagon.Axis.commutator_scalar,
     `QIso.Supplement.Hexagon.Gallery.outer, `QIso.Supplement.Hexagon.Gallery.solvable,
@@ -1269,7 +1330,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Suzuki.Image.pair true suzukiPair (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.outer true suzukiOut (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.estimate true suzukiBounds (retired ++ external)
-  inspect `QIso.Supplement.PairInput.full true (forkPair ++ pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
+  inspect `QIso.Supplement.PairInput.full true (splitPair ++ pinnedPair ++ suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -1446,7 +1507,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.solvable
   ]
   inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
-  inspect `QIso.Supplement.SchreierInput.full true (panelOut ++ chamberOut ++ suzukiOut ++ reeOut ++ classicalSchreier)
+  inspect `QIso.Supplement.SchreierInput.full true (splitOut ++ panelOut ++ chamberOut ++ suzukiOut ++ reeOut ++ classicalSchreier)
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
   let fourOrder := [
     `QIso.Supplement.RankTwo.Image.component, `QIso.Supplement.RankTwo.symplectic,
@@ -1495,7 +1556,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallDegree.cut, `QIso.Supplement.SmallDegree.difference_nonzero]
   inspect `QIso.Supplement.ClassicalFrom.component true (smallClassical ++ sizes)
     (retired ++ external)
-  inspect `QIso.Supplement.OrderInput.full true (rootCost ++ suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.component,
+  inspect `QIso.Supplement.OrderInput.full true (splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
     `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.ClassicalFrom.order]) (retired ++ other ++ [
@@ -1672,7 +1733,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
     `QIso.Supplement.Index.similitudes]
   inspect `QIso.Supplement.ClassicalFrom.split true polarOrders (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
-  let current := [`QIso.Supplement.Hexagon.RootModel.covered,
+  let current := splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.test,
+    `QIso.Supplement.Hexagon.RootModel.covered,
     `QIso.Supplement.Hexagon.Covered.test] ++ suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.test,
     `QIso.Supplement.Ree.Image.test] ++ descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
     `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
@@ -1709,7 +1771,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := rootCost ++ panelOut ++ chamberOut ++ forkPair ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
+  let reduced := splitOrder ++ splitPair ++ splitOut ++ [
+    `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
@@ -1822,7 +1885,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS root counts and fork generation, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1945,6 +2008,11 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit
+#print axioms QIso.Supplement.SimplyLaced.Model.pair
+#print axioms QIso.Supplement.SimplyLaced.Model.outer
+#print axioms QIso.Supplement.SimplyLaced.Model.test
+#print axioms QIso.Supplement.SimplyLaced.Model.component
+#print axioms QIso.Supplement.SimplyLaced.Model.power
 #print axioms QIso.Supplement.SimplyLaced.LocalData.pair
 #print axioms QIso.Supplement.SimplyLaced.LocalData.degree
 #print axioms QIso.Supplement.SimplyLaced.LocalData.power

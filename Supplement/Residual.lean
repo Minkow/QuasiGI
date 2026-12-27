@@ -10,6 +10,7 @@ import Supplement.Unital.Result
 import Supplement.Simplicity.Linear
 import Supplement.Simplicity.Polar
 import Supplement.Suzuki.Image
+import Supplement.Ree.Image
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -67,7 +68,8 @@ theorem small_generators {K V G : Type v} [Field K] [Finite K] [AddCommGroup V]
 
 /-- Nonalternating models with direct proofs for all four reductions.
 Membership only requires a presentation, not a result about its automorphisms. -/
-def ExplicitModel (G : Type v) [Group G] : Prop := ClassicalFrom 0 G ∨ Suzuki.Image G
+def ExplicitModel (G : Type v) [Group G] : Prop :=
+  ClassicalFrom 0 G ∨ Suzuki.Image G ∨ Ree.Image G
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -164,7 +166,9 @@ theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   · exact c.generators na
   by_cases s : Suzuki.Image G
   · exact s.pair
-  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c s)
+  by_cases r : Ree.Image G
+  · exact r.pair
+  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c (fun m => m.elim s r))
 
 theorem ClassicalFrom.outer {G : Type v} [Group G] [Finite G] [IsSimpleGroup G]
     (c : ClassicalFrom 0 G) (na : Diagonal.Nonabelian G) : IsSolvable (Factors.Out G) := by
@@ -184,7 +188,9 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact c.outer na
   by_cases s : Suzuki.Image G
   · exact s.outer
-  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c s)
+  by_cases r : Ree.Image G
+  · exact r.outer
+  exact a G na (fun n w => h ⟨n,w⟩) (fun k => k.elim c (fun m => m.elim s r))
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ => a G na

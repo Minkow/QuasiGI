@@ -150,7 +150,26 @@ example (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] (s : Suzuki.Image T)
 example {T : Type v} [Group T] [IsSimpleGroup T] (s : Suzuki.Image T)
     {X : Type w} [Finite X] (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) :
     ∃ n : ℕ, 2^n ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ (2^n)^6 := s.estimate ρ i
-example (T : Type v) [Group T] : ExplicitModel T ↔ ClassicalFrom 0 T ∨ Suzuki.Image T := Iff.rfl
+example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F) :
+    ∃ g h : Ree.group s, Subgroup.closure {g,h} = ⊤ := Ree.generators s
+example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F) :
+    Nat.card (Ree.group s) = (Nat.card F ^ 3 + 1) * (Nat.card F ^ 3 * (Nat.card F - 1)) :=
+  Ree.order s
+example (T : Type v) [Group T] [IsSimpleGroup T] (s : Ree.Image T) :
+    IsSolvable (Factors.Out T) := s.outer
+example (T : Type v) [Group T] [Finite T] [IsSimpleGroup T] (s : Ree.Image T) :
+    Threshold.Test T := s.test
+example {T : Type v} [Group T] [IsSimpleGroup T] (s : Ree.Image T)
+    {X : Type w} [Finite X] (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) :
+    2^7 ≤ Nat.card X ∧ Nat.card (MulAut T) ≤ Nat.card X ^ 8 := s.estimate ρ i
+example (F : Type v) [Field F] [Finite F] [CharP F 2] (s : Suzuki.Twist F) :
+    s.chart.short = Suzuki.group s := Suzuki.short_eq s
+example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F) :
+    s.chart.short = Ree.group s := Ree.short_eq s
+example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F)
+    {X : Type w} [Finite X] (ρ : Ree.group s →* Equiv.Perm X) (i : Function.Injective ρ) :
+    (Nat.card F - 1)*Nat.card F ≤ Nat.card X := Ree.degree s ρ i
+example (T : Type v) [Group T] : ExplicitModel T ↔ ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T := Iff.rfl
 example (a : BaseInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T]
     (na : Diagonal.Nonabelian T) (alt : ∀ n, ¬ Factors.Alternating T n)
     (cl : ¬ ExplicitModel T) (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J)
@@ -771,7 +790,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Suzuki.first, `QIso.Supplement.Suzuki.fill,
     `QIso.Supplement.Suzuki.U_square, `QIso.Supplement.Suzuki.wt_onto,
     `QIso.Supplement.Ovoid.flip_torus, `QIso.Supplement.Suzuki.reverse_norm,
-    `QIso.Supplement.Suzuki.Image.pair]
+    `QIso.Supplement.Suzuki.Image.pair, `QIso.Supplement.Suzuki.short_eq,
+    `QIso.Supplement.Ovoid.squares]
   let suzukiAction := [
     `QIso.Supplement.Suzuki.pair, `QIso.Supplement.Suzuki.Scales.rigid,
     `QIso.Supplement.Suzuki.Scales.axes, `QIso.Supplement.Suzuki.Scales.leading,
@@ -791,10 +811,38 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Suzuki.Image.estimate, `QIso.Supplement.Suzuki.bound,
     `QIso.Supplement.Suzuki.degree, `QIso.Supplement.RootAction.automorphisms,
     `QIso.Supplement.RootAction.count, `QIso.Supplement.Index.Linear.support_bound]
+  let reePair := [
+    `QIso.Supplement.Ree.generators, `QIso.Supplement.Ree.Lift.all,
+    `QIso.Supplement.Ree.center, `QIso.Supplement.Ovoid.generate,
+    `QIso.Supplement.Ree.short_eq, `QIso.Supplement.Ree.sign_short,
+    `QIso.Supplement.Ovoid.squares, `QIso.Supplement.Ree.no_root,
+    `QIso.Supplement.Ree.Image.pair]
+  let reeAction := [
+    `QIso.Supplement.Ree.pair, `QIso.Supplement.Ree.Scales.rigid,
+    `QIso.Supplement.Ree.Scales.middle_weight, `QIso.Supplement.Ree.Scales.no_exchange,
+    `QIso.Supplement.Ree.Line.axes, `QIso.Supplement.Ree.Binomial.thin,
+    `QIso.Supplement.Ree.norm_eq_zero, `QIso.Supplement.Ree.reverse_norm,
+    `QIso.Supplement.Ovoid.Pairing.invariant, `QIso.Supplement.Ovoid.Pairing.flip_kernel,
+    `QIso.Supplement.Ree.rigid, `QIso.Supplement.Ree.Fixed.scalar,
+    `QIso.Supplement.RootAction.moves, `QIso.Supplement.RootAction.normalizer,
+    `QIso.Supplement.RootAction.index, `QIso.Supplement.Unital.determined]
+  let reeOut := reeAction ++ [
+    `QIso.Supplement.Ree.Image.outer, `QIso.Supplement.Ree.solvable,
+    `QIso.Supplement.RootAction.solvable, `QIso.Supplement.RootAction.abelian,
+    `QIso.Supplement.Unital.to_outer]
+  let reeBounds := reeAction ++ [
+    `QIso.Supplement.Ree.Image.estimate, `QIso.Supplement.Ree.bound,
+    `QIso.Supplement.Ree.degree, `QIso.Supplement.Ree.detect,
+    `QIso.Supplement.Ree.separate, `QIso.Supplement.Ree.transfer,
+    `QIso.Supplement.Index.support_bound, `QIso.Supplement.RootAction.automorphisms,
+    `QIso.Supplement.RootAction.count]
+  inspect `QIso.Supplement.Ree.Image.pair true reePair (retired ++ external)
+  inspect `QIso.Supplement.Ree.Image.outer true reeOut (retired ++ external)
+  inspect `QIso.Supplement.Ree.Image.estimate true reeBounds (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.pair true suzukiPair (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.outer true suzukiOut (retired ++ external)
   inspect `QIso.Supplement.Suzuki.Image.estimate true suzukiBounds (retired ++ external)
-  inspect `QIso.Supplement.PairInput.full true (suzukiPair ++ [`QIso.Supplement.ClassicalFrom.generators])
+  inspect `QIso.Supplement.PairInput.full true (suzukiPair ++ reePair ++ [`QIso.Supplement.ClassicalFrom.generators])
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.SchreierInput])
   let altOut := [`QIso.Supplement.AltAction.series, `QIso.Supplement.AltAction.series_short,
     `QIso.Supplement.AltAction.squares, `QIso.Supplement.AltAction.alternatives,
@@ -971,7 +1019,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.solvable
   ]
   inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
-  inspect `QIso.Supplement.SchreierInput.full true (suzukiOut ++ classicalSchreier)
+  inspect `QIso.Supplement.SchreierInput.full true (suzukiOut ++ reeOut ++ classicalSchreier)
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
   let fourOrder := [
     `QIso.Supplement.RankTwo.Image.component, `QIso.Supplement.RankTwo.symplectic,
@@ -1020,7 +1068,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SmallDegree.cut, `QIso.Supplement.SmallDegree.difference_nonzero]
   inspect `QIso.Supplement.ClassicalFrom.component true (smallClassical ++ sizes)
     (retired ++ external)
-  inspect `QIso.Supplement.OrderInput.full true (suzukiBounds ++ [`QIso.Supplement.Suzuki.Image.component] ++ fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
+  inspect `QIso.Supplement.OrderInput.full true (suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.component,
+    `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ unitaryAction ++ unitaryOrder ++ smallClassical ++ sizes ++ shortCosts ++ projectiveLine ++ primitive ++ [
     `QIso.Supplement.OrderInput, `QIso.Supplement.OrderInput.components,
     `QIso.Supplement.SLImage.order, `QIso.Supplement.ClassicalFrom.order]) (retired ++ other ++ [
     `QIso.Supplement.ComponentInput.of_full, `QIso.Supplement.OrderInput.of_full])
@@ -1147,7 +1196,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
     `QIso.Supplement.Index.similitudes]
   inspect `QIso.Supplement.ClassicalFrom.split true polarOrders (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
-  let current := suzukiBounds ++ [`QIso.Supplement.Suzuki.Image.test] ++ descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
+  let current := suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.test,
+    `QIso.Supplement.Ree.Image.test] ++ descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
     `QIso.Supplement.AutOrderInput, `QIso.Supplement.Threshold.choice,
     `QIso.Supplement.Threshold.bounds, `QIso.Supplement.Threshold.repeated,
     `QIso.Supplement.Threshold.bound, `QIso.Supplement.Threshold.scalars,
@@ -1182,7 +1232,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := suzukiPair ++ suzukiOut ++ [`QIso.Supplement.Suzuki.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
+  let reduced := suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
+    `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
     `QIso.Supplement.OrderInput.full, `QIso.Supplement.ClassicalFrom.order,
@@ -1293,7 +1344,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS Suzuki actions and primitive bases, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS Ree and Suzuki actions, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1345,6 +1396,14 @@ run_cmd do
 #print axioms QIso.Supplement.Suzuki.Image.estimate
 #print axioms QIso.Supplement.Suzuki.Image.test
 #print axioms QIso.Supplement.Suzuki.Image.component
+#print axioms QIso.Supplement.Ree.generators
+#print axioms QIso.Supplement.Ree.order
+#print axioms QIso.Supplement.Ree.Image.outer
+#print axioms QIso.Supplement.Ree.Image.estimate
+#print axioms QIso.Supplement.Ree.Image.test
+#print axioms QIso.Supplement.Ree.Image.component
+#print axioms QIso.Supplement.Ree.short_eq
+#print axioms QIso.Supplement.Suzuki.short_eq
 #print axioms QIso.Supplement.ClassicalFrom.outer
 #print axioms QIso.Supplement.ClassicalFrom.solvable
 #print axioms QIso.Supplement.ClassicalFrom.split

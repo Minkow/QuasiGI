@@ -5,7 +5,7 @@ import Quasigroup.PrimeBridgePull
 /-!
 # Residual automorphism bound
 
-The quantitative hypothesis excludes classical and Suzuki models and
+The quantitative hypothesis excludes classical, Suzuki and Ree models and
 requires failure of the intrinsic test. The older order hypothesis
 and two-generation are one sufficient way to obtain it.
 A sufficient alternative concerns only abstract simple groups, with

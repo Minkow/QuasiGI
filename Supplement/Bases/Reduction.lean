@@ -4,8 +4,8 @@ import Supplement.Bases.Minimum
 # A common external premise for the two order estimates
 
 The premise concerns only faithful primitive actions with socle
-outside the alternating, classical and Suzuki families. It is an explicit
-hypothesis, not a proof of the classification of short bases.
+outside the alternating, classical, Suzuki and Ree models.
+The classification of short bases remains an explicit hypothesis.
 -/
 noncomputable section
 set_option autoImplicit false

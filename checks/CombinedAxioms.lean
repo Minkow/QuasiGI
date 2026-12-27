@@ -176,6 +176,18 @@ example (F : Type v) [Field F] [Finite F] [CharP F 3] (s : Ree.Twist F)
     {X : Type w} [Finite X] (ρ : Ree.group s →* Equiv.Perm X) (i : Function.Injective ρ) :
     Nat.card F ^ 2 ≤ Nat.card X := Ree.degree s ρ i
 section
+variable {I : Type} [Fintype I] {K G : Type v} [Field K] [Finite K] [Group G] [Finite G]
+  {P : SimplyLaced.Form I} (D : SimplyLaced.LocalData P K G)
+  (S : SimplyLaced.Shape P) (u : D.roots.Cartan)
+example : 6 ≤ Nat.card I ∧ Nat.card I ≤ 8 := S.range D.obtuse
+example : Diagram.Small D.frame.adjacent := D.small S
+example : ∃ g h : G, Subgroup.closure {g,h} = ⊤ := D.pair S u
+example {X : Type w} [Finite X] (ρ : G →* Equiv.Perm X) (j : Function.Injective ρ) :
+    Nat.card K ^ (2*Nat.card I - 1) ≤ Nat.card X := SimplyLaced.LocalData.degree u S ρ j
+example : Fusion.Power G (Nat.card K ^ (3*P.positiveRoots.card + 3*Nat.card I)) :=
+  SimplyLaced.LocalData.power u S
+end
+section
 variable {K F G : Type v} [Field K] [Field F] [Algebra F K] [Group G]
   [Finite K] [Finite F] [Finite G] {L : Hexagon.Edge F K} {C : Hexagon.Coroots L G}
 example (H : SimplyLaced.Pinned G) : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := H.pair
@@ -889,6 +901,65 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     [`QIso.Supplement.ClassicalFrom.reduced, `QIso.Supplement.ClassicalFrom.pair,
      `QIso.Supplement.small_generators, `QIso.Supplement.SLImage.pair,
      `QIso.Supplement.AltAction.pair]) (retired ++ external)
+  let upperTriangle := [
+    `QIso.Supplement.SimplyLaced.LocalData.onto, `QIso.Supplement.SimplyLaced.LocalData.detects,
+    `QIso.Supplement.SimplyLaced.LocalData.separate, `QIso.Supplement.SimplyLaced.Separation.test,
+    `QIso.Supplement.SimplyLaced.Separation.reflect, `QIso.Supplement.SimplyLaced.LocalData.axis,
+    `QIso.Supplement.SimplyLaced.LocalData.chart, `QIso.Supplement.SimplyLaced.LocalData.size,
+    `QIso.Supplement.SimplyLaced.LocalData.rotate, `QIso.Supplement.SimplyLaced.LocalData.unrotate,
+    `QIso.Supplement.SimplyLaced.Form.Root.orbit, `QIso.Supplement.SimplyLaced.Form.Pos.descend,
+    `QIso.Supplement.SimplyLaced.Form.sign, `QIso.Supplement.SimplyLaced.Form.even_norm]
+  let shapePair := upperTriangle ++ [
+    `QIso.Supplement.SimplyLaced.LocalData.pair, `QIso.Supplement.SimplyLaced.LocalData.entry,
+    `QIso.Supplement.SimplyLaced.LocalData.roots, `QIso.Supplement.SimplyLaced.LocalData.bracket,
+    `QIso.Supplement.SimplyLaced.Shape.entry, `QIso.Supplement.SimplyLaced.Shape.steps,
+    `QIso.Supplement.SimplyLaced.Shape.fork, `QIso.Supplement.SimplyLaced.Form.past,
+    `QIso.Supplement.SimplyLaced.Form.head_tail, `QIso.Supplement.SimplyLaced.Form.path_root,
+    `QIso.Supplement.SimplyLaced.Roots.generators, `QIso.Supplement.SimplyLaced.Roots.binary,
+    `QIso.Supplement.SimplyLaced.Roots.nonbinary, `QIso.Supplement.SimplyLaced.Extraction.both,
+    `QIso.Supplement.SimplyLaced.Form.recover, `QIso.Supplement.SimplyLaced.Form.word_fixed,
+    `QIso.Supplement.SimplyLaced.Fork.cyclic]
+  inspect `QIso.Supplement.SimplyLaced.LocalData.pair true shapePair (retired ++ external)
+  inspect `QIso.Supplement.SimplyLaced.LocalData.small true [
+    `QIso.Supplement.SimplyLaced.LocalData.adjacent, `QIso.Supplement.SimplyLaced.LocalData.detects,
+    `QIso.Supplement.SimplyLaced.Shape.connected, `QIso.Supplement.SimplyLaced.Form.small,
+    `QIso.Supplement.SimplyLaced.Form.peel_graph, `QIso.Supplement.SimplyLaced.Form.few,
+    `QIso.Supplement.SimplyLaced.Form.joined_root, `QIso.Supplement.SimplyLaced.Form.degree]
+    (retired ++ external)
+  let transverse := upperTriangle ++ [
+    `QIso.Supplement.SimplyLaced.LocalData.lower, `QIso.Supplement.SimplyLaced.LocalData.directions,
+    `QIso.Supplement.SimplyLaced.LocalData.fused, `QIso.Supplement.SimplyLaced.LocalData.linear,
+    `QIso.Supplement.SimplyLaced.LocalData.pointwise, `QIso.Supplement.SimplyLaced.LocalData.parameter,
+    `QIso.Supplement.SimplyLaced.LocalData.Acts.realize, `QIso.Supplement.SimplyLaced.LocalData.Acts.rotate,
+    `QIso.Supplement.SimplyLaced.LocalData.Acts.unrotate, `QIso.Supplement.SimplyLaced.LocalData.Acts.through,
+    `QIso.Supplement.SimplyLaced.LocalData.Acts.back, `QIso.Supplement.SimplyLaced.Form.transversal,
+    `QIso.Supplement.SimplyLaced.Form.apart, `QIso.Supplement.SimplyLaced.Form.partner,
+    `QIso.Supplement.SimplyLaced.Form.paired, `QIso.Supplement.Fusion.Directions.bound,
+    `QIso.Supplement.Fusion.Directions.index, `QIso.Supplement.Fusion.Directions.pairing,
+    `QIso.Supplement.Fusion.Directions.complete, `QIso.Supplement.SimplyLaced.Form.select,
+    `QIso.Supplement.SimplyLaced.Form.tall, `QIso.Supplement.SimplyLaced.Shape.branch,
+    `QIso.Supplement.SimplyLaced.Shape.range, `QIso.Supplement.SimplyLaced.Shape.short_stem,
+    `QIso.Supplement.SimplyLaced.Form.ramp_norm, `QIso.Supplement.SimplyLaced.Form.height_bound,
+    `QIso.Supplement.SimplyLaced.Form.height_sum]
+  let noOrderTable := retired ++ external ++ [
+    `QIso.Supplement.SimplyLaced.LocalData.pair, `QIso.Supplement.Panels.Covered.square,
+    `QIso.Supplement.Hexagon.Covered.test, `QIso.Supplement.Index.aut_pair,
+    `QIso.Supplement.Fusion.Power.pair]
+  inspect `QIso.Supplement.SimplyLaced.LocalData.degree true
+    (transverse ++ [`QIso.Supplement.Fusion.Line.degree]) noOrderTable
+  let traceBound := transverse ++ [
+    `QIso.Supplement.SimplyLaced.LocalData.power, `QIso.Supplement.SimplyLaced.Shape.budget,
+    `QIso.Supplement.SimplyLaced.root_budget, `QIso.Supplement.SimplyLaced.Form.trace_bound,
+    `QIso.Supplement.SimplyLaced.Form.trace, `QIso.Supplement.SimplyLaced.Form.coordinate_sum,
+    `QIso.Supplement.SimplyLaced.Form.moment, `QIso.Supplement.SimplyLaced.Form.root_count,
+    `QIso.Supplement.Fusion.power_of_field]
+  inspect `QIso.Supplement.SimplyLaced.LocalData.power true traceBound noOrderTable
+  inspect `QIso.Supplement.SimplyLaced.Form.longest true [
+    `QIso.Supplement.SimplyLaced.Form.maximum, `QIso.Supplement.SimplyLaced.Form.increase,
+    `QIso.Supplement.SimplyLaced.Form.Pos.induction] (retired ++ external)
+  inspect `QIso.Supplement.SimplyLaced.Form.unique_word true [
+    `QIso.Supplement.SimplyLaced.Form.trivial, `QIso.Supplement.SimplyLaced.Form.shorten,
+    `QIso.Supplement.SimplyLaced.Form.crossing, `QIso.Supplement.SimplyLaced.Form.switch] (retired ++ external)
   let forkPair := [
     `QIso.Supplement.SimplyLaced.Pinned.pair, `QIso.Supplement.SimplyLaced.Roots.generators,
     `QIso.Supplement.SimplyLaced.Roots.binary, `QIso.Supplement.SimplyLaced.Roots.nonbinary,
@@ -1751,7 +1822,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS fork generation, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS root counts and fork generation, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1874,6 +1945,9 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit
+#print axioms QIso.Supplement.SimplyLaced.LocalData.pair
+#print axioms QIso.Supplement.SimplyLaced.LocalData.degree
+#print axioms QIso.Supplement.SimplyLaced.LocalData.power
 #print axioms QIso.Supplement.SimplyLaced.Pinned.pair
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full

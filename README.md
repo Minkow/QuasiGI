@@ -292,6 +292,20 @@ For a subgroup containing $n$, the labels of the root groups it contains form a 
 
 Over the binary field, $n$ and the first root element $X_i(1)$ suffice. Otherwise require two initial steps $i,j,k$ and the [Cartan weights](Supplement/Fork/Cartan.lean) on distinct simple pairs. For a primitive unit $u$, set $t=h_i(u)h_j(u)$. Then $t$ and $ntn^{-1}$ commute and act on $X_i$ by [multipliers](Supplement/Fork/Torus.lean) $u$ and $u^{-1}$, including over the field of three elements. A [commutator](Supplement/Fork/Extraction.lean) in $\langle t,X_i(1)n\rangle$ recovers a nonzero root element, and powers of $t$ give the first root group. The [two-generator criterion](Supplement/Fork/Pair.lean) requires the specified data. No identification by abstract family name is asserted.
 
+### A degree bound from local commutator inclusions
+
+There is a second route to the [generating pair](Supplement/Split/Diagram.lean). Require nonpositive off-diagonal entries and a [path of at least three vertices](Supplement/Lattice/Shape.lean), ending at a vertex with two further arms of lengths one and two. The path and the arms exhaust the simple roots. The [nonedges](Supplement/Lattice/Path.lean) and [step conditions](Supplement/Lattice/Steps.lean) follow. The [local group data](Supplement/Split/Data.lean) still include rank-one pairs and reflection action. For inner product $-1$ require only $[A_x,A_y]\le A_{x+y}$. At nonnegative inner product require commutation. Also impose the simple Cartan action as above.
+
+[Rank one](Supplement/Split/Separation.lean) excludes commuting nonidentity elements in the first case. For each fixed nonidentity element of $A_x$, the commutator map from $A_y$ to $A_{x+y}$ is [bijective](Supplement/Split/Bracket.lean). For a root $z$ let $M(z)$ be the roots pairing to one with $z$. Only pairs $x,z-x$ can interact in $M(z)$. As soon as $|M(z)|\ge3$, a [third direction](Supplement/Lattice/Partners.lean) gives a diagonal fixing the second group and scaling the first and the central group by the same multiplier. This proves [linearity](Supplement/Split/Linear.lean), [independence and fusion](Supplement/Split/Directions.lean).
+
+Let $r$ be the rank, $q$ the field size and $N$ the number of positive roots. A [weighted path](Supplement/Lattice/Rank.lean) gives $6\le r\le8$. The [trace identity](Supplement/Lattice/Trace.lean) and a [root of height $2r-1$](Supplement/Lattice/Tall.lean) show that $m=\max_i|M(e_i)|$ satisfies
+
+$$
+4r\le m+4,\qquad 4N\le r(m+4).
+$$
+
+Thus every faithful permutation action has [degree at least $q^{2r-1}$](Supplement/Split/Budget.lean). The [integer comparison](Supplement/Lattice/Budget.lean) proves the stronger power criterion with target $q^{3N+3r}$. This is a limit on the order that the comparison can absorb. Using it for a group still requires an upper bound on the order of its automorphism group.
+
 ### Two generators from a hexagon pinning
 
 [Pinning](Supplement/Hexagon/Pinning.lean) specifies two embedded rank-one groups over $K$ and $F$, with $K/F$ finite and $|K|>2$. It gives two independent torus characters, generation by the two pairs of opposite simple root groups, and a rotation $n$ whose cube carries each simple root group onto its opposite. Only one torus conjugation by $n$ is required.

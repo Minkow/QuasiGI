@@ -609,6 +609,14 @@ For a nontrivial quotient of $\mathrm{SL}_n(K)$, an [elementary subgroup survive
 
 [The numerical equivalence](Supplement/RepresentationOrder.lean) identifies `RepresentationInput` with the previous linear order bound $|G|\le |V|^{19}$ on the indicated residual quotients. One direction excludes the strict order inequality. For the converse, suppose the comparison holds above that threshold. Density rules out the reducible odd orthogonal lift. Perfection then turns projective equality into equality of the extended images. Faithfulness identifies the central quotient with a classical model of dimension greater than 35, contradicting the exclusions. The new search bypasses this equivalence.
 
+### Descent in common coordinates
+
+[The descent theorem](Supplement/ScalarDescent.lean) recovers a single scalar $\delta$ and identifies the images of the two coefficient fields in the extension. It applies after [perfection restores the ordinary images](Supplement/PerfectImages.lean) from the projective ones.
+
+Write $C$ for the common field, $T$ for the natural image over $K$ and $U\subset C^t$ for the transported copy of the simple module over the prime field. The copy $U$ spans $C^t$. In natural coordinates the [operator ring](Supplement/MatrixUnits.lean) contains $aE_{13}$ for every $a\in K$. Choose $u\in U$ with $\delta=u_3\ne0$. Applying these operators gives $\delta K e_1\subseteq U$. The translates of this whole line span $\delta K^t$ additively, since $T$ acts irreducibly over $K$. Thus $\delta K^t\subseteq U$, and simplicity over the prime field gives equality. No closure of $U$ under $K$ is assumed.
+
+In an arbitrary basis the [line argument](Supplement/ScalarLine.lean) uses a fixed nonzero vector and one common surjective coefficient function. The scalars in $C$ preserving the original rational copy are precisely the image of $D$, as one sees on a basis vector. The same test on $\delta K^t$ recovers the image of $K$. The direct argument uses concrete rank-one operators. The older projection argument remains available for the weaker hypothesis of stability on additive subgroups.
+
 ### Identification from the projective quotient
 
 [Recognition.identify](Supplement/Recognition/Conclusion.lean) compares two of the specified classical rows in the same defining characteristic $p$, over possibly different fields and in dimensions at least 9. An isomorphism of the derived groups modulo their centers determines the family, the matrix field order and the dimension. The proof does not require simplicity or a table of group orders.
@@ -761,6 +769,11 @@ import Supplement
 #check QIso.Supplement.ClassicalFrom.split
 #check QIso.Supplement.primitive_of_test
 #check QIso.Supplement.LowPolar.low
+#check QIso.Supplement.Natural.rank_one_operators
+#check QIso.Supplement.RankOneOperators.line
+#check QIso.Supplement.RankOneOperators.contains
+#check QIso.Supplement.ScalarChart.same_scalars
+#check QIso.Supplement.homothetic_descent
 #check QIso.Supplement.primitive_of_automorphisms
 #check QIso.Supplement.Threshold.height_bound
 #check QIso.Supplement.Inputs.of_simple_order
@@ -783,6 +796,7 @@ LEAN
 The combined verifier checks the library revisions, the original search path and the transitive axioms of every declaration. Its [dependency checks](checks/CombinedAxioms.lean) include the following.
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
+* For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.
 * For `Witt.Model` the checks require all three design arguments, the involution obstruction, both generation arguments, reconstruction of the actions and the gap in faithful transitive degrees for the two larger groups. Generation must avoid the recognition of point stabilizers.
 * For `Octagon.Covered` the generation argument must work without intervals. The outer group and automorphism test must avoid the two-row argument. The permutation bound must pass through both choices of rows and the projection proof.
 * For `TwoLengths.Presented` the verifier traces the four reductions separately. It excludes the degree estimates and the parameter array from the presentation. The automorphism test uses the long pairs alone. The permutation estimate must reach the short strings, the norm polarization and the characteristic-two conjugations.

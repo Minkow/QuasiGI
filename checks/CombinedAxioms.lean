@@ -433,6 +433,25 @@ example {S : Witt.Octads X 0} (t : IsMultiplyPretransitive G X 3)
     Subgroup.closure {a,b} = ⊤ := (d.three t v).generate h k
 end
 section
+open QIso.Separation
+open Module Subgroup
+universe t
+variable {G : Type u} [Group G] {D V : Type v} [Field D] [AddCommGroup V] [Module D V]
+  {K W : Type t} [Field K] [AddCommGroup W] [Module K W]
+  {C Z : Type w} [Field C] [Algebra D C] [Algebra K C] [AddCommGroup Z] [Module C Z]
+  {ρ : G →* AddAut V} {T : Subgroup (W ≃ₗ[K] W)}
+  {α : G →* (Z ≃ₗ[C] Z)} {β : T →* (Z ≃ₗ[C] Z)}
+  {A : ScalarChart D V C Z} {B : ScalarChart K W C Z}
+example [Nontrivial W] (a : A.Extends ρ α) (b : B.Extends (additive T.subtype) β)
+    (d : Dense ρ D) (r : RankOneOperators T) (p : Perfect (⊤ : Subgroup G))
+    (q : Perfect (⊤ : Subgroup T)) (h : ProjectivelyEqual α.range β.range) :
+    ∃ (φ : G →* T) (f : W ≃+ V) (δ : C), Function.Surjective φ ∧ δ ≠ 0 ∧
+      (∀ x, A.incl (f x) = δ • B.incl x) ∧
+      Set.range (algebraMap D C) = Set.range (algebraMap K C) ∧
+      ∀ g x, f ((φ g).val x) = ρ g (f x) :=
+  homothetic_descent a b d r p q h
+end
+section
 open PairedForms Multiplicative
 variable {F E G : Type v} [Field F] [Field E] [Group G] [Finite G] [Finite F]
     {I B C : Type u} [Fintype I] [Finite B] [Finite C] {K : I → Type v} [∀ i, Field (K i)]
@@ -871,6 +890,18 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
   let external := other ++ [`QIso.Supplement.RemainingBases, `QIso.Supplement.BaseInput, `QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
     `QIso.Supplement.OrderInput]
+  let homothety := [
+    `QIso.Supplement.homothetic_descent, `QIso.Supplement.compare_images,
+    `QIso.Supplement.RankOneOperators.line, `QIso.Supplement.RankOneOperators.contains,
+    `QIso.Supplement.ScalarChart.same_scalars, `QIso.Supplement.ScalarChart.scalar_iff,
+    `QIso.Supplement.ScalarChart.transfer_additive, `QIso.Supplement.extension_irreducible,
+    `QIso.Supplement.Dense.spans]
+  let naturalDescent := `QIso.Supplement.Natural.rank_one_operators :: homothety
+  let noProjection := [
+    `QIso.Supplement.project_intertwines, `QIso.Supplement.scalar_descent,
+    `QIso.Supplement.ScalarChart.detect, `QIso.Supplement.ScalarChart.intertwine]
+  inspect `QIso.Supplement.homothetic_descent true homothety (noProjection ++ legacy ++ external)
+  inspect `QIso.Supplement.ExtendedNatural.descend true naturalDescent (noProjection ++ legacy ++ external)
   let primitive := [`QIso.Supplement.ComponentInput, `QIso.Supplement.Primitive.regular,
     `QIso.Supplement.Primitive.faithful_conjugation, `QIso.Supplement.Primitive.simple_factor,
     `QIso.Supplement.Primitive.Rows.surjective, `QIso.Supplement.Primitive.Rows.order,
@@ -942,7 +973,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.LargeClassical.representation true classicalCase (legacy ++ external ++ [
     `QIso.Supplement.PermutationConstituent, `QIso.Supplement.RowIdentification,
     `QIso.Supplement.MatrixAutomorphismInput])
-  let classification := deleted ++ classicalCase ++ [`QIso.Supplement.LargeClassical.representation,
+  let classification := naturalDescent ++ deleted ++ classicalCase ++ [`QIso.Supplement.LargeClassical.representation,
     `QIso.Supplement.Alternating.large_deleted,
     `QIso.Supplement.large_alternatives, `QIso.Supplement.RepresentationInput,
     `QIso.Supplement.LinearModel.large_linear, `QIso.Supplement.LinearModel.extended,
@@ -2555,7 +2586,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.PolarIndex.chart, `QIso.Supplement.Index.Isometric.count,
     `QIso.Supplement.Index.similitudes]
   inspect `QIso.Supplement.ClassicalFrom.split true polarOrders (retired ++ external ++ [`QIso.Supplement.PolarPair.derived_pair])
-  let current := splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.test,
+  let current := naturalDescent ++ splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.test,
     `QIso.Supplement.Hexagon.RootModel.covered,
     `QIso.Supplement.Hexagon.Covered.test] ++ suzukiBounds ++ reeBounds ++ [`QIso.Supplement.Suzuki.Image.test,
     `QIso.Supplement.Ree.Image.test] ++ descent ++ polarOrders ++ [`QIso.Supplement.ClassicalFrom.split] ++ intrinsic ++ tests ++ deleted ++ classicalCase ++ [
@@ -2593,7 +2624,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := WittPaths.wittPair ++ WittPaths.wittOut ++ WittPaths.wittTest ++ WittPaths.wittCost ++ eightPair ++ eightOut ++ eightTest ++ eightPower ++ rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
+  let reduced := naturalDescent ++ WittPaths.wittPair ++ WittPaths.wittOut ++ WittPaths.wittTest ++ WittPaths.wittCost ++ eightPair ++ eightOut ++ eightTest ++ eightPower ++ rankFourTest ++ rankFourPower ++ splitOrder ++ splitPair ++ splitOut ++ [
     `QIso.Supplement.SimplyLaced.Model.test, `QIso.Supplement.SimplyLaced.Model.component] ++ rootCost ++ panelOut ++ chamberOut ++ forkPair ++ twoGen ++ mixedPath ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
@@ -2707,7 +2738,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS three Witt designs, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS scalar descent by a common homothety, three Witt designs, two long-cycle actions and the derived plane, eight-root intervals, independent shears, all four rank-four reductions, binary shears, short and long root strings, rank-four lattice, paired-root deletion and Sylow recognition, mixed-path generators, dual field parameters, opposite pairs, weighted orbit counts, quadratic labels, SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2821,6 +2852,11 @@ run_cmd do
 #print axioms QIso.Supplement.Witt.Plane.out_dvd
 #print axioms QIso.Supplement.Witt.Plane.automorphisms
 #print axioms QIso.Supplement.Witt.Plane.component
+#print axioms QIso.Supplement.Natural.rank_one_operators
+#print axioms QIso.Supplement.RankOneOperators.line
+#print axioms QIso.Supplement.RankOneOperators.contains
+#print axioms QIso.Supplement.ScalarChart.same_scalars
+#print axioms QIso.Supplement.homothetic_descent
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.count
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.outer
 #print axioms QIso.Supplement.Panels.Chambers.Sizes.odd

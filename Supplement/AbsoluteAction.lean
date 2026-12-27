@@ -28,7 +28,7 @@ variable {G : Type u} [Group G] {K V : Type v} [Field K] [AddCommGroup V] [Modul
 def Extends (A : ScalarChart K V C Z) (ρ : G →* AddAut V) (α : G →* (Z ≃ₗ[C] Z)) : Prop :=
   ∀ g x, α g (A.incl x) = A.incl (ρ g x)
 
-theorem transfer_operator (e : A.Extends ρ α) (H : Submodule C Z)
+theorem transfer_additive (e : A.Extends ρ α) (H : AddSubgroup Z)
     (st : ∀ g, ∀ z ∈ H, α g z ∈ H)
     {f : AddMonoid.End V} (h : f ∈ operatorRing ρ) :
     ∃ t : End C Z, (∀ x, t (A.incl x) = A.incl (f x)) ∧ ∀ z ∈ H, t z ∈ H := by
@@ -51,6 +51,12 @@ theorem transfer_operator (e : A.Extends ρ α) (H : Submodule C Z)
     obtain ⟨a,ha,h⟩ := u
     obtain ⟨b,hb,k⟩ := v
     exact ⟨a*b,fun x => (congrArg a (hb x)).trans (ha _),fun z m => h _ (k z m)⟩
+
+theorem transfer_operator (e : A.Extends ρ α) (H : Submodule C Z)
+    (st : ∀ g, ∀ z ∈ H, α g z ∈ H)
+    {f : AddMonoid.End V} (h : f ∈ operatorRing ρ) :
+    ∃ t : End C Z, (∀ x, t (A.incl x) = A.incl (f x)) ∧ ∀ z ∈ H, t z ∈ H := by
+  exact A.transfer_additive e H.toAddSubgroup st h
 
 theorem absolute (e : A.Extends ρ α) (d : Dense ρ K) : IrreducibleOver C (additive α) := by
   intro H st

@@ -1,10 +1,12 @@
-import Supplement.MatrixUnits
+import Supplement.ScalarLine
 import Supplement.PerfectImages
 
 /-!
 # Descent from equality of projective images
 
-Project from the common extended space by a linear functional chosen
+For natural matrices the rank-one operators determine a common
+scalar and recover both coefficient fields. With only the abstract
+stability criterion one can instead project by a linear functional chosen
 to be nonzero on one natural vector. Irreducibility on the source uses
 a matrix unit with arbitrary coefficients. The target uses the original
 density hypothesis. This route needs no identification of trace fields.
@@ -47,6 +49,50 @@ theorem extension_irreducible (a : A.Extends ρ α)
   obtain ⟨u,t⟩ := sub ⟨g,rfl⟩
   rw [←t]
   exact h _ z hz
+
+/-- In the specified common coordinates, one scalar carries the whole
+natural copy onto the original copy. Both coefficient fields have
+the same image in the extension. -/
+theorem homothetic_descent [Nontrivial W] (a : A.Extends ρ α)
+    (b : B.Extends (additive T.subtype) β) (d : Dense ρ D)
+    (r : RankOneOperators T) (gperf : Perfect (⊤ : Subgroup G)) (tperf : Perfect (⊤ : Subgroup T))
+    (h : ProjectivelyEqual α.range β.range) :
+    ∃ (q : G →* T) (e : W ≃+ V) (δ : C), Function.Surjective q ∧ δ ≠ 0 ∧
+      (∀ x, A.incl (e x) = δ • B.incl x) ∧
+      Set.range (algebraMap D C) = Set.range (algebraMap K C) ∧
+      ∀ g x, e ((q g).val x) = ρ g (e x) := by
+  obtain ⟨q,onto,eq⟩ := compare_images α β gperf tperf h (extension_injective b)
+  have st (g : T) (z : Z) (m : z ∈ A.incl.range) : β g z ∈ A.incl.range := by
+    obtain ⟨x,rfl⟩ := m
+    obtain ⟨g,rfl⟩ := onto g
+    exact ⟨ρ g x,by rw [eq,a]⟩
+  have irr := extension_irreducible a b d (by
+    rintro _ ⟨g,rfl⟩
+    exact ⟨q g,eq g⟩)
+  obtain ⟨δ,n,c⟩ := r.contains A b st irr
+  choose e he using fun x => (show ∃ y, A.incl y = δ • B.incl x from c x)
+  let f : W →+ V :=
+    { toFun := e
+      map_zero' := A.injective (by rw [he,map_zero,map_zero,smul_zero])
+      map_add' := fun x y => A.injective (by rw [map_add A.incl,he,he,he,map_add,smul_add]) }
+  have k (x : W) : A.incl (f x) = δ • B.incl x := he x
+  have equiv (g : G) (x : W) : f ((q g).val x) = ρ g (f x) := by
+    apply A.injective
+    rw [k,←a,k,map_smul,←eq,b]
+    rfl
+  have inj : Function.Injective f := by
+    intro x y p
+    apply B.injective
+    apply smul_right_injective Z n
+    exact (k x).symm.trans ((congrArg A.incl p).trans (k y))
+  have im (g : G) (y : V) (hy : y ∈ f.range) : ρ g y ∈ f.range := by
+    obtain ⟨z,rfl⟩ := hy
+    exact ⟨_,equiv g z⟩
+  obtain ⟨x,hx⟩ := exists_ne (0 : W)
+  have all : Function.Surjective f := d.spans f.range im ⟨x,rfl⟩
+    (fun m => hx (inj (m.trans (map_zero f).symm)))
+  let u := AddEquiv.ofBijective f ⟨inj,all⟩
+  exact ⟨q,u,δ,onto,n,k,ScalarChart.same_scalars u n k,equiv⟩
 
 theorem project_intertwines (a : A.Extends ρ α)
     (b : B.Extends (additive T.subtype) β) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)

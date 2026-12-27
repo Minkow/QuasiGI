@@ -81,7 +81,8 @@ theorem ExtendedNatural.descend {p : ℕ} [Fact p.Prime] {ρ : G →* AddAut V}
         ((derived_inclusion e).trans (commutator_le_self _))
     have t : T ≤ quadraticGroup K O.q := by rw [same,odd]; exact commutator_le_self _
     exact (O.reducible (by omega) t (extension_irreducible a b d sub)).elim
-  obtain ⟨φ,u,onto,hit⟩ := scalar_descent a b d lin (nat.unit p (by omega)) q.perfect (nat.perfect (by omega)) e
+  obtain ⟨φ,u,_,onto,_,_,_,hit⟩ := homothetic_descent a b d
+    (nat.rank_one_operators p (by omega)).2 q.perfect (nat.perfect (by omega)) e
   exact ⟨K,W,inferInstance,inferInstance,inferInstance,inferInstance,inferInstance,
     inferInstance,T,φ,u,nat,B.dimension.trans A.dimension.symm,onto,hit⟩
 

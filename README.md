@@ -45,7 +45,7 @@ For the permutation estimate the acting group must also have order above $2^{26}
 | Parameter | Remaining hypothesis |
 | --- | --- |
 | [Permutation](Supplement/Index/Residual.lean) | The order estimate below for a faithful primitive coset action of an almost simple group with socle $T$ |
-| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork) and [two-length path](#two-generators-along-a-path-with-two-root-lengths) presentations |
+| [Generation](Supplement/Residual.lean) | Two generators for $T$ outside the [hexagon](#two-generators-from-a-hexagon-pinning), [fork](#two-generators-at-a-simply-laced-fork), [two-length path](#two-generators-along-a-path-with-two-root-lengths) and [rank-four](#a-rank-four-presentation-with-two-root-lengths) presentations |
 | [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root](#the-stabilizer-of-opposite-chambers) and [arbitrary-rank chamber](#a-chamber-criterion-in-arbitrary-rank) presentations |
 | [Automorphism order](Supplement/Threshold/Input.lean) | $\lvert\operatorname{Aut}(T)\rvert\,(\lvert D\rvert-1)\le \lvert V\rvert^{40}$ for a faithful dense $D$-linear action of a quasisimple group $G$ with $G/Z(G)=T$ and $\dim_D V\ge40$ |
 
@@ -477,6 +477,20 @@ The [root chart](Supplement/RootSystem/Chart.lean) assigns two subgroups $A_x,Z_
 [Collection](Supplement/RootSystem/Positive.lean) gives a $p$-group $U$ of order at most $\prod_x|A_x|$. Let $T$ be the group acting by reciprocal scalars on the simple pairs. It [normalizes](Supplement/RootSystem/Scalars.lean) every positive root group by height descent. To reduce a reflection word $s_iw$, pull the simple pair at $i$ back through $w$. If the positive member stays positive then the image of $U$ contains the negative simple group at $i$. Otherwise the first turn that changes its sign [cancels](Supplement/RootSystem/Deletion.lean) with $s_i$ up to a factor in $T$. Transport of the two ordered groups suffices even with different parameter fields.
 
 This [deletion argument](Supplement/RootSystem/Descent.lean) and the [rank-one covering argument](Supplement/RootSystem/Cover.lean) give $N(U)=UT$. Since no [nonidentity diagonal](Supplement/RootSystem/Torus.lean) has order $p$, the [normalizer criterion](Supplement/RootSystem/Sylow.lean) makes $U$ a Sylow subgroup. A word sending the positive simple groups to the negative ones up to permutation [also reverses the other side](Supplement/RootSystem/Reversal.lean). The [intersection](Supplement/RootSystem/Opposite.lean) is normal and hence trivial. Each relative position is [encoded](Supplement/RootSystem/Positions.lean) by one sign per positive index, so there are at most $\prod_x|A_x|$ positions. This yields the [chamber hypotheses and both counts](Supplement/RootSystem/Chambers.lean) below without assuming a group order or a Weyl group presentation.
+
+### A rank-four presentation with two root lengths
+
+Here is a more concrete [criterion](Supplement/TwoLengths/Model.lean) with the relative roots of type $F_4$. It treats a split parameter field and a quadratic extension at the two short nodes. In simple coordinates $(a,b,c,d)$ from the long end use
+$$
+Q=2a^2+2b^2+c^2+d^2-2ab-2bc-cd.
+$$
+Short roots have $Q=1$. Long roots have $Q=2$ and both $c,d$ even. Positive roots have nonnegative coordinates. The [hypotheses](Supplement/TwoLengths/Data.lean) are a generating frame with cross-sign commutation, root groups with the simple reflection action, the indicated simple scale multipliers and the positive commutator inclusions by height. There are no assumptions on a Sylow subgroup, a reversing word, the order of the group, or the size of an automorphism group.
+
+For a positive root only a reflection in that same simple root can make a coordinate negative. Indeed, [deleting that coordinate](Supplement/TwoLengths/Chamber.lean) separates its contribution to the norm from a nonnegative remainder. Parity forces the remainder to vanish if the reflected coordinate is negative. The sum of the weighted coordinate drops is $2Q$, giving descent. The [sixth power](Supplement/TwoLengths/Rotation.lean) of the ordered product acts by negation. Thus the reversal and both inward steps used in the generating pair follow from the lattice.
+
+For the binary field the [ordinary edge](Supplement/TwoLengths/Edge.lean) also follows. Among roots above height one the face on $C,D$ contains only $C+D$, and that on $A,D$ is empty. [Reflecting the face](Supplement/TwoLengths/Turns.lean) sends its simple groups to negative groups and preserves positivity outside the face. After collecting the one possible factor, [trivial intersection](Supplement/TwoLengths/Slice.lean) kills the remaining product. The short commutator is nontrivial since otherwise two simple groups would coincide. This proves [binary generation](Supplement/TwoLengths/Split.lean) without a diagonal hypothesis. The [quadratic case](Supplement/TwoLengths/Twisted.lean) includes the extension of order four over the binary field.
+
+The [long roots](Supplement/TwoLengths/Dual.lean) inject into integral four-vectors with sum of squares two. There are at most $\binom42 2^2=24$ such vectors. A linear map doubling $Q$ sends short roots injectively to long roots. Taking signs into account [bounds each positive family](Supplement/TwoLengths/Counts.lean) by twelve. Consequently the chamber counts use $(N,r)=(24,4)$ in the split case and $(36,6)$ in the quadratic case. Two-generation and solvability of the outer group follow from the presentation alone. The [three degree comparisons](Supplement/TwoLengths/Parameters.lean) still take the local commutator blocks specified below. No identification of an abstract simple group with a presentation is assumed by the reductions.
 
 ### Unequal fields in rank at most four
 

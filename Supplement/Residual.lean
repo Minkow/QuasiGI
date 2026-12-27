@@ -15,6 +15,7 @@ import Supplement.RootStrings.Positive
 import Supplement.Panels.Covered
 import Supplement.Bruhat.Model
 import Supplement.MixedPair.Conclusion
+import Supplement.TwoLengths.Model
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -79,7 +80,8 @@ def ExplicitModel (G : Type v) [Group G] : Prop :=
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
     (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Pinned G →
-      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G → ∃ x y : G, Subgroup.closure {x,y} = ⊤
+      ¬ SimplyLaced.Pinned G → ¬ MixedPair.Pinned G → ¬ TwoLengths.Presented G →
+        ∃ x y : G, Subgroup.closure {x,y} = ⊤
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
@@ -171,7 +173,9 @@ theorem PairInput.residual (a : PairInput.{v}) (G : Type v) [Group G] [Finite G]
   · exact f.pair
   by_cases m : MixedPair.Pinned G
   · exact m.pair
-  exact a G na alt c h f m
+  by_cases p : TwoLengths.Presented G
+  · exact p.pair
+  exact a G na alt c h f m p
 
 theorem PairInput.full (a : PairInput.{v}) : Factors.PairGeneration.{v} := by
   intro G _ _ _ na
@@ -222,7 +226,7 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
       (fun t => t.elim (fun d => y d.covered) b)))) y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
-  fun G _ _ _ na _ _ _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
   fun G _ _ _ na _ _ _ _ => a G na

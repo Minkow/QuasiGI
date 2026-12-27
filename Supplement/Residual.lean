@@ -1,6 +1,8 @@
 import Supplement.AlternatingGroup.Pair
 import Supplement.AlternatingGroup.Outer
 import Supplement.RankTwo.Outer
+import Supplement.RankThree.Conclusion
+import Supplement.Mirror.Result
 import Supplement.BinaryFour.Alternating
 import Supplement.LowPolar.Ends
 import Supplement.PolarPair.Generators
@@ -46,12 +48,16 @@ theorem ClassicalFrom.simple {G : Type v} [Group G] (c : ClassicalFrom 5 G) : Is
   subst J
   exact Simplicity.polar_simple hi O
 
-/-- Three-dimensional models and the next three dimensions with enough fixed scalars. -/
+/-- Low-dimensional presentations with direct generators, including all
+five-spaces and six-spaces with three hyperbolic pairs. -/
 def SmallPolar (G : Type v) [Group G] : Prop :=
   ∃ (K V : Type v) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
     (_ : Module K V) (_ : Finite V) (O : Polar.Model K V),
     Classical K V (fullGroup O) ∧ 3 ≤ finrank K V ∧ finrank K V ≤ 6 ∧
-      (finrank K V = 3 ∨ FixedPair.Enough O.s) ∧ Nonempty (G ≃* Projectivization (fullGroup O))
+      ((finrank K V = 3 ∨ FixedPair.Enough O.s) ∨
+      (finrank K V = 6 ∧ Nonempty (Polar.Chart O 3)) ∨
+      (finrank K V = 4 ∧ LowPolar.SplitCase O ∧ 2 < Nat.card K) ∨ finrank K V = 5) ∧
+    Nonempty (G ≃* Projectivization (fullGroup O))
 
 theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : ClassicalFrom 0 G := by
   obtain ⟨K,V,_,_,_,_,_,O,c,_,_,_,e⟩ := p
@@ -61,7 +67,13 @@ theorem SmallPolar.classical {G : Type v} [Group G] (p : SmallPolar G) : Classic
 theorem SmallPolar.pair {G : Type v} [Group G] [IsSimpleGroup G] (p : SmallPolar G) :
     ∃ x y : G, Subgroup.closure {x,y} = ⊤ := by
   obtain ⟨K,V,_,_,_,_,_,O,_,lo,hi,r,⟨e⟩⟩ := p
-  exact NormCircle.small lo hi r e
+  by_cases t : FixedPair.Enough O.s
+  · exact NormCircle.small lo hi (Or.inr t) e
+  rcases r with a|⟨d,⟨C⟩⟩|⟨d,f,q⟩|d
+  · exact NormCircle.small lo hi a e
+  · exact RankThree.pair C d e
+  · exact Mirror.four_small d f q t e
+  exact Mirror.five_small d t e
 
 def PairInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →

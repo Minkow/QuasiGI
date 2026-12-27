@@ -51,10 +51,10 @@ theorem stored_at [Finite V] (B : Packet C i) (h : B.matrix ∈ H)
   rw [e] at r
   exact ⟨f,(H.mul_mem_cancel_right k).mp r,w⟩
 
-theorem central_at (ne : j ≠ i) (l : ContainsLinear C H)
-    (p : E C i ∈ growth H (singE C j)) (b : ¬ FullDegree.Flat O) {t : K}
+theorem central_if (ne : j ≠ i) (l : ContainsLinear C H)
+    (p : E C i ∈ growth H (singE C j)) (b : ¬ FullDegree.Flat O ∨ (2 : K) ≠ 0) {t : K}
     (m : Admits O t) : HasLong H O (E C j) t := by
-  obtain ⟨a,r⟩ := FullDegree.coefficient m (Or.inl b)
+  obtain ⟨a,r⟩ := FullDegree.coefficient m b
   have f := l.positive ne 1
   rw [one_smul] at f
   obtain ⟨g,mg,k⟩ := f
@@ -62,6 +62,11 @@ theorem central_at (ne : j ≠ i) (l : ContainsLinear C H)
   refine ⟨_,closed mg mw,FullDegree.scalar_formula (singE C _) (by rw [EF,if_neg ne])
     (by rw [O.B.scale,EE,mul_zero]) k.slide q ?_ r⟩
   rw [O.B.scale,FE,if_pos rfl,mul_one]
+
+theorem central_at (ne : j ≠ i) (l : ContainsLinear C H)
+    (p : E C i ∈ growth H (singE C j)) (b : ¬ FullDegree.Flat O) {t : K}
+    (m : Admits O t) : HasLong H O (E C j) t :=
+  central_if ne l p (Or.inl b) m
 
 def Edges (C : Chart O n) (H : Subgroup (V ≃ₗ[K] V)) : Prop :=
   (∀ {i j}, i ≠ j → Roots H O (E C i) (E C j)) ∧

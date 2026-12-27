@@ -4,8 +4,8 @@ import Supplement.Rotation.Choice
 /-!
 # Separating a linear generator from a unipotent isometry
 
-The two factors commute because the auxiliary isometry fixes the
-first two pairs. A single power extracts the linear factor even
+It suffices for the auxiliary isometry to commute with a local
+linear block. In particular it may fix the first two pairs. A single power extracts the linear factor even
 over the field of order three.
 -/
 noncomputable section
@@ -45,7 +45,8 @@ theorem start (H : Subgroup (V ≃ₗ[K] V)) (C : Chart O n)
   rw [t]
   trivial
 
-theorem combine [Fintype K] (m : 3 ≤ n) (a : Reserved C g) (b : g ∈ Recognition.Derived O)
+theorem combine_local [Fintype K] (m : 3 ≤ n) (a : ∀ A : Matrix.SpecialLinearGroup (Fin n) K,
+    Rotation.Local (first_edge m) A → Commute (linear C A) g) (b : g ∈ Recognition.Derived O)
     (y : g ^ (Fintype.card K ^ 2) = 1) :
     ∃ r s : Recognition.Derived O, ∀ H : Subgroup (V ≃ₗ[K] V),
       r.val ∈ H → s.val ∈ H → ContainsLinear C H ∧ g ∈ H := by
@@ -57,7 +58,13 @@ theorem combine [Fintype K] (m : 3 ≤ n) (a : Reserved C g) (b : g ∈ Recognit
   intro H r s
   change linear C B * g ∈ H at s
   have x := H.pow_mem s (Fintype.card K ^ 2)
-  rw [(a.commutes (inside O b) m t).mul_pow,y,mul_one,←map_pow,p] at x
+  rw [(a _ t).mul_pow,y,mul_one,←map_pow,p] at x
   exact ⟨start H C (d (H.comap (linear C)) r x),(H.mul_mem_cancel_left x).mp s⟩
+
+theorem combine [Fintype K] (m : 3 ≤ n) (a : Reserved C g) (b : g ∈ Recognition.Derived O)
+    (y : g ^ (Fintype.card K ^ 2) = 1) :
+    ∃ r s : Recognition.Derived O, ∀ H : Subgroup (V ≃ₗ[K] V),
+      r.val ∈ H → s.val ∈ H → ContainsLinear C H ∧ g ∈ H := by
+  exact combine_local m (fun _ t => a.commutes (inside O b) m t) b y
 
 end QIso.Supplement.PolarPair

@@ -75,16 +75,16 @@ theorem at_point (z : NoLong O) (s : Singular O u) (n : u ≠ 0)
   exact commutatorElement_eq_one_iff_mul_comm.mp
     ((show HasLong ⊥ O u 0 from ⟨1,one_mem _,zero_long _ _⟩).mem d)
 
-theorem either_point {x : V} {r : Fin 2 → V} {i j k : Fin 2}
+theorem either_point {x : V} {r : Fin n → V} {i j k : Fin n}
     (z : NoLong O) (s : Singular O (r k)) (n : r k ≠ 0)
     (p : O.B (r k) x = 0) (q : ∀ i, O.B (r k) (r i) = 0)
     (a : PolarPair.Short O (r k) x g)
-    (ij : i ≠ j) (b : PolarPair.Short O (r i) (c • r j) f)
+    (ij : i = k ∨ j = k) (b : PolarPair.Short O (r i) (c • r j) f)
     (u : g ∈ fullGroup O) (v : f ∈ fullGroup O) : g*f = f*g := by
   by_cases e : i = k
   · subst i
     exact at_point z s n p (by rw [O.B.scale,q,mul_zero]) a b u v
-  have e : j = k := by omega
+  have e : j = k := ij.resolve_left e
   subst j
   exact at_point z s n p (by rw [O.B.scale,O.B.scale,q,mul_zero,mul_zero]) a b.swap.scale u v
 
@@ -99,9 +99,9 @@ theorem commutes (C : Chart O 2) (z : NoLong O) {i j : Fin 2} (ij : i ≠ j)
     apply mem_centralizer_singleton_iff.mpr
     have u := elementary_step C t a
     rcases b with b|b
-    · apply either_point z (singE C k) (nzE C k) _ (EE C k) u.swap.scale ij b (linear_iso _ _) v
+    · apply either_point z (singE C k) (nzE C k) _ (EE C k) u.swap.scale (by omega : i = k ∨ j = k) b (linear_iso _ _) v
       rw [O.B.scale,O.B.scale,EF,if_neg t,mul_zero,mul_zero]
-    apply either_point z (singF C l) (nzF C l) _ (FF C l) u ij b (linear_iso _ _) v
+    apply either_point z (singF C l) (nzF C l) _ (FF C l) u (by omega : i = l ∨ j = l) b (linear_iso _ _) v
     rw [O.B.scale,FE,if_neg t.symm,mul_zero]
   exact mem_centralizer_singleton_iff.mp ((show A ∈ (centralizer {f}).comap (linear C) by
     rw [h]; trivial))

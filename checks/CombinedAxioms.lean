@@ -633,7 +633,54 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.Classical.derived_pair true classicalPairs pairFree
   inspect `QIso.Supplement.ClassicalFrom.pair true classicalPairs pairFree
   inspect `QIso.Supplement.LargeClassical.pair true classicalPairs (retired ++ external)
-  let fixedPairs := [
+  let threePlanes := [
+    `QIso.Supplement.RankThree.pair, `QIso.Supplement.RankThree.small,
+    `QIso.Supplement.RankThree.with_long, `QIso.Supplement.RankThree.recover,
+    `QIso.Supplement.RankThree.without_long, `QIso.Supplement.RankThree.new_direction,
+    `QIso.Supplement.RankThree.block, `QIso.Supplement.RankThree.shear,
+    `QIso.Supplement.RankThree.binary_pair, `QIso.Supplement.RankThree.binary,
+    `QIso.Supplement.RankThree.turn, `QIso.Supplement.RankThree.cube,
+    `QIso.Supplement.RankThree.scalar, `QIso.Supplement.RankThree.regular,
+    `QIso.Supplement.RankThree.directions, `QIso.Supplement.RankThree.ready,
+    `QIso.Supplement.PolarPair.combine_local, `QIso.Supplement.PolarPair.Packet.central_if]
+  inspect `QIso.Supplement.RankThree.pair true threePlanes (retired ++ external)
+  let pivots := [
+    `QIso.Supplement.Pivot.ternary, `QIso.Supplement.Pivot.from_turn,
+    `QIso.Supplement.Pivot.quarter, `QIso.Supplement.Pivot.fourth,
+    `QIso.Supplement.Pivot.exhaust, `QIso.Supplement.Pivot.twice,
+    `QIso.Supplement.Pivot.inside_diff, `QIso.Supplement.Pivot.difference,
+    `QIso.Supplement.Pivot.prime, `QIso.Supplement.Pivot.multiples,
+    `QIso.Supplement.Pivot.long_sum, `QIso.Supplement.Pivot.pack,
+    `QIso.Supplement.Pivot.pair]
+  inspect `QIso.Supplement.Pivot.ternary true pivots (retired ++ external)
+  let commonAxes := [
+    `QIso.Supplement.Mirror.Axes.independent, `QIso.Supplement.Mirror.Axes.ext,
+    `QIso.Supplement.Mirror.Axes.swap, `QIso.Supplement.Mirror.Axes.weights,
+    `QIso.Supplement.Mirror.packed, `QIso.Supplement.Mirror.scalar,
+    `QIso.Supplement.Mirror.spans, `QIso.Supplement.Mirror.cast,
+    `QIso.Supplement.Mirror.multiples, `QIso.Supplement.Mirror.unitary,
+    `QIso.Supplement.Mirror.diagonal, `QIso.Supplement.Mirror.nonalternating,
+    `QIso.Supplement.Mirror.reflect, `QIso.Supplement.Mirror.transfer,
+    `QIso.Supplement.Mirror.exchange, `QIso.Supplement.Mirror.opposite,
+    `QIso.Supplement.Mirror.powers, `QIso.Supplement.Mirror.Diagonal.power,
+    `QIso.Supplement.Mirror.Diagonal.commutes, `QIso.Supplement.Mirror.Diagonal.conj,
+    `QIso.Supplement.Mirror.conjugate, `QIso.Supplement.Mirror.fill,
+    `QIso.Supplement.Mirror.eigen, `QIso.Supplement.Mirror.pair]
+  let fourAxes := [
+    `QIso.Supplement.Mirror.four_small, `QIso.Supplement.Mirror.four,
+    `QIso.Supplement.Mirror.double_swap, `QIso.Supplement.Mirror.other,
+    `QIso.Supplement.Mirror.return_line, `QIso.Supplement.Mirror.across_move]
+  let fiveAxes := [
+    `QIso.Supplement.Mirror.five_small, `QIso.Supplement.Mirror.five,
+    `QIso.Supplement.Mirror.five_unitary, `QIso.Supplement.Mirror.ternary_axes,
+    `QIso.Supplement.Mirror.rank_one, `QIso.Supplement.Mirror.equal_lengths,
+    `QIso.Supplement.Mirror.odd, `QIso.Supplement.Mirror.signed,
+    `QIso.Supplement.Mirror.binary, `QIso.Supplement.Mirror.cycle,
+    `QIso.Supplement.Mirror.Cycle.spread, `QIso.Supplement.Mirror.Cycle.diag,
+    `QIso.Supplement.Mirror.no_long, `QIso.Supplement.Mirror.small_field]
+  inspect `QIso.Supplement.Mirror.four_small true (commonAxes ++ fourAxes ++ pivots) (retired ++ external)
+  inspect `QIso.Supplement.Mirror.five_small true (commonAxes ++ fiveAxes) (retired ++ external)
+  let fixedPairs := commonAxes ++ fourAxes ++ fiveAxes ++ pivots ++ threePlanes ++ [
     `QIso.Supplement.Unital.Frame.generators, `QIso.Supplement.Unital.Frame.large,
     `QIso.Supplement.Unital.Frame.tiny, `QIso.Supplement.Unital.order_216,
     `QIso.Supplement.Unital.Frame.order, `QIso.Supplement.Unital.Frame.root_order,
@@ -1146,7 +1193,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS classical permutation and outer groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS small polar pairs, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1223,6 +1270,10 @@ run_cmd do
 #print axioms QIso.Supplement.Faces.index
 #print axioms QIso.Supplement.Outer.classical_five
 #print axioms QIso.Supplement.Outer.classical_series
+#print axioms QIso.Supplement.RankThree.pair
+#print axioms QIso.Supplement.Pivot.ternary
+#print axioms QIso.Supplement.Mirror.four_small
+#print axioms QIso.Supplement.Mirror.five_small
 #print axioms QIso.Supplement.SmallPolar.pair
 #print axioms QIso.Supplement.PairInput.full
 #print axioms QIso.Supplement.SchreierInput.full

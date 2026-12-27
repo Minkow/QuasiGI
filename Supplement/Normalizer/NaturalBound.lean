@@ -40,17 +40,26 @@ theorem special_bound (det : T = LinearEquiv.det.ker) :
   apply det.ge
   rw [MonoidHom.mem_ker,map_mul,map_inv,eq,inv_mul_cancel]
 
-theorem natural_bound (n : Natural T) (hi : 35 < finrank K V) (irr : Spans T) (mv : Moves T) :
-    Nat.card (Carriers T) ≤ Nat.card V ^ 2 * Nat.card T := by
+theorem natural_count (n : Natural T) (hi : 35 < finrank K V) (irr : Spans T) (mv : Moves T) :
+    Nat.card (Carriers T) ≤ Nat.card V * Nat.card K ^ 16 * Nat.card T := by
   rcases n with e|⟨O,e⟩
-  · refine (special_bound e).trans (Nat.mul_le_mul_right _ ?_)
-    simpa only [pow_one] using Nat.pow_le_pow_right (Nat.card_pos (α := V)) (by decide : 1 ≤ 2)
+  · exact (special_bound e).trans
+      (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos Nat.card_pos _)))
   have id : T = (⁅fullGroup O,fullGroup O⁆ : Subgroup _) := e
   have sub : T ≤ fullGroup O := id.le.trans (commutator_le_self _)
-  have b := Isometry.derived_bound O hi
+  have b := Isometry.derived_sixteen O hi
   rw [←id] at b
-  refine (form_bound O sub irr mv).trans ?_
-  rw [sq,mul_assoc]
-  exact Nat.mul_le_mul_left _ b
+  rw [mul_assoc]
+  exact (form_bound O sub irr mv).trans (Nat.mul_le_mul_left _ b)
+
+theorem natural_bound (n : Natural T) (hi : 35 < finrank K V) (irr : Spans T) (mv : Moves T) :
+    Nat.card (Carriers T) ≤ Nat.card V ^ 2 * Nat.card T := by
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  apply (natural_count n hi irr mv).trans
+  rw [sq]
+  apply Nat.mul_le_mul_right
+  apply Nat.mul_le_mul_left
+  rw [Module.natCard_eq_pow_finrank (K := K) (V := V)]
+  exact Nat.pow_le_pow_right Nat.card_pos (by omega)
 
 end QIso.Supplement.Implementer

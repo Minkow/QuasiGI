@@ -7,7 +7,7 @@ import Supplement.TableWeight.Permutation
 Each block saves two units for the group acting on the blocks.
 We keep the coefficient variable. A numerical primitive linear
 bound at forty gives forty-two, and the centralizer argument
-gives fifteen halves by keeping the additive saving.
+gives nine halves by keeping the additive saving.
 -/
 noncomputable section
 set_option autoImplicit false

@@ -12,7 +12,7 @@ $$
 
 whenever $T$ is neither alternating nor one of the [classical projective models](Supplement/Residual.lean). Here $\mu(T)$ is the least index of a proper subgroup. [The proof and checks](order/README.md) explain why only one action of $T$ needs a small base, where the published group theory enters, and how to replay this version in isolation with `python3 order/check.py`.
 
-[OrderBounds.from_actions](order/Conclusion.lean) instead takes the two [action hypotheses](Supplement/StandardSocles/Inputs.lean) restricted to the same nonalternating groups outside the explicit classical rows. The independent [table bound](#a-table-coefficient-of-20) needs only a bound on the nonabelian part of each outer group.
+[OrderBounds.from_actions](order/Conclusion.lean) instead takes the two [action hypotheses](Supplement/StandardSocles/Inputs.lean) restricted to the same nonalternating groups outside the explicit classical rows. The independent [table bound](#a-table-coefficient-of-12) needs only a bound on the nonabelian part of each outer group.
 
 [Inputs.finiteColors](Supplement/Ranking/Conclusion.lean) is the original development entry point. It assumes [four finite-group hypotheses](Supplement/Search.lean), or [three via a common base bound](#a-common-hypothesis-for-both-order-estimates). The two builds use different label sets at a nonabelian layer and prove the same specifications for the resulting searches. They do not assert equality of chosen representatives or rejection streams.
 
@@ -102,12 +102,12 @@ when all $R$-orbits have size at most $b$. Here $n$ is the table order and $c_1=
 
 The [two order estimates](Supplement/JointWeight/Bounds.lean) used for this bound and the [soluble restriction](Supplement/JointWeight/Restriction.lean) follow from $|\operatorname{Out}(T)|\le\mu(T)$, where $\mu(T)$ is the least proper subgroup index. See [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6). [JointWeight.facts](Supplement/JointWeight/Criteria.lean) needs the outer order hypothesis only outside the indicated presentations. Its other hypothesis concerns short bases on the [remaining coset actions](Supplement/Fusion/Cosets.lean). Neither the cited classification result nor a bit cost for computing the orbit tables is proved by this reduction.
 
-### A table coefficient of 20
+### A table coefficient of 12
 
 For a finite group $J$, write $\Xi(J)$ for the sum of the binary logarithms of the orders of its nonabelian composition factors, counted with multiplicity. In $\Omega(J)$ an alternating factor contributes its degree and each other factor contributes the logarithm of its least proper subgroup index. For every faithful action on a quasigroup of order $n$ by automorphisms, [TableWeight.bound](Supplement/TableWeight/Interfaces.lean) proves
 
 $$
-\Omega(J)\le20\log_2 n.
+\Omega(J)\le12\log_2 n.
 $$
 
 This result can be checked by importing `Supplement.TableWeight.Interfaces` alone. The [matrix application](Supplement/TableWeight/Kernel.lean) and the [natural-module recognition](Supplement/SmallIndexProof.lean) both lie outside this import.
@@ -115,10 +115,10 @@ This result can be checked by importing `Supplement.TableWeight.Interfaces` alon
 Its only external group assumption is $\Xi(\operatorname{Out}(T))\le\log_2\mu(T)$ for each nonabelian finite simple group $T$. Either the solubility of these outer groups or the order estimate of [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6) [suffices](Supplement/JointWeight/Bounds.lean).
 
 1. **Permutation actions.** Put $\lambda(T)=\min(\log_2|T|,3\log_2\mu(T))$, and sum this weight with multiplicity to get $\Lambda$. Both $\Lambda$ and $\Omega$ cost at most $2(m-1)$ in degree $m$. In the [primitive case](Supplement/TableWeight/OuterPerm.lean) a nonregular minimal normal subgroup $T^r$ in degree at least seven satisfies [$r\max(7,\mu(T))\le m$](Supplement/TableWeight/Width.lean). The [conjugation images](Supplement/TableWeight/Image.lean) leave room for induction on the $r$ factors.
-2. **Linear actions.** Above the seventh power of the space size, [centralizer descent](Supplement/SectionCost.lean) produces a normal quasisimple subgroup. The [kernel, inner image and outer image](Supplement/TableWeight/Conjugation.lean) cost at most two, three and one times the log of the space size. Thus seven suffices in the primitive case. The bound is at most $\tfrac{15}{2}\log_2|V|-2$ when $|V|\ge16$. On smaller spaces, images of at most three generators suffice. The [two-bit saving](Supplement/TableWeight/Linear.lean) pays for a permuted decomposition. This argument uses no bound on base sizes and no recognition of natural representations.
-3. **Table actions.** In a simple product quotient with soluble kernel, mark points moved by the last derived subgroup of the preimage of a factor. If a mark survives in the stabilizer image, a [nontrivial stabilizer](Supplement/TableWeight/Lifts.lean) fixes both the common fixed set and its [disjoint translate](Supplement/TableWeight/Fixed.lean). At least three quarters of the points are then marked. Otherwise at least half are marked and every mark is missing. The [two projection orders](Supplement/TableWeight/Cuts.lean) charge missing factors at most $3\log_2[D:H]$ for the stabilizer image $H$ in the product $D$. If one cut projects onto a whole factor, the other projects normally and must be trivial there. Otherwise both cuts pay at least one minimum index each. [Averaging](Supplement/TableWeight/Product.lean) with multipliers $4/3$ and $2$ gives $10\log_2 n$ for $\Lambda$ on the product. [Blocks of five to nine letters](Supplement/TableWeight/Letters.lean) let twice this amount cover [all three socle contributions](Supplement/TableWeight/Socle.lean). The [cell action](Supplement/TableWeight/Tables.lean) gives $40\log_2 n$ for autotopism and paratopism groups.
+2. **Linear actions.** If a primitive irreducible linear group $P$ on a space of size $m$ has order above $m^4$, [centralizer descent](Supplement/SectionCost.lean) gives a normal quasisimple subgroup $R$ with $|C_P(R)|\le m$. Write $C=C_P(R)$ and $\mu=\mu(R/Z(R))$. In fact [the restriction](Supplement/TableWeight/Conjugation.lean) gives $\mu^2|C|\le m^2$. With at least two copies of a simple summand $U$, use $\mu\le |U|$ and $|U|^2\le m$. With one copy, $C$ is abelian and acts freely on nonzero vectors. Some $C$-orbit is moved by $R$, since otherwise each element of $R$ acts by translation on each such orbit and $R$ is abelian. The stabilizer of that orbit contains $Z(R)$ but misses some element of $R$. Thus $\mu|C|\le m$. In either case the kernel, inner image and outer image have combined weight at most $\log_2|C|+4\log_2\mu\le4\log_2 m$. Below the threshold use $|P|\le m^4$ directly. For $m\ge16$ this leaves two bits within $(9/2)\log_2 m$. Below 16 use three generators of the space, and below four just one. The [two-bit saving](Supplement/TableWeight/Linear.lean) pays for a permuted decomposition.
+3. **Table actions.** In a simple product quotient with soluble kernel, mark points moved by the last derived subgroup of the preimage of a factor. If a mark survives in the stabilizer image, a [nontrivial stabilizer](Supplement/TableWeight/Lifts.lean) fixes both the common fixed set and its [disjoint translate](Supplement/TableWeight/Fixed.lean). At least three quarters of the points are then marked. Otherwise at least half are marked and every mark is missing. The [two projection orders](Supplement/TableWeight/Cuts.lean) charge missing factors at most $3\log_2[D:H]$ for the stabilizer image $H$ in the product $D$. If one cut projects onto a whole factor, the other projects normally and must be trivial there. Otherwise both cuts pay at least one minimum index each. [Averaging](Supplement/TableWeight/Product.lean) with multipliers $4/3$ and $2$ gives $6\log_2 n$ for $\Lambda$ on the product. Indeed $(4/3)(9/2)=2\cdot 3=6$, and the orbit of the kernel has size $b$ with $b[D:H]\le n$ by the [orbit formula](Supplement/JointWeight/Orbit.lean). [Blocks of five to nine letters](Supplement/TableWeight/Letters.lean) let twice this amount cover [all three socle contributions](Supplement/TableWeight/Socle.lean). The [cell action](Supplement/TableWeight/Tables.lean) gives $24\log_2 n$ for autotopism and paratopism groups.
 
-With the stronger outer **order** bound, [primitive_index](Supplement/TableWeight/Seventh.lean) gives a normal quasisimple subgroup of index at most $|V|^3$ in any primitive irreducible linear group $P$ on $V$ over a prime field with $|P|>|V|^7$. The same outer order bound pays for cyclic factors in the permutation estimate. The [matrix kernel](Supplement/TableWeight/Kernel.lean) has coefficient $5\cdot20=100$ under the additional [simple factor square estimate](Supplement/SimpleOrders/Conversion.lean). The two restricted [action statements](Supplement/StandardSocles/Inputs.lean) suffice for this last estimate. On the excluded groups the development proves the required solubility internally. The search still uses $c_*=40$ for representation recognition and its previous bounds for charging table actions. Neither verification requires the coefficient 20.
+With the stronger outer **order** bound, [primitive_index](Supplement/TableWeight/LinearThreshold.lean) gives $[P:R]\mu(R/Z(R))\le m^2$ above $m^4$. Indeed $[P:R]\le |C|\,|\operatorname{Out}(R/Z(R))|\le |C|\mu$. This estimate uses no recognition of natural representations. The same outer order bound pays for cyclic factors in the permutation estimate. The [matrix kernel](Supplement/TableWeight/Kernel.lean) has coefficient $5\cdot12=60$ under the additional [simple factor square estimate](Supplement/SimpleOrders/Conversion.lean). The two restricted [action statements](Supplement/StandardSocles/Inputs.lean) suffice for this last estimate. On the excluded groups the development proves the required solubility internally. The search still uses $c_*=40$ for representation recognition and its previous bounds for charging table actions. Neither verification requires the coefficient 12.
 
 ### The soluble restriction in a quotient
 
@@ -136,10 +136,10 @@ The [scan](Supplement/QuotientGate/Scan.lean) uses only operations on the cover.
 
 The [soluble bounds](Supplement/TableWeight/Soluble.lean) require no finite-group hypotheses beyond those on the groups in their statements.
 
-* If $E$ is a nontrivial elementary abelian group and $H\le\operatorname{Aut}(E)$ is soluble and irreducible, then $16|H|\le |E|^8$.
-* If $J$ is a soluble primitive permutation group of degree $m\ge2$, then $16|J|\le m^9$.
+* If $E$ is a nontrivial elementary abelian group and $H\le\operatorname{Aut}(E)$ is soluble and irreducible, then $16|H|\le |E|^5$.
+* If $J$ is a soluble primitive permutation group of degree $m\ge2$, then $16|J|\le m^6$.
 
-In the primitive linear case the [seventh-power argument](Supplement/SectionCost.lean) rules out a larger group, since a quasisimple subgroup cannot be soluble. Below order 16 for the space, three generators of the space suffice to determine an automorphism. In a decomposition into $k$ blocks the saving of four bits per block covers the permutation cost of at most $2(k-1)$ bits. The latter follows from the small and regular cases of the permutation argument alone. A primitive soluble permutation group has a regular elementary abelian normal subgroup and the irreducible linear estimate applies to the point stabilizer. The factor 16 in the second statement requires $m>1$.
+In the primitive linear case the [fourth-power argument](Supplement/SectionCost.lean) rules out a larger group, since a quasisimple subgroup cannot be soluble. Below order 16 for the space, three generators of the space suffice to determine an automorphism. In a decomposition into $k$ blocks the saving of four bits per block covers the permutation cost of at most $2(k-1)$ bits. The latter follows from the small and regular cases of the permutation argument alone. A primitive soluble permutation group has a regular elementary abelian normal subgroup and the irreducible linear estimate applies to the point stabilizer. The factor 16 in the second statement requires $m>1$.
 
 ### Fewer base assumptions from central subgroups
 
@@ -655,18 +655,25 @@ In the first row scale one side by $1/2$. In the third, for $a$ moved by the [re
 
 ### Centralizer descent without a generation assumption
 
-For a nonabelian minimal normal section, the action permutes $k$ simple factors. Each lifted factor spans a [central simple algebra](Supplement/ComponentAlgebra.lean) of the same dimension $a$ over the normalized scalar field of order $q$. The factors themselves need not be normal. For one source factor, choose a [representative](Supplement/Inner/Permute.lean) for each destination. Dividing by it leaves a scalar-linear conjugation stabilizing the algebra. Expand this map in [left and right multiplications](Supplement/Inner/Coefficients.lean). Multiplicativity turns any nonzero right coefficient into an intertwiner. Its left annihilator is a proper two-sided ideal, so [finiteness makes the coefficient a unit](Supplement/Inner/Inner.lean).
+For a nonabelian minimal normal section, the action permutes $k$ simple factors. Each lifted factor spans a [central simple algebra](Supplement/ComponentAlgebra.lean) of the same dimension $b$ over the normalized scalar field of order $q$. The factors themselves need not be normal. For one source factor, choose a [representative](Supplement/Inner/Permute.lean) for each destination. Dividing by it leaves a scalar-linear conjugation stabilizing the algebra. Expand this map in [left and right multiplications](Supplement/Inner/Coefficients.lean). Multiplicativity turns any nonzero right coefficient into an intertwiner. Its left annihilator is a proper two-sided ideal, so [finiteness makes the coefficient a unit](Supplement/Inner/Inner.lean).
 
-Thus one destination and one algebra element per factor distinguish the [cosets of the centralizer](Supplement/ComponentCount.lean), giving at most $(kq^a)^k$ choices in the linear kernel. The commuting factors give $a^k$ at most the width of the section. The stronger estimate for discarding a large nonsimple section uses $k\ge2$ only in that case. The [descent](Supplement/SectionCost.lean) reaches a normal quasisimple subgroup with small centralizer independently of all four inputs.
+Thus one destination and one algebra element per factor distinguish the [cosets of the centralizer](Supplement/ComponentCount.lean), giving at most $(kq^b)^k$ choices in the linear kernel. The commuting factors give $b^k$ at most the width of the section.
+
+Write $q$ for the order of the normalized scalar field, $d$ for the dimension over it and $m=q^d$. The [fourth-power bound](Supplement/SectionCost.lean) is strict at its input. If $|P|>m^4$ then $d\ge4$. Here is the count in the descent.
+
+* An abelian projective factor of order $t$ requires $q\ge3$. Otherwise all conjugation characters are trivial and its lift is scalar. Its algebra has dimension $a\ge t$. Put $z=(\ln t+\tfrac12\ln 2)/4$. The tangent inequality $z\le e^{z-1}$ and $16\sqrt[4]{2}<(7/2)e^2\ln 2\ln 3$ give $t^{\lfloor\log_2 t\rfloor+1}\le q^{(7/2)\sqrt t}$. For $t\ge8$ this costs at most $3a/2$ in base $q$. For $t<8$ two generators suffice and $t^2\le3^t$.
+* For $k$ simple factors, each component algebra has dimension $b\ge3$. The [count of conjugations](Supplement/ComponentCount.lean) above costs at most $k(k-1+b)\le b^k\le a$. When $k\ge2$, the inequality $k^2(k+2)^2<9\cdot3^k$ bounds this cost by $3\sqrt{b^k}\le3d$.
+* If every step has $2\le a\le d$, the [successive dimensions](Supplement/IndexDescent.lean) have product at most $d^2$. Since $(\ln a)/a\ge(\ln d)/d$ on these integers, their sum is at most $2d$. Including the terminal scalars and the field action gives $|P|\le q^{3d+2}$.
+* For $a>d$, the linear centralizer has dimension $c$ in the sense of its algebra span, with $ac\le d^2$. In particular $c\le d-1$. For an abelian factor, [the remaining room](Supplement/IndexArithmetic.lean) gives $(7/2)\sqrt{a}+c+1\le4d$. For several simple factors the bound is $3d+c+1\le4d$. Thus only one nonabelian simple factor remains. The centralizer of the normal quasisimple lift has order at most $q^{c+1}\le m$.
 
 ### The residual bound on automorphisms
 
-Let $P$ be the primitive linear group, $m$ the size of its space, $G$ the normal quasisimple subgroup and $V$ one simple summand on restriction. Put $u=|V|$, $d=|D|$, $r=\dim_D V$, $T=G/Z(G)$ and $C=C_P(G)$. The section argument gives $|C|\le m^2$ without a generation assumption. Since $G$ is perfect, [conjugation on $T$](Supplement/Threshold/Central.lean) has kernel exactly $C$. In particular $|P|\le|\operatorname{Aut}(T)|\,|C|$.
+Let $P$ be the primitive linear group, $m$ the size of its space, $G$ the normal quasisimple subgroup and $V$ one simple summand on restriction. Put $u=|V|$, $d=|D|$, $r=\dim_D V$, $T=G/Z(G)$ and $C=C_P(G)$. The section argument gives $|C|\le m$ without a generation assumption. The preliminary dimension estimate uses just $|C|\le m^2$. Since $G$ is perfect, [conjugation on $T$](Supplement/Threshold/Central.lean) has kernel exactly $C$. In particular $|P|\le|\operatorname{Aut}(T)|\,|C|$.
 
 * With [one copy](Supplement/Threshold/OneCopy.lean), $u=m$, all ambient elements act as additive implementers, and $C$ injects into $D^\times$. Thus $u^{40}<|P|\le u^{r+1}$ and $u^{40}<|\operatorname{Aut}(T)|(d-1)$.
 * With [at least two copies](Supplement/Threshold/Bounds.lean), $u^2\le m$. Both the implementer count and the automorphism count exceed $m^{38}\ge u^{40}$.
 
-In each case $r\ge40$. On the [projective points](Supplement/Threshold/Degree.lean) the kernel is exactly the scalar center. Thus $\mu(T)(d-1)\le u-1$. For each $t\in T$, [multiplying powers of a lift by all nonzero scalars](Supplement/Orders/Powers.lean) gives $\operatorname{ord}(t)(d-1)\le u$. Finally $2^{40}(d-1)\le d^{40}\le u$. Hence $h(t)(d-1)\le u$, so the intrinsic test contradicts the strict automorphism inequality. The residual hypothesis and the classical reduction force $T$ to be alternating, a linear image or a classical model of dimension at least 36. Each family comes with a proved generating pair. Now $|\operatorname{Aut}(T)|\le |T|^2$. If $|G|\le u^{19}$, this would imply $|\operatorname{Aut}(T)|(d-1)\le u^{39}$, a contradiction. The [resulting comparison](Supplement/Threshold/Choice.lean) then bounds the index of $G$ by $m^5$ and supplies the constituent without a second classification call.
+In each case $r\ge40$. On the [projective points](Supplement/Threshold/Degree.lean) the kernel is exactly the scalar center. Thus $\mu(T)(d-1)\le u-1$. For each $t\in T$, [multiplying powers of a lift by all nonzero scalars](Supplement/Orders/Powers.lean) gives $\operatorname{ord}(t)(d-1)\le u$. Finally $2^{40}(d-1)\le d^{40}\le u$. Hence $h(t)(d-1)\le u$, so the intrinsic test contradicts the strict automorphism inequality. The residual hypothesis and the classical reduction force $T$ to be alternating, a linear image or a classical model of dimension at least 36. Each family comes with a proved generating pair. Now $|\operatorname{Aut}(T)|\le |T|^2$. If $|G|\le u^{19}$, this would imply $|\operatorname{Aut}(T)|(d-1)\le u^{39}$, a contradiction. The [resulting comparison](Supplement/Threshold/Choice.lean) supplies the constituent. The [count below](#bounding-the-index-after-the-family-comparison) bounds the index by $m^2$ without a second classification call.
 
 ### A sufficient condition using sections
 
@@ -730,16 +737,14 @@ In the [full fibre product](Supplement/ExactLift/Fibre.lean) the two actions agr
 
 ### Bounding the index after the family comparison
 
-Let $m=|V|$ and $|P|>m^{40}$. [Successive centralizers](Supplement/SectionCost.lean) give a [normal quasisimple subgroup](Supplement/Normalizer/LargeSection.lean) $R$ with $|C_P(R)|\le m^2$. The earlier index argument uses two-generation at this point to obtain $|P|\le m^2|R|^2$. On a [single simple summand](Supplement/Normalizer/Restriction.lean) $U$ of the restriction, each ambient conjugation has an additive implementer. Equal implementers determine the same coset of $C_P(R)$. No compatible choice of implementers is assumed.
+Suppose that $P$ acts primitively and irreducibly on a prime-field space $V$ of size $m$, with $|P|>m^{40}$. Under the residual [automorphism test](Supplement/Threshold/Primitive.lean), the **same** normal quasisimple subgroup $R$ has a recognized constituent, $|C_P(R)|\le m$ and $[P:R]\le m^2$. The original search retains the weaker fifth power in its input.
 
-Over the endomorphism field $D$, put $t=\dim_D U$. [Separating the field twist](Supplement/Normalizer/Implementers.lean) gives at most $|U|^{t+1}$ implementers. The [multiplicity argument](Supplement/Threshold/Bounds.lean) gives $t\ge40$. Together with $|R|>|U|^{19}$ this supplies the hypotheses of the family comparison.
+Let $U$ be a [simple summand](Supplement/Normalizer/Restriction.lean) on restriction to $R$, let $u=|U|$ and write $D$ for its endomorphism field. Every conjugation induced by $P$ has an additive implementer on $U$. A shared implementer implies a shared coset of $C_P(R)$. We need no compatible choices. The family comparison gives two possibilities.
 
-In either remaining case the linear implementers number at most $|U|^2|R|$.
+* **Permutation quotient.** A [single cyclic vector](Supplement/Augmentation.lean) suffices on every equivariant quotient of the sum-zero module on at least two letters, over any field, provided every even permutation lifts. For an odd number of letters take a full cycle and an adjacent difference. Its translates span by telescoping. For an even number take a cycle on all but one letter and subtract the fixed coordinate vector from a moving one. For two letters the identity and the unique pair of letters suffice. This argument imposes no condition on the kernel of the quotient. A [linear implementer](Supplement/Normalizer/DeletedCycle.lean) is determined by the conjugate of the chosen lift and the image of the cyclic vector, giving at most $u|R|$ possibilities.
+* **Natural representation.** [Scalar descent](Supplement/Normalizer/Descent.lean) makes the transported implementers linear over the matrix field $K$. For the special linear group use the determinant. For form groups [one covector](Supplement/Normalizer/FormLabel.lean) determines the invariant pairing and any invariant quadratic refinement. Modulo the derived group the small generators can all be represented on [two fixed hyperbolic planes](Supplement/Normalizer/TwoPlanes.lean). Counting on those four coordinates gives [index at most $|K|^{16}$](Supplement/Normalizer/Abelianization.lean). There are at most $u|K|^{16}|R|$ linear implementers.
 
-* On a [permutation quotient](Supplement/Normalizer/DeletedCycle.lean), the square of a full cycle acts with two cyclic generators given by adjacent differences. A linear implementer is determined by the conjugate of this element and its values on the two vectors.
-* For a [natural representation](Supplement/Normalizer/Descent.lean), transport of scalars makes the pulled-back implementers linear over the matrix field. The special linear case uses the determinant. For the form groups [one covector](Supplement/Normalizer/FormLabel.lean) determines the invariant pairing and any invariant quadratic refinement. Modulo the derived group, all small generators can be represented on [two fixed hyperbolic planes](Supplement/Normalizer/TwoPlanes.lean). The [displacement count](Supplement/Normalizer/Support.lean) bounds the [index of the derived group](Supplement/Normalizer/Abelianization.lean) by $|U|$.
-
-Restoring the field twist and the centralizer gives $|P|\le m^2|U|^3|R|\le m^5|R|$. This bypasses the former general inequality comparing outer automorphism orders with proper subgroup indices. Section 8 uses the separate outer-group result above.
+[Separating the field automorphism](Supplement/Normalizer/Implementers.lean) costs at most $|D|$. In the natural case both dimensions exceed 35, so $|D|^2\le u$ and $|K|^{32}\le u$, whence $|D||K|^{16}\le u$. Thus the [additive count](Supplement/Normalizer/Index.lean) is at most $u^2|R|$ in both cases. With one copy the ambient group embeds directly in the set of implementers and $u=m$. With several copies $u^2\le m$, so multiplying by $|C_P(R)|\le m$ again gives $|P|\le m^2|R|$. This proof uses no uniform bound on outer automorphism orders. The [fourth-power argument](Supplement/TableWeight/LinearThreshold.lean) retains the additional factor $\mu(T)$ from such a bound already above $m^4$, without identifying the constituent.
 
 ## Additional colors
 
@@ -796,8 +801,11 @@ Use the defining module and the fully qualified theorem name. Set `QISO_SOURCES=
 
 | Module | Theorem |
 | --- | --- |
-| `Supplement.SectionCost` | `QIso.Supplement.Matrix.Frame.seventh` |
-| `Supplement.TableWeight.Soluble` | `QIso.Supplement.TableWeight.affine_nine` |
+| `Supplement.Augmentation` | `QIso.Supplement.Deletion.cyclic_quotient` |
+| `Supplement.Threshold.Primitive` | `QIso.Supplement.primitive_with_index` |
+| `Supplement.TableWeight.LinearThreshold` | `QIso.Supplement.TableWeight.primitive_index` |
+| `Supplement.SectionCost` | `QIso.Supplement.Matrix.Frame.fourth` |
+| `Supplement.TableWeight.Soluble` | `QIso.Supplement.TableWeight.affine_six` |
 | `Supplement.QuotientGate.Price` | `QIso.Supplement.QuotientGate.restriction` |
 | `Supplement.Threshold.Primitive` | `QIso.Supplement.primitive_of_test` |
 | `Supplement.Realization.Conclusion` | `QIso.Supplement.projective_law` |
@@ -930,7 +938,23 @@ import Supplement
 #check QIso.Supplement.TableWeight.linear_margin
 #check QIso.Supplement.TableWeight.full_cut
 #check QIso.Supplement.TableWeight.missing_cost
-#check QIso.Supplement.Matrix.Frame.seventh
+#check QIso.Supplement.Index.generator_log
+#check QIso.Supplement.Index.log_large
+#check QIso.Supplement.Index.log_small
+#check QIso.Supplement.Index.total
+#check QIso.Supplement.Index.square_product
+#check QIso.Supplement.Matrix.Frame.Projection.abelian_field
+#check QIso.Supplement.Matrix.Frame.Projection.width_three
+#check QIso.Supplement.Matrix.Frame.Projection.piece_three
+#check QIso.Supplement.Restrict.sizes
+#check QIso.Supplement.Restrict.faithful
+#check QIso.Supplement.TableWeight.block_degree
+#check QIso.Supplement.TableWeight.simple_centralizer
+#check QIso.Supplement.TableWeight.orbit_degree
+#check QIso.Supplement.TableWeight.copy_degree
+#check QIso.Supplement.TableWeight.fourth
+#check QIso.Supplement.TableWeight.tiny_space
+#check QIso.Supplement.Matrix.Frame.fourth
 #check QIso.Supplement.TableWeight.elementary_price
 #check QIso.Supplement.TableWeight.large_section_cost
 #check QIso.Supplement.TableWeight.bound
@@ -950,10 +974,24 @@ import Supplement
 #check QIso.Supplement.StandardSocles.MinimalBase.orders
 #check QIso.Supplement.TableWeight.elementary_section
 #check QIso.Supplement.TableWeight.soluble_permutation
-#check QIso.Supplement.TableWeight.soluble_eight
-#check QIso.Supplement.TableWeight.affine_nine
+#check QIso.Supplement.TableWeight.soluble_five
+#check QIso.Supplement.TableWeight.affine_six
 #check QIso.Supplement.TableWeight.primitive_index
-#check QIso.Supplement.TableWeight.index_cube
+#check QIso.Supplement.Deletion.cyclic_quotient
+#check QIso.Supplement.Deletion.CyclicVector.ext
+#check QIso.Supplement.Deletion.Model.linear_count
+#check QIso.Supplement.SectionAt.square
+#check QIso.Supplement.Matrix.Frame.Projection.centralizer_room
+#check QIso.Supplement.Matrix.Frame.Projection.large_simple_at
+#check QIso.Supplement.Implementer.field_count
+#check QIso.Supplement.Implementer.field_support
+#check QIso.Supplement.Isometry.derived_sixteen
+#check QIso.Supplement.Implementer.natural_count
+#check QIso.Supplement.Implementer.transported_count
+#check QIso.Supplement.Implementer.classified_cost
+#check QIso.Supplement.Threshold.copy_index
+#check QIso.Supplement.primitive_with_index
+#check QIso.Supplement.TableWeight.index_square
 #check QIso.Supplement.StandardSocles.OutsideOuter.remaining
 #check QIso.Supplement.QuotientGate.soluble_image
 #check QIso.Supplement.QuotientGate.at_base
@@ -1002,7 +1040,8 @@ The combined verifier checks the library revisions, the original search path and
 
 * It checks theorem types and traces the four reductions through `Inputs.laws` and `Inputs.finiteColors`. It checks independent proofs for the alternating, classical, Suzuki and small Ree models. In particular it excludes all four inputs from the projective proof and the two twisted rank-one reductions. It excludes the external generation hypothesis from both proofs of the primitive law.
 * Separate checks trace the simple-group order estimate through the local primitive price, the conversion of the section cap and the index bound for the soluble restriction.
-* For the coefficient 20 the checks require the seventh-power descent, the two conjugation images and the nonabelian outer estimate. They exclude the stronger outer order hypothesis, the primitive permutation order bound, the natural module laws, the simple group base hypothesis and the earlier weight bounds.
+* The joint index and constituent proof must use the strict centralizer estimate, the cyclic vector, the support on two planes and the field-automorphism count. It cannot use the separate index bound from the outer order hypothesis. The cyclic-vector proof itself must avoid the deleted-module recognition theorem.
+* For the coefficient 12 the checks require the fourth-power descent, the orbit count on the restriction, the two conjugation images and the nonabelian outer estimate. They exclude the stronger outer order hypothesis, the primitive permutation order bound, the natural module laws, the simple group base hypothesis and the earlier weight bounds.
 * The checks follow the orbit tables and the joint bound through their own proofs. They also require the original search to retain its pair labels and original hypotheses.
 * For `ExactLift.natural` the checks require both projection arguments, the proof that the dual action is faithful and the additive argument on lines. They exclude the four residual inputs and the frozen construction of the commuting field from this corollary. The frozen search itself is unchanged.
 * For `ExtendedNatural.descend` the checks follow the common scalar and the two field images. The weaker projection argument is excluded from this path.

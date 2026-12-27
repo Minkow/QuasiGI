@@ -1,3 +1,4 @@
+import Supplement.Augmentation
 import Supplement.PrimitiveSize
 import Quasigroup.TraceCharacters
 
@@ -37,36 +38,12 @@ theorem Dense.spans {ρ : G →* AddAut V} (d : Dense ρ K)
 namespace Deletion
 variable {I : Type t} [Fintype I]
 
-def total (K : Type w) [Field K] (I : Type t) [Fintype I] : (I → K) →ₗ[K] K where
-  toFun x := ∑ i, x i
-  map_add' _ _ := Finset.sum_add_distrib
-  map_smul' c x := by
-    change ∑ i, c • x i = c • ∑ i, x i
-    rw [Finset.smul_sum]
-
-abbrev Aug (K : Type w) [Field K] (I : Type t) [Fintype I] := LinearMap.ker (total K I)
-
-def permute (σ : Equiv.Perm I) (x : Aug K I) : Aug K I :=
-  ⟨fun i => x.val (σ.symm i), (σ.symm.sum_comp x.val).trans (LinearMap.mem_ker.mp x.property)⟩
-
-theorem permute_apply (σ : Equiv.Perm I) (x : Aug K I) (i : I) :
-    (permute σ x).val (σ i) = x.val i := congrArg x.val (σ.symm_apply_apply i)
-
-def Induces (F : Aug K I →ₗ[K] V) (g : AddAut V) (σ : Equiv.Perm I) : Prop :=
-  ∀ x, F (permute σ x) = g (F x)
-
 structure Model (ρ : G →* AddAut V) (F : Aug K I →ₗ[K] V) : Prop where
   letters : 5 ≤ Fintype.card I
   onto : Function.Surjective F
   ker : ∀ x, F x = 0 ↔ ∀ i j, x.val i = x.val j
   acts : ∀ g, ∃ σ, Induces F (ρ g) σ
   even : ∀ σ, σ.sign = 1 → ∃ g, Induces F (ρ g) σ
-
-def diff (K : Type w) [Field K] (i j : I) : Aug K I := by
-  refine ⟨Pi.single i 1 - Pi.single j 1,LinearMap.mem_ker.mpr ?_⟩
-  rw [map_sub]
-  change ∑ k, (Pi.single i (1 : K) : I → K) k - ∑ k, (Pi.single j (1 : K) : I → K) k = 0
-  simp
 
 theorem diff_hit {i j : I} (h : i ≠ j) : (diff K i j).val i = 1 := by
   simp [diff,h]

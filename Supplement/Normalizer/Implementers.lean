@@ -102,9 +102,9 @@ theorem degree_bound (ρ : G →* AddAut V) (D : Type v) [Field D] [Module D V] 
   have l := Nat.card_le_card_of_injective _ inj
   rwa [Nat.card_fun,Nat.card_fin] at l
 
-theorem separate [Finite D] [Nontrivial V] (d : Dense ρ D)
+theorem field_count [Finite D] [Nontrivial V] (d : Dense ρ D)
     (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) :
-    Nat.card (Additive ρ) ≤ Nat.card V * Nat.card (Linear ρ D) := by
+    Nat.card (Additive ρ) ≤ Nat.card D * Nat.card (Linear ρ D) := by
   choose σ t using fun f : Additive ρ => Realizes.twist d lin f.property
   let good (f : AddAut V) := Realizes ρ f ∧ ∀ (c : D) (x : V), f (c • x) = c • f x
   letI : Finite (D →* D) := Index.finite_chars _ _
@@ -116,11 +116,17 @@ theorem separate [Finite D] [Nontrivial V] (d : Dense ρ D)
     rw [h.val.apply_symm_apply,t,t,h.val.apply_symm_apply,e]
   refine (Index.difference_count Subtype.val Subtype.val_injective σ good sep).trans
     (Nat.mul_le_mul ?_ ?_)
-  · obtain ⟨x,nx⟩ := exists_ne (0 : V)
-    exact (Index.characters _ _).trans (Nat.card_le_card_of_injective _ (smul_left_injective D nx))
+  · exact Index.characters _ _
   let j (f : {b // good b}) : Linear ρ D := ⟨{ f.val with map_smul' := f.property.2 },f.property.1⟩
   apply Nat.card_le_card_of_injective j
   intro x y e
   exact Subtype.ext (AddEquiv.ext fun z => DFunLike.congr_fun (congrArg Subtype.val e) z)
+
+theorem separate [Finite D] [Nontrivial V] (d : Dense ρ D)
+    (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x) :
+    Nat.card (Additive ρ) ≤ Nat.card V * Nat.card (Linear ρ D) := by
+  obtain ⟨x,nx⟩ := exists_ne (0 : V)
+  exact (field_count d lin).trans (Nat.mul_le_mul_right _
+    (Nat.card_le_card_of_injective _ (smul_left_injective D nx)))
 
 end QIso.Supplement.Implementer

@@ -29,29 +29,6 @@ theorem even_round (a : i ≠ j) (b : j ≠ k) : (round i j k).sign = 1 := by
   rw [Deleted.round,Equiv.Perm.sign_mul,Equiv.Perm.sign_swap a,Equiv.Perm.sign_swap b]
   decide
 
-theorem permute_diff (σ : Equiv.Perm I) (i j : I) :
-    permute σ (diff K i j) = diff K (σ i) (σ j) := by
-  apply Subtype.ext
-  funext x
-  obtain ⟨z,rfl⟩ := σ.surjective x
-  rw [permute_apply]
-  simp [diff,Pi.single_apply]
-
-theorem expansion (j : I) (x : Aug K I) : ∑ i, x.val i • diff K i j = x := by
-  apply Subtype.ext
-  change (Aug K I).subtype (∑ i, x.val i • diff K i j) = x.val
-  rw [map_sum]
-  have t : ∑ i, x.val i = 0 := LinearMap.mem_ker.mp x.property
-  have eq (i : I) : (Aug K I).subtype (x.val i • diff K i j) =
-      Pi.single i (x.val i) - x.val i • Pi.single j (1 : K) := by
-    rw [map_smul]
-    change x.val i • ((Pi.single i (1 : K) - Pi.single j (1 : K)) : I → K) = _
-    rw [smul_sub]
-    congr 1
-    funext z
-    by_cases h : z = i <;> simp [Pi.single_apply,h]
-  simp only [eq,sum_sub_distrib,univ_sum_single,←Finset.sum_smul,t,zero_smul,sub_zero]
-
 def Invariant (W : Submodule K (Aug K I)) : Prop :=
   ∀ σ : Equiv.Perm I, σ.sign = 1 → ∀ x ∈ W, permute σ x ∈ W
 

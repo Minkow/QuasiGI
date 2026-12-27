@@ -75,7 +75,9 @@ private def checkPaths (items : Std.HashMap Name ConstantInfo) : CommandElabM Un
     `QIso.Supplement.SimpleOrders.Residual.choices, `QIso.Supplement.SimpleOrders.outer_cost,
     `QIso.Supplement.JointWeight.Direct.square, `QIso.Supplement.JointWeight.Direct.soluble,
     `QIso.Supplement.SimpleOrders.Residual.representations, `QIso.Supplement.SimpleOrders.Bound.test,
-    `QIso.Supplement.primitive_of_test, `QIso.Supplement.homothetic_descent,
+    `QIso.Supplement.primitive_of_test, `QIso.Supplement.primitive_with_index,
+    `QIso.Supplement.Threshold.copy_index, `QIso.Supplement.Implementer.classified_cost,
+    `QIso.Supplement.Deletion.cyclic_quotient, `QIso.Supplement.homothetic_descent,
     `QIso.Supplement.projective_law, `QIso.Supplement.matrix_automorphisms]
   let mass := [`QIso.Supplement.SimpleOrders.carry, `QIso.Supplement.SimpleOrders.mass,
     `QIso.Supplement.SimpleOrders.allowance, `QIso.Supplement.SimpleOrders.h29,

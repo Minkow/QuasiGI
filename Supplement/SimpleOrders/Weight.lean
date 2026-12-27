@@ -1,6 +1,6 @@
 import Supplement.SimpleOrders.Automorphisms
 import Supplement.SimpleOrders.Permutation
-import Supplement.JointWeight.Tables
+import Supplement.SimpleOrders.Kernel
 
 /-!
 # Table actions under the coarser order bound
@@ -56,18 +56,15 @@ theorem Residual.choices (a : Residual.{u}) : Choices.{u} 20 := by
 
 variable {G α : Type u} [Group G] [Finite G] [Fintype α] [Nonempty α] {c : ℝ}
 
-theorem mass (p : PrimitivePrice.{u}) (j : PrimitiveLinear.{u} c)
-    (h : Choices.{u} 20) (P : Table α) (ρ : G →* Perm α)
-    (faithful : Function.Injective ρ) (acts : ∀ g, P.Iso P (ρ g)) :
-    omegaSum G ≤ 40*linearConstant c*Real.logb 2 (Fintype.card α) := by
-  have b : 2 ≤ linearConstant c := by unfold linearConstant; linarith [le_max_right c 6]
-  simpa only [show (2:ℝ)*20 = 40 by norm_num] using
-    of_choices (by norm_num) h p.permutation (j.index_bound p).index b P ρ faithful acts
-
 theorem Residual.table (a : Residual.{u}) (j : PrimitiveLinear.{u} c)
     (P : Table α) (ρ : G →* Perm α)
     (faithful : Function.Injective ρ) (acts : ∀ g, P.Iso P (ρ g)) :
     omegaSum G ≤ 40*linearConstant c*Real.logb 2 (Fintype.card α) :=
   mass a.local_bound.price j a.choices P ρ faithful acts
+
+theorem Residual.laws (a : Residual.{u}) :
+    Tensor.Problem.ClassicalFacts.{u,u,u} 40 ∧ PrimitivePrice.{u} ∧ LogSquare.{u} ∧
+      JointWeight.AutBound.{u} 16 ∧ JointWeight.Choices.{u} 20 :=
+  ⟨a.representations,a.local_bound.price,a.local_bound.simple,a.automorphisms,a.choices⟩
 
 end QIso.Supplement.SimpleOrders

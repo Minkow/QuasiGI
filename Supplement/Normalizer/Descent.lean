@@ -66,10 +66,10 @@ theorem transported_spans : Spans T := by
   exact (show y' = y from e.injective h) ▸ m
 
 include hit d in
-theorem transported_bound [Finite G] [Finite K] [Finite W] [Nontrivial W]
+theorem transported_count [Finite G] [Finite K] [Finite W] [Nontrivial W]
     (onto : Function.Surjective φ) (n : Natural T) (hi : 35 < finrank K W)
     (move : ∃ g x, ρ g x ≠ x) :
-    Nat.card (Linear ρ D) ≤ Nat.card V ^ 2 * Nat.card G := by
+    Nat.card (Linear ρ D) ≤ Nat.card V * Nat.card K ^ 16 * Nat.card G := by
   letI := finiteLinear K W
   have mv : Moves T := by
     obtain ⟨g,x,h⟩ := move
@@ -84,8 +84,21 @@ theorem transported_bound [Finite G] [Finite K] [Finite W] [Nontrivial W]
     obtain ⟨x,rfl⟩ := e.surjective x
     rw [←hj,←hj,eq]
   refine ((Nat.card_le_card_of_injective _ inj).trans
-    (natural_bound n hi (transported_spans φ e hit d) mv)).trans ?_
+    (natural_count n hi (transported_spans φ e hit d) mv)).trans ?_
   rw [Nat.card_congr e.toEquiv]
   exact Nat.mul_le_mul_left _ (Nat.card_le_card_of_surjective _ onto)
+
+include hit d in
+theorem transported_bound [Finite G] [Finite K] [Finite W] [Nontrivial W]
+    (onto : Function.Surjective φ) (n : Natural T) (hi : 35 < finrank K W)
+    (move : ∃ g x, ρ g x ≠ x) :
+    Nat.card (Linear ρ D) ≤ Nat.card V ^ 2 * Nat.card G := by
+  letI : FiniteDimensional K W := Module.Finite.of_finite
+  apply (transported_count φ e hit d onto n hi move).trans
+  rw [sq]
+  apply Nat.mul_le_mul_right
+  apply Nat.mul_le_mul_left
+  rw [←Nat.card_congr e.toEquiv,Module.natCard_eq_pow_finrank (K := K) (V := W)]
+  exact Nat.pow_le_pow_right Nat.card_pos (by omega)
 
 end QIso.Supplement.Implementer

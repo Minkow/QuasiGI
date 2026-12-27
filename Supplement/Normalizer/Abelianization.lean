@@ -42,8 +42,8 @@ theorem derived_count {G : Type v} [Group G] (J : Subgroup G) [Finite J]
 
 variable {K V : Type v} [Field K] [AddCommGroup V] [Module K V] [Finite K] [Finite V]
 
-theorem derived_bound (O : Model K V) (hi : 35 < finrank K V) :
-    Nat.card (fullGroup O) ≤ Nat.card V *
+theorem derived_sixteen (O : Model K V) (hi : 35 < finrank K V) :
+    Nat.card (fullGroup O) ≤ Nat.card K ^ 16 *
       Nat.card (⁅fullGroup O,fullGroup O⁆ : Subgroup (V ≃ₗ[K] V)) := by
   letI := Implementer.finiteLinear K V
   letI : FiniteDimensional K V := Module.Finite.of_finite
@@ -55,7 +55,15 @@ theorem derived_bound (O : Model K V) (hi : 35 < finrank K V) :
     exact ⟨a,plane_image t a x y⟩
   refine (derived_count _ (generates O) (supported O U) move).trans (Nat.mul_le_mul_right _ ?_)
   refine (support_bound O U).trans ?_
+  exact Nat.pow_le_pow_right Nat.card_pos ((Nat.pow_le_pow_left h 2).trans (by decide))
+
+theorem derived_bound (O : Model K V) (hi : 35 < finrank K V) :
+    Nat.card (fullGroup O) ≤ Nat.card V *
+      Nat.card (⁅fullGroup O,fullGroup O⁆ : Subgroup (V ≃ₗ[K] V)) := by
+  letI : FiniteDimensional K V := Module.Finite.of_finite
+  apply (derived_sixteen O hi).trans
+  apply Nat.mul_le_mul_right
   rw [Module.natCard_eq_pow_finrank (K := K) (V := V)]
-  exact Nat.pow_le_pow_right Nat.card_pos ((Nat.pow_le_pow_left h 2).trans (by omega))
+  exact Nat.pow_le_pow_right Nat.card_pos (by omega)
 
 end QIso.Supplement.Isometry

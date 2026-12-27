@@ -1,4 +1,5 @@
 import Supplement.FiniteDensity
+import Quasigroup.CliffordCenter
 
 /-!
 # Restriction to a simple summand
@@ -72,6 +73,37 @@ theorem dense : Dense (rep ρ S) (Coeff ρ S) := by
     (hr x).symm.trans (Subtype.ext (ht x).symm)
   rw [eq]
   exact t.property
+
+section
+open Clifford Subgroup
+variable {P : Type u} [Group P] (π : P →* AddAut V) (N : Subgroup P) [N.Normal]
+  [Nontrivial V] (irr : (motion π N).Irreducible) (prim : (motion π N).Primitive)
+  (mono : Function.Injective π)
+
+include irr prim mono in
+theorem faithful (S : Submodule (operatorRing (π.comp N.subtype)) V)
+    (s : IsSimpleModule (operatorRing (π.comp N.subtype)) S) :
+    Function.Injective (Restrict.rep (π.comp N.subtype) S) := by
+  intro g l e
+  exact one_copy (N := N) irr prim mono (S := S) s
+    (fun y => congrArg Subtype.val (DFunLike.congr_fun e y))
+
+include irr prim in
+theorem sizes (S : Submodule (operatorRing (π.comp N.subtype)) V)
+    (s : IsSimpleModule (operatorRing (π.comp N.subtype)) S) :
+    Nat.card S = Nat.card V ∨ Nat.card S ^ 2 ≤ Nat.card V := by
+  obtain ⟨n,⟨e⟩⟩ := (motion π N).copies irr prim S
+    s
+  have t := Nat.card_congr e.toEquiv
+  rw [Nat.card_fun,Nat.card_fin] at t
+  rcases le_or_gt 2 n with l|l
+  · exact Or.inr ((Nat.pow_le_pow_right Nat.card_pos l).trans_eq t.symm)
+  left
+  have a : 1 < Nat.card V := Finite.one_lt_card
+  have m : n ≠ 0 := fun z => a.ne' (by rw [t,z,pow_zero])
+  rw [t,show n = 1 by omega,pow_one]
+
+end
 
 end Restrict
 

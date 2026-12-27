@@ -1,5 +1,5 @@
 import Quasigroup.RebuiltConclusion
-import Supplement.SimpleOrders.Kernel
+import Supplement.SimpleOrders.Weight
 
 /-!
 # The search with one finite-group hypothesis

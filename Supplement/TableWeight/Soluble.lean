@@ -1,13 +1,13 @@
 import Supplement.TableWeight.OuterPerm
-import Supplement.TableWeight.Seventh
+import Supplement.TableWeight.LinearThreshold
 
 /-!
 # Soluble groups without any finite-group hypothesis
 
 The small and regular permutation cases cover every primitive
-soluble group. Above the seventh power the linear case would
+soluble group. Above the fourth power the linear case would
 contain a quasisimple group. Saving four bits on each linear
-block gives the eighth and ninth powers respectively.
+block gives the fifth and sixth powers respectively.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -36,26 +36,28 @@ theorem soluble_permutation [Fintype X] [Nonempty X] (J : Subgroup (Perm X)) [Is
   haveI : IsSolvable T := solvable_of_surjective f
   exact (h (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance x y)).elim
 
-theorem primitive_eight [Finite E] [Nontrivial E] (e : Elementary E p)
+theorem primitive_five [Finite E] [Nontrivial E] (e : Elementary E p)
     (irr : Irreducible H) (prim : IsEmpty (DirectBlocks H)) [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^8 := by
-  have pos : 0 < Nat.card E := Nat.card_pos
+    16 * Nat.card H ≤ Nat.card E^5 := by
   by_cases hi : 16 ≤ Nat.card E
-  · have small : Nat.card H ≤ Nat.card E^7 := by
+  · have small : Nat.card H ≤ Nat.card E^4 := by
       by_contra! big
-      obtain ⟨P,_,_,i,t⟩ := elementary_section e irr prim big
+      obtain ⟨_,_,_,_,_,i,_,t,_⟩ := elementary_section e irr prim big
       exact insoluble t (solvable_of_surjective (f := i.toMonoidHom) i.surjective)
     exact (Nat.mul_le_mul hi small).trans_eq (pow_succ' _ _).symm
-  have size := small_space H (lt_of_not_ge hi)
-  have cap : 16 ≤ Nat.card E^5 := (by decide : 16 ≤ 2^5).trans
-    (Nat.pow_le_pow_left (show 2 ≤ Nat.card E from Finite.one_lt_card) 5)
-  exact (Nat.mul_le_mul cap size).trans_eq (pow_add _ 5 3).symm
+  by_cases mid : 4 ≤ Nat.card E
+  · have cap : 16 ≤ Nat.card E^2 := (by decide : 16 ≤ 4^2).trans (Nat.pow_le_pow_left mid 2)
+    exact (Nat.mul_le_mul cap (small_space H (lt_of_not_ge hi))).trans_eq
+      (pow_add _ 2 3).symm
+  have cap : 16 ≤ Nat.card E^4 := Nat.pow_le_pow_left
+    (show 2 ≤ Nat.card E from Finite.one_lt_card) 4
+  exact (Nat.mul_le_mul cap (tiny_space H (lt_of_not_ge mid))).trans_eq (pow_succ _ 4).symm
 
-theorem log_eight [Finite E] [Nontrivial E] [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^8 ↔
-      weight.plusCyclic.total H ≤ 8 * bits E - 4 := by
-  have test : lg (16 * Nat.card H) ≤ lg (Nat.card E^8) ↔
-      16 * Nat.card H ≤ Nat.card E^8 :=
+theorem log_five [Finite E] [Nontrivial E] [IsSolvable H] :
+    16 * Nat.card H ≤ Nat.card E^5 ↔
+      weight.plusCyclic.total H ≤ 5 * bits E - 4 := by
+  have test : lg (16 * Nat.card H) ≤ lg (Nat.card E^5) ↔
+      16 * Nat.card H ≤ Nat.card E^5 :=
     (Real.logb_le_logb (by norm_num : (1:ℝ) < 2)
       (Nat.cast_pos.mpr (Nat.mul_pos (by decide) Nat.card_pos))
       (Nat.cast_pos.mpr (pow_pos Nat.card_pos _))).trans Nat.cast_le
@@ -64,14 +66,14 @@ theorem log_eight [Finite E] [Nontrivial E] [IsSolvable H] :
   norm_num [bits,lg]
   constructor <;> intro t <;> linarith
 
-theorem soluble_eight [Finite E] [Nontrivial E] (e : Elementary E p)
+theorem soluble_five [Finite E] [Nontrivial E] (e : Elementary E p)
     (irr : Irreducible H) [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^8 := by
-  rw [log_eight]
+    16 * Nat.card H ≤ Nat.card E^5 := by
+  rw [log_five]
   induction n : Nat.card E using Nat.strong_induction_on generalizing E with
   | h m ih =>
     cases isEmpty_or_nonempty (DirectBlocks H) with
-    | inl prim => exact log_eight.mp (primitive_eight e irr prim)
+    | inl prim => exact log_five.mp (primitive_five e irr prim)
     | inr block =>
       obtain ⟨D⟩ := block
       haveI := solvable_of_surjective D.perm.rangeRestrict_surjective
@@ -87,18 +89,18 @@ theorem soluble_eight [Finite E] [Nontrivial E] (e : Elementary E p)
         (D.local_irreducible irr i) rfl
 
 open Soluble in
-theorem affine_nine [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
+theorem affine_six [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
     [IsSolvable J] [IsPreprimitive J X] :
-    16 * Nat.card J ≤ Nat.card X^9 := by
+    16 * Nat.card J ≤ Nat.card X^6 := by
   rcases subsingleton_or_nontrivial J with s|s
   · rw [Nat.card_unique,mul_one]
-    exact (by decide : 16 ≤ 2^9).trans (Nat.pow_le_pow_left Finite.one_lt_card 9)
+    exact (by decide : 16 ≤ 2^6).trans (Nat.pow_le_pow_left Finite.one_lt_card 6)
   obtain ⟨M,p,n,c,e⟩ := minimal_abelian J
   have t := normal_transitive c.nonzero
   haveI : IsSolvable (conjugate M).range :=
     solvable_of_surjective (conjugate M).rangeRestrict_surjective
   haveI : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot M).mpr c.nonzero
-  have a := soluble_eight e c.irreducible
+  have a := soluble_five e c.irreducible
   rw [normal_size e t] at a
   rw [← (conjugate M).ker.card_mul_index,index_ker,mul_left_comm,pow_succ']
   exact Nat.mul_le_mul (central_size t) a

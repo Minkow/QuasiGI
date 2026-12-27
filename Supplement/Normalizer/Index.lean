@@ -40,6 +40,45 @@ theorem before_classification {m u t g r a : ℕ} (pos : 0 < m) (size : u ≤ m)
 variable {G D U : Type v} [Group G] [Finite G] [Field D] [Finite D]
   [AddCommGroup U] [Finite U] [Nontrivial U] [Module D U] {ρ : G →* AddAut U}
 
+omit [Nontrivial U] in
+/-- The field of the simple summand and the field on the displayed
+natural space need not be identified. Each of the two charges fits
+in the square root of the common size. -/
+theorem field_support {K W : Type v} [Field K] [Finite K]
+    [AddCommGroup W] [Finite W] [Module K W] (e : W ≃+ U)
+    (lo : 35 < finrank K W) (hi : 35 < finrank D U) :
+    Nat.card D * Nat.card K ^ 16 ≤ Nat.card U := by
+  letI : FiniteDimensional D U := Module.Finite.of_finite
+  letI : FiniteDimensional K W := Module.Finite.of_finite
+  apply le_of_pow_le_pow_left₀ (by decide : (2:ℕ) ≠ 0) (Nat.zero_le _)
+  rw [mul_pow,←pow_mul,sq (Nat.card U)]
+  apply Nat.mul_le_mul
+  · rw [Module.natCard_eq_pow_finrank (K := D) (V := U)]
+    exact Nat.pow_le_pow_right Nat.card_pos (by omega)
+  rw [←Nat.card_congr e.toEquiv,Module.natCard_eq_pow_finrank (K := K) (V := W)]
+  exact Nat.pow_le_pow_right Nat.card_pos (by omega)
+
+/-- Count additive implementers already at the quadratic bound.
+A field twist is paid only once. -/
+theorem classified_cost (p : ℕ) [Fact p.Prime] [CharP D p]
+    (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)
+    (d : Dense ρ D) (dim : 35 < finrank D U)
+    (choice : PermutationConstituent D ρ ∨ ExtendedNatural p D ρ lin) :
+    Nat.card (Additive ρ) ≤ Nat.card U ^ 2 * Nat.card G := by
+  rcases choice with ⟨I,_,σ,L,π,s⟩ | h
+  · obtain ⟨F,m⟩ := s.model q faith d dim
+    rw [sq,mul_assoc]
+    exact (separate d lin).trans (Nat.mul_le_mul_left _ m.linear_count)
+  obtain ⟨K,W,_,_,_,_,_,_,T,φ,e,n,eq,onto,hit⟩ := h.descend q d dim
+  letI : Finite W := Finite.of_injective e e.injective
+  have lo : 35 < finrank K W := by rwa [eq]
+  have t := transported_count φ e hit d onto n lo (Deletion.moves q faith)
+  have b := field_support e lo dim
+  exact ((field_count d lin).trans (Nat.mul_le_mul_left _ t)).trans
+    ((le_of_eq (by ring : Nat.card D * (Nat.card U * Nat.card K ^ 16 * Nat.card G) =
+      Nat.card U * (Nat.card D * Nat.card K ^ 16) * Nat.card G)).trans
+        (by rw [sq]; exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ b)))
+
 omit [Finite D] in
 theorem classified_of (p : ℕ) [Fact p.Prime] [CharP D p]
     (q : Quasi G) (faith : Function.Injective ρ) (lin : ∀ g (c : D) x, ρ g (c • x) = c • ρ g x)

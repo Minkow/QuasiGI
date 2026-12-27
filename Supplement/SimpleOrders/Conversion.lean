@@ -1,4 +1,3 @@
-import Supplement.SimpleOrders.Components
 import Quasigroup.MassConversion
 
 /-!
@@ -11,8 +10,14 @@ noncomputable section
 set_option autoImplicit false
 open scoped Classical
 namespace QIso.Supplement.SimpleOrders
-open Factors Diagonal Overlap Subgroup Equiv Finset Primitive
+open Factors Diagonal Overlap Subgroup Equiv Finset
 universe u
+
+/-- The quadratic estimate is used with multiplicity, once per
+nonabelian simple composition factor. -/
+def LogSquare : Prop :=
+  ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
+    bits T ≤ 25 * (factorWeight T)^2
 
 variable {G : Type u} [Group G] {b : ℝ}
 

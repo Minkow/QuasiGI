@@ -1,3 +1,4 @@
+import Supplement.SimpleOrders.Conversion
 import Supplement.SimpleOrders.Bound
 
 /-!
@@ -42,12 +43,6 @@ theorem Residual.local_bound (a : Residual.{u}) : Local.{u} := by
     rw [B.index_eq_card]
     exact s.1.component na J h _ (coset_faithful h miss)
   exact Or.inr ((a U na other c s).local_bound na J h B miss)
-
-/-- The quadratic estimate is used with multiplicity, once per
-nonabelian simple composition factor. -/
-def LogSquare : Prop :=
-  ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup T], Nonabelian T →
-    bits T ≤ 25 * (factorWeight T)^2
 
 theorem Local.simple (a : Local.{u}) : LogSquare.{u} := by
   intro U _ _ _ na

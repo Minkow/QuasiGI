@@ -1,6 +1,6 @@
 import Supplement.TableWeight.OuterPerm
 import Supplement.TableWeight.Tables
-import Supplement.TableWeight.Seventh
+import Supplement.TableWeight.LinearThreshold
 
 /-!
 # A single outer-group hypothesis for the table theorem
@@ -30,18 +30,18 @@ include o
 
 theorem bound [Nonempty α] (P : Table α) (ρ : G →* Perm α)
     (faithful : Function.Injective ρ) (acts : ∀ g, P.Iso P (ρ g)) :
-    omegaSum G ≤ 20 * Real.logb 2 (Fintype.card α) := by
+    omegaSum G ≤ 12 * Real.logb 2 (Fintype.card α) := by
   obtain ⟨p,w⟩ := bare_costs o
-  have a := mass p w (seventh o) o P ρ faithful acts
-  rwa [show (8:ℝ)/3*(15/2) = 20 by norm_num] at a
+  have a := mass p w (fourth o) o P ρ faithful acts
+  rwa [show (8:ℝ)/3*(9/2) = 12 by norm_num] at a
 
 theorem latin [Nonempty α] (P : Table α) (τ : G →* Perm (Fin 3))
     (r b s : τ.ker →* Perm α)
     (faithful : ∀ x y, r x = r y → b x = b y → s x = s y → x = y)
     (acts : ∀ x, P.Isotopy P (r x) (b x) (s x)) :
-    omegaSum G ≤ 40 * Real.logb 2 (Fintype.card α) := by
+    omegaSum G ≤ 24 * Real.logb 2 (Fintype.card α) := by
   obtain ⟨p,w⟩ := bare_costs o
-  have a := paratopisms p w (seventh o) o P τ r b s faithful acts
-  rwa [show (16:ℝ)/3*(15/2) = 40 by norm_num] at a
+  have a := paratopisms p w (fourth o) o P τ r b s faithful acts
+  rwa [show (16:ℝ)/3*(9/2) = 24 by norm_num] at a
 
 end QIso.Supplement.TableWeight

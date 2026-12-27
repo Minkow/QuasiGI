@@ -19,7 +19,7 @@ import Supplement.JointWeight.Restriction
 import Supplement.JointWeight.Criteria
 import Supplement.OrbitLabels.Limit
 import Supplement.SimpleOrders.Previous
-import Supplement.SimpleOrders.Kernel
+import Supplement.SimpleOrders.Weight
 import Supplement.TableWeight.Kernel
 import Supplement.StandardSocles.Inputs
 import Supplement.QuotientGate.Price

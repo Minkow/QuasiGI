@@ -99,14 +99,6 @@ variable {P : Type v} [Group P] (π : P →* AddAut V) (N : Subgroup P) [N.Norma
   (irr : (motion π N).Irreducible) (prim : (motion π N).Primitive) (mono : Function.Injective π)
 
 include irr prim mono in
-theorem faithful (S : Submodule (operatorRing (π.comp N.subtype)) V)
-    (s : IsSimpleModule (operatorRing (π.comp N.subtype)) S) :
-    Function.Injective (Restrict.rep (π.comp N.subtype) S) := by
-  intro g l e
-  exact one_copy (N := N) irr prim mono (S := S) s
-    (fun y => congrArg Subtype.val (DFunLike.congr_fun e y))
-
-include irr prim mono in
 theorem summand [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
     ∃ (D U : Type v) (_ : Field D) (_ : Finite D) (_ : CharP D p)
       (_ : AddCommGroup U) (_ : Finite U) (_ : Nontrivial U)
@@ -121,18 +113,8 @@ theorem summand [Finite P] (p : ℕ) [Fact p.Prime] [Module (ZMod p) V] :
   obtain ⟨D,_,_,lin,d⟩ := coefficients (π.comp N.subtype) S
   letI : Module (ZMod p) S := (S.toAddSubgroup.toZModSubmodule p).module
   obtain ⟨fin,ch⟩ := field_data p D S
-  have faith := faithful π N irr prim mono S inferInstance
-  have copies : Nat.card S = Nat.card V ∨ Nat.card S ^ 2 ≤ Nat.card V := by
-    obtain ⟨n,⟨e⟩⟩ := (motion π N).copies irr prim S
-      (inferInstance : IsSimpleModule (operatorRing (π.comp N.subtype)) S)
-    have t := Nat.card_congr e.toEquiv
-    rw [Nat.card_fun,Nat.card_fin] at t
-    rcases le_or_gt 2 n with l|l
-    · exact Or.inr ((Nat.pow_le_pow_right Nat.card_pos l).trans_eq t.symm)
-    left
-    have a : 1 < Nat.card V := Finite.one_lt_card
-    have m : n ≠ 0 := fun z => a.ne' (by rw [t,z,pow_zero])
-    rw [t,show n = 1 by omega,pow_one]
+  have faith := Restrict.faithful π N irr prim mono S inferInstance
+  have copies := Restrict.sizes π N irr prim S inferInstance
   exact ⟨D,S,inferInstance,fin,ch,
     inferInstance,inferInstance,inferInstance,inferInstance,Restrict.rep (π.comp N.subtype) S,
     S.subtype.toAddMonoidHom,S.subtype_injective,fun _ _ => rfl,copies,

@@ -5,7 +5,7 @@ import Supplement.Normalizer.Index
 /-!
 # The explicit small-index bound
 
-Apply the seventh-power centralizer result at the original threshold
+Apply the fourth-power centralizer result at the original threshold
 for recognizing the natural module. The index comparison in this
 version uses two-generation.
 -/
@@ -26,7 +26,7 @@ include A in
 theorem force_section (irr : (motion P.subtype ⊤).Irreducible)
     (prim : (motion P.subtype ⊤).Primitive)
     (big : Nat.card V ^ 40 < Nat.card P) : LargeSection P (Nat.card V) :=
-  A.seventh irr prim ((Nat.pow_le_pow_right Nat.card_pos (by decide : 7 ≤ 40)).trans_lt big)
+  (A.fourth irr prim ((Nat.pow_le_pow_right Nat.card_pos (by decide : 4 ≤ 40)).trans_lt big)).square
 
 end Matrix.Frame
 

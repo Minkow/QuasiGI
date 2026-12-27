@@ -17,6 +17,24 @@ example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     (i : (Clifford.motion P.subtype ⊤).Irreducible)
     (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 40 < Nat.card P) :
     LargeSection P (Nat.card V) := A.force_section i j h
+section
+open scoped Classical
+open Tensor.Problem
+example (p : ℕ) [Fact p.Prime] (h : AutOrderInput.{v} p) (Q : Tensor.Problem.{u,v,w} p)
+    (pos : 0 < Q.a) (irr : Q.Irreducible) (prim : NaturalAction.Primitive Q)
+    (big : p^(40*Q.a) < Q.imageSize) :
+    ∃ A : Q.Anchor, NaturalAction.Constituent A.R ∧ A.R.index ≤ Nat.card Q.X ^ 2 ∧
+      Nat.card (Subgroup.centralizer (A.R : Set Q.Marginal)) ≤ Nat.card Q.X :=
+  primitive_with_index p h Q pos irr prim big
+open Deletion
+example {G : Type u} [Group G] {I : Type v} [Fintype I]
+    {K : Type w} [Field K] {V : Type w} [AddCommGroup V] [Module K V]
+    {F : Aug K I →ₗ[K] V} {ρ : G →* AddAut V}
+    (two : 2 ≤ Fintype.card I) (onto : Function.Surjective F)
+    (lift : ∀ σ : Equiv.Perm I, σ.sign = 1 → ∃ g, Induces F (ρ g) σ) :
+    ∃ (a : G) (u : V), ∀ L : Submodule K V, u ∈ L → (∀ y ∈ L, ρ a y ∈ L) → L = ⊤ :=
+  cyclic_quotient two onto lift
+end
 example {K : Type w} [Field K] {R : Type v} [Ring R] [Algebra K R] [Finite R] [Nontrivial R]
     (s : QIso.Supplement.Matrix.Simple R) (z : QIso.Supplement.Matrix.Central K R)
     (f : Module.End K R) (one : f 1 = 1) (mul : ∀ x y, f (x*y) = f x * f y) :
@@ -574,34 +592,35 @@ example : OuterMass.{u} ↔ ∀ (T : Type u) [Group T] [Finite T] [IsSimpleGroup
     Nonabelian T → xi (Out T) ≤ Primitive.lg (leastIndex T) := Iff.rfl
 example (o : OuterMass.{u}) (P : Table α) (ρ : G →* Perm α)
     (f : Function.Injective ρ) (e : ∀ g, P.Iso P (ρ g)) :
-    omegaSum G ≤ 20 * Real.logb 2 (Fintype.card α) := TableWeight.bound o P ρ f e
+    omegaSum G ≤ 12 * Real.logb 2 (Fintype.card α) := TableWeight.bound o P ρ f e
 example (s : Schreier.{u}) (P : Table α) (J : Subgroup (Perm α)) (le : J ≤ P.aut) :
-    omegaSum J ≤ 20 * Real.logb 2 (Fintype.card α) :=
+    omegaSum J ≤ 12 * Real.logb 2 (Fintype.card α) :=
   TableWeight.bound (OuterMass.of_schreier s) P J.subtype J.subtype_injective
     (fun x => le x.property)
 example (o : OuterMass.{u}) (P : Table α) (τ : G →* Perm (Fin 3)) (r l s : τ.ker →* Perm α)
     (f : ∀ x y, r x = r y → l x = l y → s x = s y → x = y)
     (e : ∀ g, P.Isotopy P (r g) (l g) (s g)) :
-    omegaSum G ≤ 40 * Real.logb 2 (Fintype.card α) :=
+    omegaSum G ≤ 24 * Real.logb 2 (Fintype.card α) :=
   TableWeight.latin o P τ r l s f e
 example (o : OuterMass.{u}) (b : SimpleOrders.LogSquare.{u}) (P : Table α) (ρ : G →* Perm α)
     (f : Function.Injective ρ) (e : ∀ g, P.Iso P (ρ g)) {r : ℝ} (h : Cap G r) :
-    xi G ≤ 100 * Real.sqrt r * Real.logb 2 (Fintype.card α) :=
+    xi G ≤ 60 * Real.sqrt r * Real.logb 2 (Fintype.card α) :=
   TableWeight.capped o b P ρ f e h
 example {K V : Type u} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     [Nontrivial V] {P : Subgroup (AddAut V)} (A : QIso.Supplement.Matrix.Frame P K)
     (i : (Clifford.motion P.subtype ⊤).Irreducible)
-    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 7 < Nat.card P) :
-    LargeSection P (Nat.card V) := A.seventh i j h
+    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 4 < Nat.card P) :
+    SectionAt P (Nat.card V) := A.fourth i j h
 example {V : Type u} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Subgroup (AddAut V)} (i : (Clifford.motion P.subtype ⊤).Irreducible)
-    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 7 < Nat.card P)
+    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 4 < Nat.card P)
     (o : OuterOrder.{u}) :
-    ∃ R : Subgroup P, R.Normal ∧ Moving.Quasi R ∧ R.index ≤ Nat.card V^3 :=
+    ∃ (R : Subgroup P) (_ : R.Normal) (_ : Moving.Quasi R) (_ : Nontrivial (R ⧸ Subgroup.center R)),
+      R.index * leastIndex (R ⧸ Subgroup.center R) ≤ Nat.card V^2 :=
   TableWeight.primitive_index o i j h
 example (o : OuterMass.{u}) {E : Type u} [Group E] [Finite E] [Nontrivial E]
     {p : ℕ} (e : Elementary E p) (H : Subgroup (MulAut E)) :
-    TableWeight.weight.total H ≤ (15/2) * bits E - 2 :=
+    TableWeight.weight.total H ≤ (9/2) * bits E - 2 :=
   TableWeight.linear_margin o (TableWeight.bare_costs o).2 e H
 open scoped Classical in
 example {I : Type u} [LinearOrder I] [Fintype I]
@@ -611,11 +630,11 @@ example {I : Type u} [LinearOrder I] [Fintype I]
       3 * Primitive.lg H.index := TableWeight.missing_cost H na D
 example {E : Type u} [Group E] [Finite E] [Nontrivial E]
     {p : ℕ} (e : Elementary E p) {H : Subgroup (MulAut E)}
-    (irr : Irreducible H) [IsSolvable H] : 16 * Nat.card H ≤ Nat.card E^8 :=
-  TableWeight.soluble_eight e irr
+    (irr : Irreducible H) [IsSolvable H] : 16 * Nat.card H ≤ Nat.card E^5 :=
+  TableWeight.soluble_five e irr
 example {X : Type u} [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
-    [IsSolvable J] [MulAction.IsPreprimitive J X] : 16 * Nat.card J ≤ Nat.card X^9 :=
-  TableWeight.affine_nine J
+    [IsSolvable J] [MulAction.IsPreprimitive J X] : 16 * Nat.card J ≤ Nat.card X^6 :=
+  TableWeight.affine_six J
 open StandardSocles
 example (a : Orders.{u}) : SimpleOrders.Residual.{u} := a.residual
 example (b : MinimalBase.{u}) : SimpleOrders.Seven.{u} := b.seven
@@ -623,7 +642,7 @@ example (b : MinimalBase.{u}) (o : OutsideOuter.{u}) :
     SimpleOrders.Residual.{u} := (b.orders o).residual
 example (b : MinimalBase.{u}) (o : OutsideOuter.{u}) (P : Table α) (ρ : G →* Perm α)
     (f : Function.Injective ρ) (e : ∀ g, P.Iso P (ρ g)) {r : ℝ} (h : Cap G r) :
-    xi G ≤ 100 * Real.sqrt r * Real.logb 2 (Fintype.card α) :=
+    xi G ≤ 60 * Real.sqrt r * Real.logb 2 (Fintype.card α) :=
   TableWeight.capped o.remaining.mass (b.orders o).residual.local_bound.simple P ρ f e h
 end
 section
@@ -1015,10 +1034,17 @@ private def tableWeightChecks
     `QIso.Supplement.TableWeight.primitive, `QIso.Supplement.TableWeight.numerical, `QIso.Supplement.TableWeight.irreducible,
     `QIso.Factors.PrimitiveLinear]
   let outer := [`QIso.Supplement.JointWeight.OuterOrder, `QIso.Supplement.TableWeight.outer_costs, `QIso.Supplement.TableWeight.full_price]
-  let direct := [`QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.TableWeight.bare_costs, `QIso.Supplement.TableWeight.bare_price,
-    `QIso.Supplement.TableWeight.small_space, `QIso.Supplement.TableWeight.elementary_price, `QIso.Supplement.TableWeight.seventh, `QIso.Supplement.TableWeight.large_section_cost,
+  let quartic := [`QIso.Supplement.Index.generator_log, `QIso.Supplement.Index.total,
+    `QIso.Supplement.Matrix.Frame.Projection.abelian_field, `QIso.Supplement.Matrix.Frame.Projection.piece_three,
+    `QIso.Supplement.Matrix.Frame.Projection.width_three, `QIso.Supplement.Matrix.Frame.Projection.centralizer_room,
+    `QIso.Supplement.TableWeight.copy_degree, `QIso.Supplement.TableWeight.orbit_degree,
+    `QIso.Supplement.TableWeight.simple_centralizer, `QIso.Supplement.TableWeight.block_degree,
+    `QIso.Supplement.Restrict.sizes, `QIso.Supplement.Restrict.faithful]
+  let direct := quartic ++ [`QIso.Supplement.TableWeight.tiny_space,
+    `QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.TableWeight.bare_costs, `QIso.Supplement.TableWeight.bare_price,
+    `QIso.Supplement.TableWeight.small_space, `QIso.Supplement.TableWeight.elementary_price, `QIso.Supplement.TableWeight.fourth, `QIso.Supplement.TableWeight.large_section_cost,
     `QIso.Supplement.TableWeight.onSimple, `QIso.Supplement.TableWeight.quotient_kernel, `QIso.Supplement.TableWeight.contains_inner,
-    `QIso.Supplement.Threshold.faithful, `QIso.Supplement.Matrix.Frame.seventh, `QIso.Supplement.Matrix.Frame.Projection.large_simple,
+    `QIso.Supplement.Threshold.faithful, `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.Matrix.Frame.Projection.large_simple_at,
     `QIso.Supplement.Index.many_small, `QIso.Supplement.Index.many_large, `QIso.Supplement.Index.log_small, `QIso.Supplement.Index.log_large,
     `QIso.Supplement.Index.chain, `QIso.Supplement.Matrix.Frame.Projection.action_bound, `QIso.Supplement.Matrix.Frame.Projection.piece_labels]
   let excluded := three ++ outer ++ old ++ [`QIso.Tensor.Problem.ClassicalFacts,
@@ -1026,10 +1052,10 @@ private def tableWeightChecks
     `QIso.Supplement.SimpleOrderInput, `QIso.Supplement.SimpleOrders.Residual, `QIso.Supplement.SimpleOrders.Seven,
     `QIso.Supplement.primitive_of_test, `QIso.Supplement.projective_law, `QIso.Supplement.Matrix.Frame.force_section,
     `QIso.Supplement.StandardSocles.MinimalBase, `QIso.Supplement.StandardSocles.UniformOuter]
-  inspect `QIso.Supplement.TableWeight.primitive_index true [
-    `QIso.Supplement.TableWeight.index_cube, `QIso.Factors.central_degree,
-    `QIso.Supplement.Matrix.Frame.seventh, `QIso.Supplement.JointWeight.OuterOrder,
-    `QIso.Supplement.Threshold.ambient, `QIso.Supplement.Threshold.faithful]
+  inspect `QIso.Supplement.TableWeight.primitive_index true (quartic ++ [
+    `QIso.Supplement.TableWeight.index_square, `QIso.Factors.central_degree,
+    `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.JointWeight.OuterOrder,
+    `QIso.Supplement.Threshold.ambient, `QIso.Supplement.Threshold.faithful])
     (three ++ old ++ [`QIso.Supplement.SimpleOrders.Residual,
       `QIso.Supplement.Matrix.Frame.force_section, `QIso.Supplement.primitive_of_test])
   inspect `QIso.Supplement.TableWeight.of_three true (route ++ three) (outer ++ old)
@@ -1074,18 +1100,18 @@ private def tableWeightChecks
      `QIso.Supplement.JointWeight.by_order, `QIso.NormalGate.result, `QIso.NormalGate.uniform,
      `QIso.Sims.decides, `QIso.Sims.Base.room, `QIso.Schreier.actual_queries]) banned
   let structural := [`QIso.Supplement.TableWeight.elementary_section,
-    `QIso.Supplement.Matrix.Frame.seventh, `QIso.Supplement.TableWeight.insoluble,
-    `QIso.Supplement.TableWeight.primitive_eight, `QIso.Supplement.TableWeight.block_budget,
+    `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.TableWeight.insoluble,
+    `QIso.Supplement.TableWeight.primitive_five, `QIso.Supplement.TableWeight.block_budget,
     `QIso.Supplement.TableWeight.close_if, `QIso.Supplement.TableWeight.order_or_nonregular,
     `QIso.Supplement.TableWeight.soluble_permutation, `QIso.Supplement.TableWeight.regular_cost,
     `QIso.Soluble.aut_rough]
   let noOrders := excluded ++ [`QIso.Supplement.JointWeight.OuterMass,
-    `QIso.Supplement.TableWeight.seventh, `QIso.Supplement.TableWeight.elementary_price,
+    `QIso.Supplement.TableWeight.fourth, `QIso.Supplement.TableWeight.elementary_price,
     `QIso.Supplement.TableWeight.large_section_cost, `QIso.Supplement.TableWeight.primitive_cost,
     `QIso.Supplement.TableWeight.primitive_index, `QIso.Supplement.TableWeight.bound]
-  inspect `QIso.Supplement.TableWeight.soluble_eight true structural noOrders
-  inspect `QIso.Supplement.TableWeight.affine_nine true (structural ++
-    [`QIso.Supplement.TableWeight.soluble_eight, `QIso.Soluble.minimal_abelian,
+  inspect `QIso.Supplement.TableWeight.soluble_five true structural noOrders
+  inspect `QIso.Supplement.TableWeight.affine_six true (structural ++
+    [`QIso.Supplement.TableWeight.soluble_five, `QIso.Soluble.minimal_abelian,
      `QIso.Soluble.central_size, `QIso.Soluble.normal_size]) noOrders
 private def simpleOrderChecks
     (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
@@ -1484,7 +1510,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (legacy ++ external ++ [`QIso.Supplement.Index.aut_two, `QIso.Supplement.LargeSection.rough])
   let normalizer := classification ++ descent ++ [`QIso.Supplement.LargeSection.rough,
     `QIso.Supplement.Matrix.Frame.force_section,
-    `QIso.Supplement.Matrix.Frame.Projection.large_simple,
+    `QIso.Supplement.Matrix.Frame.Projection.large_simple_at,
     `QIso.Supplement.LargeSection.cheap, `QIso.Supplement.Implementer.restriction,
     `QIso.Supplement.Implementer.separate, `QIso.Supplement.Implementer.before_classification,
     `QIso.Supplement.Implementer.classified, `QIso.Supplement.Deletion.Model.cyclic,
@@ -3082,9 +3108,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Threshold.ambient, `QIso.Supplement.Threshold.faithful,
     `QIso.Supplement.Threshold.large, `QIso.Separation.Extension.unique,
     `QIso.Supplement.Implementer.summand, `QIso.Clifford.Motion.copies,
-    `QIso.Supplement.Matrix.Frame.force_section, `QIso.Supplement.Matrix.Frame.Projection.large_simple,
-    `QIso.Supplement.Implementer.separate, `QIso.Supplement.Implementer.classified_of,
-    `QIso.Supplement.Implementer.expense, `QIso.Supplement.Deletion.Model.cyclic,
+    `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.Matrix.Frame.Projection.large_simple_at,
+    `QIso.Supplement.Implementer.separate, `QIso.Supplement.Deletion.Model.cyclic,
     `QIso.Supplement.Implementer.transported_scalar, `QIso.Supplement.Implementer.same_values,
     `QIso.Supplement.Isometry.universal_support, `QIso.Supplement.Isometry.derived_count,
     `QIso.Supplement.Isometry.support_bound, `QIso.Supplement.Threshold.known_pair,
@@ -3105,7 +3130,25 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.LargeSection.rough, `QIso.Supplement.PairInput.full,
     `QIso.Supplement.Threshold.Square.test]
   let allowed := noPairs.erase `QIso.Supplement.AutOrderInput
-  inspect `QIso.Supplement.primitive_of_automorphisms true current allowed
+  let witness := [`QIso.Supplement.Threshold.copy_index, `QIso.Supplement.Implementer.classified_cost,
+    `QIso.Supplement.Implementer.field_count, `QIso.Supplement.Implementer.field_support,
+    `QIso.Supplement.Implementer.natural_count, `QIso.Supplement.Implementer.transported_count,
+    `QIso.Supplement.Isometry.derived_sixteen, `QIso.Supplement.Deletion.cyclic_quotient,
+    `QIso.Supplement.Deletion.CyclicVector.ext, `QIso.Supplement.Deletion.Model.linear_count,
+    `QIso.Supplement.Matrix.Frame.Projection.centralizer_room]
+  let weaker := [`QIso.Supplement.Matrix.Frame.force_section, `QIso.Supplement.Implementer.expense,
+    `QIso.Supplement.Implementer.classified_of, `QIso.Supplement.JointWeight.OuterOrder,
+    `QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.TableWeight.index_square,
+    `QIso.Supplement.TableWeight.primitive_index, `QIso.Supplement.StandardSocles.MinimalBase]
+  inspect `QIso.Supplement.Deletion.cyclic_quotient true [`QIso.Supplement.Deletion.CyclicVector,
+    `QIso.Supplement.Deletion.odd_cycle, `QIso.Supplement.Deletion.differences_span,
+    `QIso.Supplement.Deletion.cycle_span, `QIso.Supplement.Deletion.expansion]
+    [`QIso.Supplement.Deletion.Model, `QIso.Supplement.Deletion.Section.model,
+     `QIso.Supplement.Dense, `QIso.Supplement.Implementer.Additive]
+  inspect `QIso.Supplement.primitive_with_index true (witness ++ current)
+    (allowed ++ weaker ++ [`QIso.Supplement.primitive_of_automorphisms])
+  inspect `QIso.Supplement.primitive_of_automorphisms true
+    (`QIso.Supplement.primitive_with_index :: (witness ++ current)) (allowed ++ weaker)
   inspect `QIso.Supplement.primitive_of_test true (current ++ [
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
@@ -3224,7 +3267,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS soluble powers, factor 20 from outer mass, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
+  IO.println "PATHS PASS fourth power, weighted index, factor 12, joint index and constituent, cyclic quotient, soluble powers, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -3398,10 +3441,27 @@ run_cmd do
 #print axioms QIso.Supplement.TableWeight.mass
 #print axioms QIso.Supplement.TableWeight.of_three
 #print axioms QIso.Supplement.TableWeight.bare_costs
+#print axioms QIso.Supplement.Index.generator_log
+#print axioms QIso.Supplement.Index.log_large
+#print axioms QIso.Supplement.Index.log_small
+#print axioms QIso.Supplement.Index.total
+#print axioms QIso.Supplement.Index.square_product
+#print axioms QIso.Supplement.Matrix.Frame.Projection.abelian_field
+#print axioms QIso.Supplement.Matrix.Frame.Projection.width_three
+#print axioms QIso.Supplement.Matrix.Frame.Projection.piece_three
+#print axioms QIso.Supplement.Restrict.sizes
+#print axioms QIso.Supplement.Restrict.faithful
+#print axioms QIso.Supplement.TableWeight.block_degree
+#print axioms QIso.Supplement.TableWeight.simple_centralizer
+#print axioms QIso.Supplement.TableWeight.orbit_degree
+#print axioms QIso.Supplement.TableWeight.copy_degree
+#print axioms QIso.Supplement.TableWeight.large_section_cost
+#print axioms QIso.Supplement.TableWeight.fourth
+#print axioms QIso.Supplement.TableWeight.tiny_space
 #print axioms QIso.Supplement.TableWeight.linear_margin
 #print axioms QIso.Supplement.TableWeight.full_cut
 #print axioms QIso.Supplement.TableWeight.missing_cost
-#print axioms QIso.Supplement.Matrix.Frame.seventh
+#print axioms QIso.Supplement.Matrix.Frame.fourth
 #print axioms QIso.Supplement.TableWeight.elementary_price
 #print axioms QIso.Supplement.TableWeight.large_section_cost
 #print axioms QIso.Supplement.TableWeight.bound
@@ -3421,10 +3481,24 @@ run_cmd do
 #print axioms QIso.Supplement.StandardSocles.MinimalBase.orders
 #print axioms QIso.Supplement.TableWeight.elementary_section
 #print axioms QIso.Supplement.TableWeight.soluble_permutation
-#print axioms QIso.Supplement.TableWeight.soluble_eight
-#print axioms QIso.Supplement.TableWeight.affine_nine
+#print axioms QIso.Supplement.TableWeight.soluble_five
+#print axioms QIso.Supplement.TableWeight.affine_six
 #print axioms QIso.Supplement.TableWeight.primitive_index
-#print axioms QIso.Supplement.TableWeight.index_cube
+#print axioms QIso.Supplement.Deletion.cyclic_quotient
+#print axioms QIso.Supplement.Deletion.CyclicVector.ext
+#print axioms QIso.Supplement.Deletion.Model.linear_count
+#print axioms QIso.Supplement.SectionAt.square
+#print axioms QIso.Supplement.Matrix.Frame.Projection.centralizer_room
+#print axioms QIso.Supplement.Matrix.Frame.Projection.large_simple_at
+#print axioms QIso.Supplement.Implementer.field_count
+#print axioms QIso.Supplement.Implementer.field_support
+#print axioms QIso.Supplement.Isometry.derived_sixteen
+#print axioms QIso.Supplement.Implementer.natural_count
+#print axioms QIso.Supplement.Implementer.transported_count
+#print axioms QIso.Supplement.Implementer.classified_cost
+#print axioms QIso.Supplement.Threshold.copy_index
+#print axioms QIso.Supplement.primitive_with_index
+#print axioms QIso.Supplement.TableWeight.index_square
 #print axioms QIso.Supplement.StandardSocles.OutsideOuter.remaining
 #print axioms QIso.Supplement.QuotientGate.soluble_image
 #print axioms QIso.Supplement.QuotientGate.at_base

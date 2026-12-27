@@ -294,17 +294,27 @@ Over the binary field, $n$ and the first root element $X_i(1)$ suffice. Otherwis
 
 ### A criterion using only pairs of simple axes
 
-Use a positive definite integral form with diagonal two and nonpositive off-diagonal entries. Take one embedded $\mathrm{SL}_2(K)$ at each vertex, with $K$ a common finite field. The positive and negative simple groups generate. Across distinct vertices opposite signs commute, as do like signs on nonedges. At each ordered edge $i,j$, for each sign, write $X_i,X_j$ for the groups of that sign and $Y_i$ for its opposite at $i$. The remaining [rank-two conditions](Supplement/Amalgam/Data.lean) are
+Use a positive definite integral form with diagonal two and nonpositive off-diagonal entries. At each vertex take a homomorphism from $\mathrm{SL}_2(K)$ to the same nontrivial group, with $K$ a common finite field. Require the images of the upper and lower root groups to generate. Across distinct vertices opposite signs commute, as do like signs on nonedges. At each ordered edge $i,j$, for each sign, write $X_i,X_j$ for the groups of that sign and $Y_i$ for its opposite at $i$. The remaining [rank-two conditions](Supplement/RankOneKernel/Maps.lean) are
 
 $$
 [X_i,[X_i,X_j]]=1,\qquad [Y_i,[X_i,X_j]]=X_j.
 $$
+
+The homomorphisms are [automatically injective](Supplement/RankOneKernel/Connected.lean) on the fork. Connectivity and generation make every simple root group nontrivial. The two subgroups $X_j$ and $[X_i,X_j]$ are distinct. Upper translations preserve the latter, whereas a [reflection word](Supplement/RankOneKernel/Neighbor.lean) interchanges the two. Hence a kernel element must be upper triangular, since two upper translations [reduce any other element](Supplement/RankOneKernel/Cell.lean) to such a word. Applying the test to conjugates leaves [only scalars](Supplement/RankOneKernel/Central.lean).
+
+Only $-I$ in odd characteristic needs further consideration. If it maps to the identity, the standard reflection and its inverse give [inverse commutator components](Supplement/RankOneKernel/Remainder.lean) modulo a factor in $X_j$. Then every square in the reflected subgroup lies in $X_j$. [Squaring is onto](Supplement/RankOneKernel/Faithful.lean) there, contradicting the second displayed relation and $[Y_i,X_j]=1$. This argument also covers the fields of orders two and three.
 
 No other root group is supplied. In $X_j\vee [X_i,X_j]$, taking commutators with $X_i$ and $Y_i$ [recovers both factors](Supplement/Amalgam/Blocks.lean). Every rank-one reflection word at $i$ with nonzero parameter [exchanges them](Supplement/Amalgam/Edge.lean). Along an edge, two reflections transport the pair at $i$ to the pair at $j$. Conjugating the first reflection therefore gives [a reflection word at $j$](Supplement/Amalgam/Transport.lean). This proves the [braid relation on generated subgroups](Supplement/Amalgam/Braid.lean).
 
 Grow a positive root by successive simple steps, transporting the subgroup by the corresponding reflections. [Path independence](Supplement/Amalgam/Uniqueness.lean) follows by height induction. Adjacent final steps force a root of height two. Orthogonal final steps can be removed in either order. The braid relation handles [a simple reflection orthogonal to the root](Supplement/Amalgam/Orthogonal.lean). This constructs [both signs with the prescribed reflection action](Supplement/Amalgam/Reflection.lean).
 
 For a root pair of inner product $0$ or $-1$, maximize the height of its sum over the finite orbit to [make both roots positive](Supplement/Amalgam/Dominant.lean). Among positive images, minimizing that height [makes both roots simple](Supplement/Amalgam/Pair.lean). Thus the [remaining commutators](Supplement/Amalgam/Rotate.lean) follow from the simple relations, reversing one sign for inner product $1$. Conversely, [restriction](Supplement/Amalgam/Restriction.lean) recovers the two displayed relations from [local root data](Supplement/Split/Data.lean) with reflection action and just upper commutator inclusions at inner product $-1$.
+
+### An edge criterion from images of SL(3)
+
+There is also a [sufficient condition](Supplement/Planes/Presentation.lean) formulated just with two subgroups per vertex. Require generation and commutation between vertices off the edges. On every edge require a homomorphism $\mathrm{SL}_3(K)\to G$ sending the two standard pairs $(U_{12},U_{21})$ and $(U_{23},U_{32})$ to the given pairs, in either order. Here $U_{ij}$ consists of the matrices $I+tE_{ij}$. These are equalities of images as subgroups. No injectivity, global parametrization or identification of the ambient group by name is required.
+
+The [elementary matrix relations](Supplement/Planes/Elementary.lean) give the double commutators in [both orientations](Supplement/Planes/Edges.lean). Restricting [one incident homomorphism](Supplement/Planes/Axis.lean) at each vertex supplies the simple maps. The [four consequences](Supplement/Planes/Conclusion.lean) hold under the same nontriviality, finiteness and simplicity hypotheses as for the fork model. This gives an alternative way to establish membership in that model. The converse for the edge criterion is not used.
 
 ### Recovering the Cartan action
 
@@ -559,6 +569,10 @@ import Supplement
 #print QIso.Supplement.PairInput
 #print axioms QIso.Supplement.ClassicalFrom.generators
 #print QIso.Supplement.SchreierInput
+#check QIso.Supplement.SimplyLaced.Planes.model
+#check QIso.Supplement.SimplyLaced.Planes.injective
+#check QIso.Supplement.SimplyLaced.SimpleMaps.faithful
+#check QIso.Supplement.SimplyLaced.model_iff_rankTwo
 #check QIso.Supplement.SimplyLaced.model_iff_local
 #check QIso.Supplement.SimplyLaced.RankTwo.motion
 #check QIso.Supplement.SimplyLaced.LocalData.exists_cartan

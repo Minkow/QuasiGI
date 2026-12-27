@@ -231,11 +231,28 @@ end
 example (T : Type v) [Group T] : SimplyLaced.Model T ↔
     ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
       (Q : SimplyLaced.Form J) (_ : SimplyLaced.Shape Q),
-      Nonempty (SimplyLaced.RankTwo Q L T) := Iff.rfl
+      Nontrivial T ∧ Nonempty (SimplyLaced.SimpleMaps Q L T) := Iff.rfl
+example (T : Type v) [Group T] : SimplyLaced.Model T ↔
+    ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
+      (Q : SimplyLaced.Form J) (_ : SimplyLaced.Shape Q),
+      Nonempty (SimplyLaced.RankTwo Q L T) := SimplyLaced.model_iff_rankTwo
+example {I : Type} [Fintype I] {K G : Type v} [Field K] [Group G] [Nontrivial G]
+    {P : SimplyLaced.Form I} (D : SimplyLaced.SimpleMaps P K G) (S : SimplyLaced.Shape P)
+    (i : I) : Function.Injective (D.j i) := D.faithful S i
 example (T : Type v) [Group T] : SimplyLaced.Model T ↔
     ∃ (J L : Type v) (_ : Fintype J) (_ : Field L) (_ : Finite L)
       (Q : SimplyLaced.Form J) (_ : SimplyLaced.Shape Q),
       Nonempty (SimplyLaced.LocalData Q L T) := SimplyLaced.model_iff_local
+section
+variable {J K G : Type v} [Fintype J] [Field K] [Finite K] [Group G] [Nontrivial G]
+  {Q : SimplyLaced.Form J} (W : SimplyLaced.Planes Q K G) (T : SimplyLaced.Shape Q)
+example : SimplyLaced.Model G := W.model T
+example : ExplicitModel G := W.explicit T
+example (i : J) : Function.Injective (W.j T i) := W.injective T i
+example : ∃ x y : G, Subgroup.closure {x,y} = ⊤ := W.pair T
+example [Finite G] [IsSimpleGroup G] : IsSolvable (Factors.Out G) := W.outer T
+example [Finite G] [IsSimpleGroup G] : Threshold.Test G := W.test T
+end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T ∨
       SimplyLaced.Model T := Iff.rfl
@@ -1088,8 +1105,35 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimplyLaced.Model.pair, `QIso.Supplement.SimplyLaced.Model.power,
     `QIso.Supplement.SimplyLaced.Model.outer]
   inspect `QIso.Supplement.SimplyLaced.Model true [
-    `QIso.Supplement.SimplyLaced.RankTwo, `QIso.Supplement.SimplyLaced.Form,
-    `QIso.Supplement.SimplyLaced.Shape] noForkFacts
+    `QIso.Supplement.SimplyLaced.SimpleMaps, `QIso.Supplement.SimplyLaced.Form,
+    `QIso.Supplement.SimplyLaced.Shape] (noForkFacts ++ [
+    `QIso.Supplement.SimplyLaced.RankTwo, `QIso.Supplement.Panels.Frame])
+  inspect `QIso.Supplement.SimplyLaced.SimpleMaps.mk true [
+    `QIso.Supplement.SimplyLaced.Form.Edge, `QIso.Supplement.SimplyLaced.AxisMap.U] (noForkFacts ++ [
+    `QIso.Supplement.SimplyLaced.RankTwo, `QIso.Supplement.Panels.Frame,
+    `QIso.Supplement.SimplyLaced.SimpleMaps.faithful])
+  let localMaps := [
+    `QIso.Supplement.SimplyLaced.SimpleMaps.faithful, `QIso.Supplement.SimplyLaced.SimpleMaps.nonzero,
+    `QIso.Supplement.SimplyLaced.SimpleMaps.neighbor, `QIso.Supplement.SimplyLaced.Shape.has_edge,
+    `QIso.Supplement.SimplyLaced.Shape.everywhere, `QIso.Supplement.SimplyLaced.Shape.connected,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.faithful, `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.excludes,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.twice, `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.component,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.minus, `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.center_case,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.scalar, `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.triangular,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.upper, `QIso.Supplement.SimplyLaced.AxisMap.cell,
+    `QIso.Supplement.SimplyLaced.AxisMap.off_diagonal, `QIso.Supplement.SimplyLaced.AxisMap.turn_matrix,
+    `QIso.Supplement.SimplyLaced.AxisMap.Neighbor.move_turn, `QIso.Supplement.SimplyLaced.AxisMap.squares,
+    `QIso.Supplement.SimplyLaced.StringLaw.block]
+  inspect `QIso.Supplement.SimplyLaced.SimpleMaps.faithful true localMaps
+    (noForkFacts ++ [
+    `QIso.Supplement.SimplyLaced.RankTwo, `QIso.Supplement.SimplyLaced.RankTwo.restrict,
+    `QIso.Supplement.Panels.Frame, `QIso.Supplement.SimplyLaced.Roots.Cartan,
+    `QIso.Supplement.SimplyLaced.LocalData])
+  let recognition := localMaps ++ [
+    `QIso.Supplement.SimplyLaced.SimpleMaps.embed, `QIso.Supplement.SimplyLaced.SimpleMaps.frame,
+    `QIso.Supplement.SimplyLaced.SimpleMaps.axis, `QIso.Supplement.SimplyLaced.maps_iff,
+    `QIso.Supplement.SimplyLaced.model_iff_rankTwo]
+  inspect `QIso.Supplement.SimplyLaced.model_iff_rankTwo true recognition noForkFacts
   inspect `QIso.Supplement.SimplyLaced.RankTwo.mk true [
     `QIso.Supplement.SimplyLaced.Form.Edge, `QIso.Supplement.SimplyLaced.Pin.side,
     `QIso.Supplement.Panels.Frame, `QIso.Supplement.Hexagon.Axis] noForkFacts
@@ -1117,7 +1161,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SimplyLaced.LocalData.chart, `QIso.Supplement.SimplyLaced.LocalData.detects,
     `QIso.Supplement.SimplyLaced.LocalData.exists_cartan, `QIso.Supplement.SimplyLaced.RankTwo.restrict,
     `QIso.Supplement.SimplyLaced.Model.data])
-  inspect `QIso.Supplement.SimplyLaced.model_iff_local true (simpleAxes ++ [
+  inspect `QIso.Supplement.SimplyLaced.model_iff_local true (recognition ++ simpleAxes ++ [
     `QIso.Supplement.SimplyLaced.rankTwo_iff_local, `QIso.Supplement.SimplyLaced.RankTwo.restrict,
     `QIso.Supplement.SimplyLaced.RankTwo.double, `QIso.Supplement.SimplyLaced.LocalData.bracket,
     `QIso.Supplement.SimplyLaced.LocalData.onto]) noPanelShortcut
@@ -1141,7 +1185,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (noPanelShortcut ++ [
     `QIso.Supplement.SimplyLaced.Roots.Cartan.action, `QIso.Supplement.SimplyLaced.LocalData.parameter,
     `QIso.Supplement.SimplyLaced.LocalData.power, `QIso.Supplement.SimplyLaced.Model.data])
-  let axisModel := simpleAxes ++ weights ++ [`QIso.Supplement.SimplyLaced.Model.data]
+  let axisModel := recognition ++ simpleAxes ++ weights ++ [`QIso.Supplement.SimplyLaced.Model.data]
   inspect `QIso.Supplement.SimplyLaced.Model.data true axisModel noPanelShortcut
   let bruhat := axisModel ++ panelAction ++ [
     `QIso.Supplement.SimplyLaced.LocalData.chambers, `QIso.Supplement.SimplyLaced.LocalData.position,
@@ -1196,6 +1240,33 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     (splitOrder ++ [`QIso.Supplement.Fusion.Power.test]) noPanelShortcut
   inspect `QIso.Supplement.SimplyLaced.Model.component true
     (splitOrder ++ [`QIso.Supplement.Fusion.Power.component]) noPanelShortcut
+  inspect `QIso.Supplement.SimplyLaced.Planes.mk true [
+    `QIso.Supplement.SimplyLaced.A2.Pair, `QIso.Supplement.SimplyLaced.Form.Edge] (noForkFacts ++ [
+    `QIso.Supplement.SimplyLaced.SimpleMaps, `QIso.Supplement.SimplyLaced.RankTwo,
+    `QIso.Supplement.Panels.Frame])
+  let planes := [
+    `QIso.Supplement.SimplyLaced.Planes.maps, `QIso.Supplement.SimplyLaced.Planes.j,
+    `QIso.Supplement.SimplyLaced.Planes.image, `QIso.Supplement.SimplyLaced.Planes.at_vertex,
+    `QIso.Supplement.SimplyLaced.A2.Pair.vertex, `QIso.Supplement.SimplyLaced.A2.line_image,
+    `QIso.Supplement.SimplyLaced.A2.left, `QIso.Supplement.SimplyLaced.A2.right,
+    `QIso.Supplement.SimplyLaced.A2.left_x, `QIso.Supplement.SimplyLaced.A2.left_y,
+    `QIso.Supplement.SimplyLaced.A2.right_x, `QIso.Supplement.SimplyLaced.A2.right_y,
+    `QIso.Supplement.SimplyLaced.A2.Pair.test, `QIso.Supplement.SimplyLaced.A2.sides,
+    `QIso.Supplement.SimplyLaced.A2.first, `QIso.Supplement.SimplyLaced.A2.last,
+    `QIso.Supplement.SimplyLaced.A2.chain, `QIso.Supplement.SimplyLaced.A2.idle,
+    `QIso.Supplement.SimplyLaced.A2.root, `QIso.Supplement.SimplyLaced.Shape.has_edge]
+  inspect `QIso.Supplement.SimplyLaced.Planes.model true planes noForkFacts
+  inspect `QIso.Supplement.SimplyLaced.Planes.explicit true
+    (planes ++ [`QIso.Supplement.ExplicitModel]) (retired ++ external)
+  inspect `QIso.Supplement.SimplyLaced.Planes.injective true (planes ++ localMaps) noForkFacts
+  inspect `QIso.Supplement.SimplyLaced.Planes.pair true (planes ++ splitPair)
+    (retired ++ external ++ [`QIso.Supplement.SimplyLaced.Model.power])
+  inspect `QIso.Supplement.SimplyLaced.Planes.outer true (planes ++ splitOut)
+    (noPanelShortcut ++ [`QIso.Supplement.SimplyLaced.Model.pair])
+  inspect `QIso.Supplement.SimplyLaced.Planes.test true
+    (planes ++ splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.test]) noPanelShortcut
+  inspect `QIso.Supplement.SimplyLaced.Planes.component true
+    (planes ++ splitOrder ++ [`QIso.Supplement.SimplyLaced.Model.component]) noPanelShortcut
   let chamberOut := chamberLabels ++ [
     `QIso.Supplement.Hexagon.Covered.solvable, `QIso.Supplement.Hexagon.Axis.commutator_scalar,
     `QIso.Supplement.Hexagon.Gallery.outer, `QIso.Supplement.Hexagon.Gallery.solvable,
@@ -1953,7 +2024,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS SL3 edge images, rank-one kernels, rank-two recognition, Cartan descent, Bruhat cover and four fork reductions, diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -2076,6 +2147,15 @@ run_cmd do
 #print axioms QIso.Supplement.Hexagon.Relations.cardinal
 #print axioms QIso.Supplement.Hexagon.Relations.cubic_explicit
 #print axioms QIso.Supplement.Hexagon.Relations.split_explicit
+#print axioms QIso.Supplement.SimplyLaced.Planes.model
+#print axioms QIso.Supplement.SimplyLaced.Planes.explicit
+#print axioms QIso.Supplement.SimplyLaced.Planes.injective
+#print axioms QIso.Supplement.SimplyLaced.Planes.pair
+#print axioms QIso.Supplement.SimplyLaced.Planes.outer
+#print axioms QIso.Supplement.SimplyLaced.Planes.test
+#print axioms QIso.Supplement.SimplyLaced.Planes.component
+#print axioms QIso.Supplement.SimplyLaced.SimpleMaps.faithful
+#print axioms QIso.Supplement.SimplyLaced.model_iff_rankTwo
 #print axioms QIso.Supplement.SimplyLaced.model_iff_local
 #print axioms QIso.Supplement.SimplyLaced.RankTwo.motion
 #print axioms QIso.Supplement.SimplyLaced.LocalData.exists_cartan

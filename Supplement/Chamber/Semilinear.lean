@@ -47,24 +47,19 @@ theorem scale_law {T : Subgroup G} (w : R.Weight T) {f : MulAut G} (h : f • T 
   refine ⟨b,fun x => R.inj ?_⟩
   rw [←e,←r,←s,←e,MulAut.conj_apply,MulAut.conj_apply,map_mul,map_mul,map_inv]
 
-theorem semilinear [Finite K] (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) K]
-    {T : Subgroup G} (w : R.Weight T) {f : MulAut G} (h : f • T = T)
-    (m : f • R.pos = R.pos) :
+theorem field_label [Finite K] (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) K]
+    {f : MulAut G} {g : K → K} (i : Function.Injective g)
+    (e : ∀ x, f (R.X x) = R.X (g x)) (r : ∀ x y, g (x+y) = g x + g y)
+    (l : ∀ x y, g (x*y) * g 1 = g x * g y) :
     ∃ a : Kˣ, ∃ σ : K ≃ₐ[ZMod p] K, ∀ x, f (R.X x) = R.X (a*σ x) := by
-  obtain ⟨g,i,e,r⟩ := R.coordinates m
   have z : g 0 = 0 := R.inj (by rw [←e,R.zero,map_one])
   have n : g 1 ≠ 0 := fun k => one_ne_zero (i (k.trans z.symm))
   let s (x : K) := g x / g 1
   have j : Function.Injective s := fun x y h => i ((div_left_inj' n).mp h)
   have t (x y : K) : s (x*y) = s x * s y := by
-    by_cases d : x = 0
-    · simp [s,d,z]
-    obtain ⟨b,k⟩ := R.scale_law w h e (Units.mk0 x d)
-    simp only [Units.val_mk0] at k
-    have a := k 1
-    rw [mul_one] at a
     unfold s
-    rw [k,a,mul_div_cancel_right₀ _ n,mul_div_assoc]
+    field_simp
+    exact l x y
   let u : K ≃+* K :=
     { Equiv.ofBijective s ⟨j,Finite.surjective_of_injective j⟩ with
       map_mul' := t
@@ -81,6 +76,23 @@ theorem semilinear [Finite K] (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) K]
   refine ⟨Units.mk0 (g 1) n,σ,fun x => ?_⟩
   change _ = R.X (g 1 * (g x / g 1))
   rw [mul_div_cancel₀ _ n,e]
+
+theorem semilinear [Finite K] (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) K]
+    {T : Subgroup G} (w : R.Weight T) {f : MulAut G} (h : f • T = T)
+    (m : f • R.pos = R.pos) :
+    ∃ a : Kˣ, ∃ σ : K ≃ₐ[ZMod p] K, ∀ x, f (R.X x) = R.X (a*σ x) := by
+  obtain ⟨g,i,e,r⟩ := R.coordinates m
+  apply R.field_label p i e r
+  intro x y
+  by_cases d : x = 0
+  · have z : g 0 = 0 := R.inj (by rw [←e,R.zero,map_one])
+    simp [d,z]
+  obtain ⟨b,k⟩ := R.scale_law w h e (Units.mk0 x d)
+  simp only [Units.val_mk0] at k
+  have a := k 1
+  rw [mul_one] at a
+  rw [k,a]
+  ring
 
 end Axis
 

@@ -17,6 +17,46 @@ universe v
 variable {K F G : Type v} [Field K] [Field F] [Group G]
 variable [Algebra F K] {L : Edge F K} {C : Coroots L G}
 
+theorem product_bound [Finite G] {V B W : Subgroup G} (disjoint : V ⊓ B = ⊥)
+    (v : V ≤ W) (l : B ≤ W) : Nat.card V * Nat.card B ≤ Nat.card W := by
+  let f (p : V × B) : W :=
+    ⟨p.1.val*p.2.val,W.mul_mem (v p.1.property) (l p.2.property)⟩
+  have j : Function.Injective f := by
+    rintro ⟨x,y⟩ ⟨z,t⟩ e
+    have h : x.val*y.val = z.val*t.val := congrArg Subtype.val e
+    have l : z.val⁻¹*x.val = t.val*y.val⁻¹ := by
+      rw [inv_mul_eq_iff_eq_mul,←mul_assoc,←h,mul_inv_cancel_right]
+    have c : z.val⁻¹*x.val ∈ V ⊓ B :=
+      ⟨V.mul_mem (V.inv_mem z.property) x.property, by
+        rw [l]; exact B.mul_mem t.property (B.inv_mem y.property)⟩
+    rw [disjoint] at c
+    have a := inv_mul_eq_one.mp (mem_bot.mp c)
+    rw [a] at h
+    exact Prod.ext (Subtype.ext a.symm) (Subtype.ext (mul_left_cancel h))
+  rw [←Nat.card_prod]
+  exact Nat.card_le_card_of_injective _ j
+
+theorem slice_bound [Finite G] {V B W : Subgroup G} (disjoint : V ⊓ B = ⊥) (l : B ≤ W)
+    {k : ℕ} (size : Nat.card W ≤ k * Nat.card B) :
+    Nat.card (V ⊓ W : Subgroup G) ≤ k := by
+  have d : (V ⊓ W) ⊓ B = ⊥ :=
+    eq_bot_iff.mpr ((inf_le_inf_right _ inf_le_left).trans disjoint.le)
+  exact Nat.le_of_mul_le_mul_right ((product_bound d inf_le_right l).trans size) Nat.card_pos
+
+theorem slice_exact [Finite G] {S U : Subgroup G} (a : S ≤ U) (t : 1 < Nat.card S)
+    (h : Nat.card U ≤ 1 + Nat.card S) : U = S := by
+  have b := card_dvd_of_le a
+  apply (eq_of_le_of_card_ge a _).symm
+  obtain ⟨n,e⟩ := b
+  rw [e] at h ⊢
+  by_contra! l
+  have k : 2 ≤ n := by
+    by_contra! y
+    have w := Nat.mul_le_mul_left (Nat.card S) (show n ≤ 1 by omega)
+    omega
+  have q := Nat.mul_le_mul_left (Nat.card S) k
+  omega
+
 namespace Gallery
 variable (D : Gallery C) [Finite G]
 
@@ -76,41 +116,14 @@ theorem polar' : D.V ⊓ D.B = ⊥ := by
 
 theorem wall_bound (i : Bool) :
     Nat.card (D.V ⊓ D.wall i : Subgroup G) ≤ 1+Nat.card (C.pos i) := by
-  let A := D.V ⊓ D.wall i
-  let f (p : A × D.B) : D.wall i :=
-    ⟨p.1.val*p.2.val,(D.wall i).mul_mem p.1.property.2 (D.b_wall i p.2.property)⟩
-  have j : Function.Injective f := by
-    rintro ⟨x,y⟩ ⟨z,t⟩ e
-    have h : x.val*y.val = z.val*t.val := congrArg Subtype.val e
-    have l : z.val⁻¹*x.val = t.val*y.val⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul,←mul_assoc,←h,mul_inv_cancel_right]
-    have c : z.val⁻¹*x.val ∈ D.V ⊓ D.B :=
-      ⟨D.V.mul_mem (D.V.inv_mem z.property.1) x.property.1, by
-        rw [l]; exact D.B.mul_mem t.property (D.B.inv_mem y.property)⟩
-    rw [D.polar'] at c
-    have a := inv_mul_eq_one.mp (mem_bot.mp c)
-    rw [a] at h
-    exact Prod.ext (Subtype.ext a.symm) (Subtype.ext (mul_left_cancel h))
-  have w := (Nat.card_le_card_of_injective _ j).trans (D.wall_size i)
-  rw [Nat.card_prod] at w
-  exact Nat.le_of_mul_le_mul_right w Nat.card_pos
+  exact slice_bound D.polar' (D.b_wall i) (D.wall_size i)
 
 theorem wall_root (i : Bool) : D.V ⊓ D.wall i = C.neg i := by
   have a := le_inf (D.negatives i) (D.neg_wall i)
-  have b := card_dvd_of_le a
   have h := D.wall_bound i
   rw [←C.neg_size i] at h
   have t := neg_large (C := C) i
-  apply (eq_of_le_of_card_ge a _).symm
-  obtain ⟨n,e⟩ := b
-  rw [e] at h ⊢
-  by_contra! l
-  have k : 2 ≤ n := by
-    by_contra! y
-    have w := Nat.mul_le_mul_left (Nat.card (C.neg i)) (show n ≤ 1 by omega)
-    omega
-  have q := Nat.mul_le_mul_left (Nat.card (C.neg i)) k
-  omega
+  exact slice_exact a t h
 
 end Gallery
 

@@ -46,7 +46,7 @@ For the permutation estimate the acting group must also have order above $2^{26}
 | --- | --- |
 | [Permutation](Supplement/Index/Residual.lean) | The order estimate below for a faithful primitive coset action of an almost simple group with socle $T$ |
 | [Generation](Supplement/Residual.lean) | Two generators for $T$ without a [hexagon pinning](#two-generators-from-a-hexagon-pinning) |
-| [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root presentations](#the-stabilizer-of-opposite-chambers) |
+| [Outer groups](Supplement/Residual.lean) | Solvability of $\operatorname{Out}(T)$ outside the [positive root](#the-stabilizer-of-opposite-chambers) and [arbitrary-rank chamber](#a-chamber-criterion-in-arbitrary-rank) presentations |
 | [Automorphism order](Supplement/Threshold/Input.lean) | $\lvert\operatorname{Aut}(T)\rvert\,(\lvert D\rvert-1)\le \lvert V\rvert^{40}$ for a faithful dense $D$-linear action of a quasisimple group $G$ with $G/Z(G)=T$ and $\dim_D V\ge40$ |
 
 **Primitive linear groups alone.** In `primitive_of_automorphisms` the order hypothesis excludes every explicit model. A sufficient [abstract group bound](Supplement/Threshold/Input.lean), `SimpleOrderInput`, gives `primitive_of_test` for every prime. The proofs construct the generating pairs they use after identifying the relevant family. The second hypothesis is still used by the permutation group arguments in the frozen search.
@@ -356,6 +356,22 @@ Read the [positive groups](Supplement/RootCoordinates/Order.lean) from the long 
 The [split and cubic presentations](Supplement/RootSimple/Conclusion.lean) give nonabelian simple groups under the same size conditions. A normal subgroup inside the Borel lies in both opposite normalizers. Its commutators with the positive simple roots vanish, so the torus characters force [triviality](Supplement/RootSimple/Core.lean). This argument also establishes faithfulness of inner conjugation for arbitrary gallery data. The [permutation estimate](Supplement/HexagonDegree/Model.lean) therefore needs no separate assumption of simplicity or noncommutativity.
 
 Otherwise, in the quotient a [negative simple root](Supplement/RootSimple/Outside.lean) maps into the image of $U$. So does its reflection. In [odd characteristic](Supplement/RootSimple/Odd.lean) its fourth power is one and its image is trivial. The reflection identifies opposite scalings on the other root and kills that root, then both. In [characteristic two](Supplement/RootSimple/Collapse.lean) the product of opposite unit elements has cube one. The reflection has the image of its positive unit element. Comparing the two conjugations on the long roots kills $B$. Then $C$ coincides with $A$ in the quotient and commutes with $D$. The short reflection centralizes the short root image while [inverting its character](Supplement/RootSimple/Equal.lean). Since the short field has more than two elements, the short root image is trivial too.
+
+### A chamber criterion in arbitrary rank
+
+For a finite $G$, [Panels.Covered](Supplement/Panels/Covered.lean) implies both solvability of $\operatorname{Out}(G)$ and $|\operatorname{Aut}(G)|\le |G|^2$. Neither conclusion assumes simplicity or two-generation. The presentation requires the following data.
+
+* A [generating family](Supplement/Panels/Frame.lean) of pairs $X_i,Y_i$ of upper and lower root groups of embedded $\mathrm{SL}_2(K_i)$. Distinct indices commute across the two signs. Join $i,j$ when $X_i,X_j$ do not commute elementwise. Each nonempty induced subgraph must have a vertex of degree at most one. At most four vertices in the whole graph have degree at most one, including isolated vertices.
+* A [Sylow subgroup](Supplement/Panels/Positions.lean) $U$ containing the $X_i$ and an element $w$ exchanging $U$ with a disjoint conjugate $V$. It sends the $X_i$ to the $Y_i$ up to a permutation. A set of conjugate positions meets every $B=N_G(U)$ orbit and is stable under $w$. Each chosen position other than $U$ contains some $Y_i$.
+* For the standard reflection $s_i$ and rank-one diagonals, the diagonals lie in $B$ and $B s_i\subseteq X_i s_i B$.
+
+The [opposite position](Supplement/Panels/Alignment.lean) is unique among the representatives. After aligning one Sylow subgroup, an inner adjustment by $B$ therefore aligns the other. The [panel calculation](Supplement/Panels/Panel.lean) gives $V\cap\langle B,Y_i\rangle=Y_i$. It uses the bound $1+|K_i|$ for the number of cosets and divisibility by $|K_i|$. [Descent in both directions](Supplement/Panels/Recognize.lean) recovers the permutation of the root groups. Noncommutation matches the two signs.
+
+The [leaf action](Supplement/Diagram/Action.lean) detects the diagram permutation. Its kernel has [derived length at most two](Supplement/Panels/Solvable.lean). On each axis the [rank-one word](Supplement/Weyl/Reflection.lean) recovers square multipliers. Differences of squares then give [semilinearity](Supplement/Weyl/Labels.lean), also in characteristic two. The proof requires no surjectivity of diagonal weights.
+
+Write $q_i=|K_i|$, $f_i=[K_i:\mathbb F_p]$ and let $l$ count the leaves. The aligned subgroup has order at most $l!\prod_i(q_i-1)f_i$. The [factor comparison](Supplement/Panels/Factors.lean) bounds this by $(\prod_i q_i)^2$. Each $Y_i$ detects its own [positive parameter](Supplement/Panels/Positive.lean), so $\prod_i q_i\le |U|$ and $|U|^2\le |G|$. The alignment costs at most another factor $|G|$.
+
+The [residual outer-group input](Supplement/Residual.lean) excludes all such presentations. The [two order estimates](Supplement/Panels/Estimates.lean) also follow in the presence of the paired directions and size inequality above. Those directions can be different from the simple roots. These are sufficient criteria on the data, with no claim that an abstract family name supplies them.
 
 ### Centralizer descent without a generation assumption
 

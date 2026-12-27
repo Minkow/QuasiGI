@@ -291,9 +291,30 @@ example {K V X : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Fin
 example {K V : Type v} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finite V]
     (hi : 2 < Module.finrank K V) :
     derivedSeries (Factors.Out (Realization.LinearQuotient K V)) 3 = ⊥ := Outer.ordinary_series hi
+section
+open scoped Pointwise
+variable {G L : Type v} [Group G] [Field L] {p : ℕ}
+example [Finite L] [Fact p.Prime] [Algebra (ZMod p) L] (R : Hexagon.Axis L G)
+    (f : MulAut G) (h : f • R.pos = R.pos) (k : f • R.negRoot = R.negRoot) :
+    ∃ a : Lˣ, ∃ σ : L ≃ₐ[ZMod p] L, ∀ x, f (R.X x) = R.X (a*σ x) :=
+  R.opposed p h k
+variable {I : Type u} {K : I → Type v} [∀ i, Field (K i)]
+    {P : Panels.Frame I K G} (D : Panels.Chambers P p)
+example {A : Subgroup (MulAut G)} [∀ i, Finite (K i)] (w : P.Permutes A) :
+    derivedSeries w.action.ker 2 = ⊥ := w.metabelian
+variable [Finite G]
+example (j : I) : D.V ⊓ (D.B ⊔ P.neg j) = P.neg j := D.recover j
+example : P.Permutes D.both := D.permutes
+example [Fact p.Prime] (d : Diagram.Small P.adjacent) :
+    Nat.card (MulAut G) ≤ Nat.card G^2 := D.square d
+example [Fact p.Prime] (d : Diagram.Small P.adjacent) :
+    IsSolvable (Factors.Out G) := D.outer d
+example (h : Panels.Covered G) (b : Fusion.Power G (Nat.card G^2)) :
+    Fusion.Power G (Nat.card (MulAut G)) := h.power b
+end
 example (a : SchreierInput.{v}) (G : Type v) [Group G] [Finite G] [IsSimpleGroup G] :
     Diagonal.Nonabelian G → (∀ n, ¬ Factors.Alternating G n) →
-    ¬ ExplicitModel G → ¬ Hexagon.Covered G → IsSolvable (Factors.Out G) := a G
+    ¬ ExplicitModel G → ¬ Hexagon.Covered G → ¬ Panels.Covered G → IsSolvable (Factors.Out G) := a G
 example {T : Type v} [Group T] [Finite T] [IsSimpleGroup T]
     (r : ClassicalFrom 0 T) (h : Diagonal.Nonabelian T) : IsSolvable (Factors.Out T) :=
   r.outer h
@@ -906,6 +927,52 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   let chamberLabels := chamber ++ [
     `QIso.Supplement.Hexagon.Axis.semilinear, `QIso.Supplement.Hexagon.Axis.fixes_opposite,
     `QIso.Supplement.Hexagon.Axis.pin]
+  let rankOneLabels := [
+    `QIso.Supplement.Hexagon.Axis.field_label, `QIso.Supplement.Hexagon.Axis.opposed,
+    `QIso.Supplement.Hexagon.Axis.square_law, `QIso.Supplement.Hexagon.Axis.values,
+    `QIso.Supplement.Hexagon.Axis.transfer, `QIso.Supplement.Hexagon.Axis.parameter,
+    `QIso.Supplement.Hexagon.Axis.reflected, `QIso.Supplement.Hexagon.Axis.exchange,
+    `QIso.Supplement.SL.difference]
+  inspect `QIso.Supplement.Hexagon.Axis.opposed true rankOneLabels
+    (retired ++ external ++ [`QIso.Supplement.Hexagon.Axis.Weight, `QIso.Supplement.Hexagon.Axis.semilinear])
+  let panelAction := rankOneLabels ++ [
+    `QIso.Supplement.Panels.Chambers.permutes, `QIso.Supplement.Panels.Chambers.positives,
+    `QIso.Supplement.Panels.Chambers.negatives, `QIso.Supplement.Panels.Chambers.detect_image,
+    `QIso.Supplement.Panels.Chambers.recover, `QIso.Supplement.Panels.Chambers.polar,
+    `QIso.Supplement.Panels.Chambers.detect, `QIso.Supplement.Panels.Chambers.has_negative,
+    `QIso.Supplement.Panels.Panel.recover, `QIso.Supplement.Panels.Panel.size,
+    `QIso.Supplement.Panels.Panel.stabilizes, `QIso.Supplement.Panels.Panel.turn,
+    `QIso.Supplement.Panels.Panel.cover, `QIso.Supplement.Panels.Frame.pos_le,
+    `QIso.Supplement.Panels.Frame.neg_le, `QIso.Supplement.Panels.Frame.match_signs,
+    `QIso.Supplement.Panels.Frame.determined, `QIso.Supplement.Panels.Frame.Permutes.preserves,
+    `QIso.Supplement.Panels.Frame.Permutes.pos_fixed, `QIso.Supplement.Panels.Frame.Permutes.neg_fixed,
+    `QIso.Supplement.Hexagon.Axis.opposed_distinct, `QIso.Supplement.Hexagon.Axis.agree,
+    `QIso.Supplement.Panels.Chambers.align, `QIso.Supplement.Panels.Chambers.align_position,
+    `QIso.Supplement.Panels.Chambers.unique_opposite, `QIso.Supplement.Hexagon.Opposition.align,
+    `QIso.Supplement.Diagram.fixed, `QIso.Supplement.Diagram.Small.kernel]
+  let panelOut := panelAction ++ [
+    `QIso.Supplement.Panels.Covered.solvable, `QIso.Supplement.Panels.Chambers.outer,
+    `QIso.Supplement.Hexagon.Opposition.outer, `QIso.Supplement.Panels.Frame.Permutes.solvable,
+    `QIso.Supplement.Panels.Frame.Permutes.metabelian, `QIso.Supplement.Panels.Frame.Permutes.scalars,
+    `QIso.Supplement.Hexagon.Axis.opposed_commutator, `QIso.Supplement.Hexagon.Axis.commutator_scalar,
+    `QIso.Supplement.Diagram.Small.solvable]
+  let panelCount := panelAction ++ [
+    `QIso.Supplement.Panels.Covered.square, `QIso.Supplement.Panels.Chambers.square,
+    `QIso.Supplement.Panels.Chambers.index, `QIso.Supplement.Panels.Chambers.bound,
+    `QIso.Supplement.Panels.Chambers.separate, `QIso.Supplement.Panels.Chambers.prime,
+    `QIso.Supplement.Hexagon.Opposition.index, `QIso.Supplement.Panels.Frame.Permutes.square_bound,
+    `QIso.Supplement.Panels.Frame.Permutes.kernel_bound, `QIso.Supplement.Panels.label_product,
+    `QIso.Supplement.Panels.field_factor, `QIso.Supplement.Panels.leaf_factors,
+    `QIso.Supplement.Panels.Frame.order_in, `QIso.Supplement.Panels.Frame.size,
+    `QIso.Supplement.Panels.Frame.disjoint, `QIso.Supplement.Hexagon.Axis.opposed_zero,
+    `QIso.Supplement.Diagram.Small.factorial]
+  let noPanelShortcut := retired ++ external ++ [
+    `QIso.Supplement.Index.aut_pair, `QIso.Supplement.Hexagon.Covered.solvable,
+    `QIso.Supplement.Hexagon.Axis.Weight, `QIso.Supplement.Hexagon.Axis.semilinear]
+  inspect `QIso.Supplement.Panels.Covered.solvable true panelOut
+    (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.square])
+  inspect `QIso.Supplement.Panels.Covered.square true panelCount
+    (noPanelShortcut ++ [`QIso.Supplement.Panels.Covered.solvable])
   let chamberOut := chamberLabels ++ [
     `QIso.Supplement.Hexagon.Covered.solvable, `QIso.Supplement.Hexagon.Axis.commutator_scalar,
     `QIso.Supplement.Hexagon.Gallery.outer, `QIso.Supplement.Hexagon.Gallery.solvable,
@@ -1285,7 +1352,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.AltAction.solvable
   ]
   inspect `QIso.Supplement.ClassicalFrom.outer true classicalSchreier (retired ++ external)
-  inspect `QIso.Supplement.SchreierInput.full true (chamberOut ++ suzukiOut ++ reeOut ++ classicalSchreier)
+  inspect `QIso.Supplement.SchreierInput.full true (panelOut ++ chamberOut ++ suzukiOut ++ reeOut ++ classicalSchreier)
     (retired ++ [`QIso.Supplement.OrderInput, `QIso.Supplement.PairInput])
   let fourOrder := [
     `QIso.Supplement.RankTwo.Image.component, `QIso.Supplement.RankTwo.symplectic,
@@ -1387,6 +1454,10 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Index.aut_pair]
   inspect `QIso.Supplement.Fusion.Directions.price true directions
     (retired ++ external ++ [`QIso.Supplement.Fusion.Line.degree, `QIso.Supplement.RemainingBases])
+  inspect `QIso.Supplement.Panels.Covered.estimates true (panelCount ++ fusedLine ++
+    (directions.erase `QIso.Supplement.Index.aut_pair).erase `QIso.Supplement.Fusion.Power.pair ++ [
+      `QIso.Supplement.Fusion.Power.test, `QIso.Supplement.Fusion.Power.component,
+      `QIso.Supplement.Panels.Covered.power]) noPanelShortcut
   let coupled := fusedLine ++ [
     `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.Fusion.Power.test,
     `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least,
@@ -1544,7 +1615,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.primitive_of_automorphisms, `QIso.Supplement.SimpleOrderInput,
     `QIso.Supplement.SimpleOrderInput.bound])
     (allowed.filter (· != `QIso.Supplement.SimpleOrderInput))
-  let reduced := rootCost ++ chamberOut ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
+  let reduced := rootCost ++ panelOut ++ chamberOut ++ pinnedPair ++ suzukiPair ++ suzukiOut ++ reePair ++ reeOut ++ [`QIso.Supplement.Suzuki.Image.component,
     `QIso.Supplement.Ree.Image.component] ++ fourOrder ++ current ++ [`QIso.Supplement.primitive_of_automorphisms] ++
     linOut ++ shortCosts ++ sizes ++ primitive ++ pairs ++ linearPairs ++ classicalPairs ++
     fixedPairs ++ [`QIso.Supplement.small_generators, `QIso.Supplement.ClassicalFrom.generators] ++ altOut ++ classicalOut ++ [
@@ -1657,7 +1728,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS fused supports, coupled order bounds, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS diagram and chamber reductions, central support, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1726,6 +1797,8 @@ run_cmd do
 #print axioms QIso.Supplement.primitive_of_automorphisms
 #print axioms QIso.Supplement.Threshold.height_bound
 #print axioms QIso.Supplement.Inputs.of_linear_order
+#print axioms QIso.Supplement.Panels.Covered.estimates
+#print axioms QIso.Supplement.Panels.Covered.solvable
 #print axioms QIso.Supplement.Unital.Pairing.moved
 #print axioms QIso.Supplement.Fusion.Directions.price
 #print axioms QIso.Supplement.Inputs.of_fusion

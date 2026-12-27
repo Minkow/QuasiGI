@@ -12,6 +12,7 @@ import Supplement.Simplicity.Polar
 import Supplement.Suzuki.Image
 import Supplement.Ree.Image
 import Supplement.RootStrings.Positive
+import Supplement.Panels.Covered
 
 /-!
 # The remaining two-generation and outer-group assumptions
@@ -79,7 +80,7 @@ def PairInput : Prop :=
 
 def SchreierInput : Prop :=
   ∀ (G : Type v) [Group G] [Finite G] [IsSimpleGroup G], Diagonal.Nonabelian G →
-    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Covered G →
+    (∀ n, ¬ Factors.Alternating G n) → ¬ ExplicitModel G → ¬ Hexagon.Covered G → ¬ Panels.Covered G →
       IsSolvable (Factors.Out G)
 
 theorem pair_transport {G : Type u} [Group G] {H : Type v} [Group H] (e : G ≃* H)
@@ -203,13 +204,15 @@ theorem SchreierInput.full (a : SchreierInput.{v}) : Factors.Schreier.{v} := by
   · exact r.outer
   by_cases y : Hexagon.Covered G
   · exact y.solvable
+  by_cases z : Panels.Covered G
+  · exact z.solvable
   exact a G na (fun n w => h ⟨n,w⟩)
-    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun d => y d.covered)))) y
+    (fun k => k.elim c (fun m => m.elim s (fun l => l.elim r (fun d => y d.covered)))) y z
 
 theorem PairInput.of_full (a : Factors.PairGeneration.{v}) : PairInput.{v} :=
   fun G _ _ _ na _ _ _ => a G na
 
 theorem SchreierInput.of_full (a : Factors.Schreier.{v}) : SchreierInput.{v} :=
-  fun G _ _ _ na _ _ _ => a G na
+  fun G _ _ _ na _ _ _ _ => a G na
 
 end QIso.Supplement

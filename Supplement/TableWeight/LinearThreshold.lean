@@ -28,11 +28,11 @@ module is identified. -/
 theorem primitive_index (out : JointWeight.OuterOrder.{u})
     {V : Type u} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Subgroup (AddAut V)} (i : (motion P.subtype ⊤).Irreducible)
-    (j : (motion P.subtype ⊤).Primitive) (big : Nat.card V^4 < Nat.card P) :
+    (j : (motion P.subtype ⊤).Primitive) (big : Nat.card V^4 < 4 * Nat.card P) :
     ∃ (R : Subgroup P) (_ : R.Normal) (_ : Quasi R) (_ : Nontrivial (R ⧸ center R)),
       R.index * Overlap.leastIndex (R ⧸ center R) ≤ Nat.card V^2 := by
   obtain ⟨K,_,_,_,⟨A⟩⟩ := Matrix.frame i j
-  obtain ⟨R,n,q,c⟩ := A.fourth i j big
+  obtain ⟨R,n,q,c⟩ := A.quarter i j big
   letI := q.simple
   have ir : (motion P.subtype R).Irreducible := fun U h => i U h
   have pr : (motion P.subtype R).Primitive := fun I ins U non b perm => j I U b perm
@@ -56,7 +56,7 @@ The isomorphism records the prime-field realization. -/
 theorem elementary_section
     {E : Type u} [g : Group E] [Finite E] [Nontrivial E] {p : ℕ} (e : Elementary E p)
     {H : Subgroup (MulAut E)} (irr : Irreducible H) (prim : IsEmpty (DirectBlocks H))
-    (large : Nat.card E^4 < Nat.card H) :
+    (large : Nat.card E^4 < 4 * Nat.card H) :
     ∃ (V : Type u) (_ : AddCommGroup V) (_ : Finite V) (_ : Nontrivial V)
       (P : Subgroup (AddAut V)) (_ : H ≃* P),
       Nat.card V = Nat.card E ∧ SectionAt P (Nat.card E) ∧
@@ -68,12 +68,12 @@ theorem elementary_section
   let Q := plain p H (Additive E) (Additive E)
   letI : Nontrivial Q.X := inferInstanceAs (Nontrivial (Additive E))
   let i := PrimeBridge.identify p H
-  have big : Nat.card (Additive E)^4 < Nat.card Q.Marginal :=
-    large.trans_eq (Nat.card_congr i.toEquiv)
+  have big : Nat.card (Additive E)^4 < 4 * Nat.card Q.Marginal :=
+    large.trans_eq (congrArg (4 * ·) (Nat.card_congr i.toEquiv))
   have a := marginal_irr (N := ⊤) (Q := Q) (PrimeBridge.irreducible (p := p) irr)
   have b := marginal_prim (N := ⊤) (Q := Q) (PrimeBridge.primitive (p := p) prim)
   obtain ⟨K,_,_,_,⟨A⟩⟩ := Matrix.frame a b
-  have sectionR := A.fourth a b big
+  have sectionR := A.quarter a b big
   exact ⟨Q.X,_,inferInstance,inferInstance,Q.Marginal,i,rfl,sectionR,fun R _ =>
     ⟨marginal_irr (Q := Q) (PrimeBridge.irreducible (p := p) irr),
      marginal_prim (Q := Q) (PrimeBridge.primitive (p := p) prim)⟩⟩
@@ -87,7 +87,7 @@ theorem elementary_price (out : JointWeight.OuterMass.{u})
     rcases choice with rfl|⟨rfl,_⟩
     · exact mass_bits.trans b
     exact (plus_bits _).trans b
-  obtain ⟨V,_,_,_,P,i,equal,sectionR,action⟩ := elementary_section e irr prim (lt_of_not_ge small)
+  obtain ⟨V,_,_,_,P,i,equal,sectionR,action⟩ := elementary_section e irr prim (by omega)
   have eq : w = weight := choice.resolve_right (fun h => by
     letI : IsSolvable H := h.2.1
     exact insoluble sectionR (solvable_of_surjective (f := i.toMonoidHom) i.surjective))

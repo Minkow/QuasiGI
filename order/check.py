@@ -22,8 +22,9 @@ imports = re.compile(r"^import ([\w.]+)$", re.MULTILINE)
 prefixes = ("Quasigroup.", "Supplement.")
 
 # One cost estimate replaces a permutation trichotomy in the 23
-# modules forwarding it to the soluble recursion. Only TerminalScanCounts
-# extracts the estimate. All other edits are listed individually.
+# frozen modules forwarding it to the soluble recursion and in the two
+# supplemental position estimates. Only TerminalScanCounts extracts the
+# estimate. All other edits are listed individually.
 forwarders = """
 AxisPlanOrder AxisPlanReceipt CallCostOrder DigitTraceComplete DigitTraceOrder
 PositionScanAccount PositionScanAudit PositionScanBatch PositionScanBranch
@@ -84,6 +85,9 @@ for suffix in forwarders:
     if suffix == "TerminalScanCounts":
         rules.append(("size.price (Factors.PrimeBridge.linear", "size (Factors.PrimeBridge.linear", 1))
     changes["Quasigroup." + suffix] = (None, rules)
+
+for name in ("Supplement.MixedDimension.Order", "Supplement.ShearRequests.Order"):
+    changes[name] = (None, [("Factors.PrimitiveSize.{u}", "Factors.PrimitivePrice.{u}", 1)])
 
 
 def relative(name):

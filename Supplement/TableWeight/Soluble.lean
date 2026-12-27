@@ -5,9 +5,9 @@ import Supplement.TableWeight.LinearThreshold
 # Soluble groups without any finite-group hypothesis
 
 The small and regular permutation cases cover every primitive
-soluble group. Above the fourth power the linear case would
-contain a quasisimple group. Saving four bits on each linear
-block gives the fifth and sixth powers respectively.
+soluble group. Above one quarter of the fourth power the linear
+case would contain a quasisimple group. Saving two bits per block
+pays the permutation charge and leaves the same two bits.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -36,73 +36,82 @@ theorem soluble_permutation [Fintype X] [Nonempty X] (J : Subgroup (Perm X)) [Is
   haveI : IsSolvable T := solvable_of_surjective f
   exact (h (IsSimpleGroup.comm_iff_isSolvable.mpr inferInstance x y)).elim
 
-theorem primitive_five [Finite E] [Nontrivial E] (e : Elementary E p)
+theorem primitive_four [Finite E] [Nontrivial E] (e : Elementary E p)
     (irr : Irreducible H) (prim : IsEmpty (DirectBlocks H)) [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^5 := by
-  by_cases hi : 16 ≤ Nat.card E
-  · have small : Nat.card H ≤ Nat.card E^4 := by
-      by_contra! big
-      obtain ⟨_,_,_,_,_,i,_,t,_⟩ := elementary_section e irr prim big
-      exact insoluble t (solvable_of_surjective (f := i.toMonoidHom) i.surjective)
-    exact (Nat.mul_le_mul hi small).trans_eq (pow_succ' _ _).symm
-  by_cases mid : 4 ≤ Nat.card E
-  · have cap : 16 ≤ Nat.card E^2 := (by decide : 16 ≤ 4^2).trans (Nat.pow_le_pow_left mid 2)
-    exact (Nat.mul_le_mul cap (small_space H (lt_of_not_ge hi))).trans_eq
-      (pow_add _ 2 3).symm
-  have cap : 16 ≤ Nat.card E^4 := Nat.pow_le_pow_left
-    (show 2 ≤ Nat.card E from Finite.one_lt_card) 4
-  exact (Nat.mul_le_mul cap (tiny_space H (lt_of_not_ge mid))).trans_eq (pow_succ _ 4).symm
+    4 * Nat.card H ≤ Nat.card E^4 := by
+  by_contra! big
+  obtain ⟨_,_,_,_,_,i,_,t,_⟩ := elementary_section e irr prim big
+  exact insoluble t (solvable_of_surjective (f := i.toMonoidHom) i.surjective)
 
-theorem log_five [Finite E] [Nontrivial E] [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^5 ↔
-      weight.plusCyclic.total H ≤ 5 * bits E - 4 := by
-  have test : lg (16 * Nat.card H) ≤ lg (Nat.card E^5) ↔
-      16 * Nat.card H ≤ Nat.card E^5 :=
+theorem log_four [Finite E] [Nontrivial E] [IsSolvable H] :
+    4 * Nat.card H ≤ Nat.card E^4 ↔
+      weight.plusCyclic.total H ≤ 4 * bits E - 2 := by
+  have test : lg (4 * Nat.card H) ≤ lg (Nat.card E^4) ↔
+      4 * Nat.card H ≤ Nat.card E^4 :=
     (Real.logb_le_logb (by norm_num : (1:ℝ) < 2)
       (Nat.cast_pos.mpr (Nat.mul_pos (by decide) Nat.card_pos))
       (Nat.cast_pos.mpr (pow_pos Nat.card_pos _))).trans Nat.cast_le
   rw [←test,lg_mul (by decide) Nat.card_pos,lg_pow,Weight.account,soluble,xi_soluble,
-    show lg 16 = 4 by rw [show 16 = 2^4 by decide,lg_pow]; norm_num [lg]]
+    show lg 4 = 2 by rw [show 4 = 2^2 by decide,lg_pow]; norm_num [lg]]
   norm_num [bits,lg]
   constructor <;> intro t <;> linarith
 
-theorem soluble_five [Finite E] [Nontrivial E] (e : Elementary E p)
+theorem soluble_four [Finite E] [Nontrivial E] (e : Elementary E p)
     (irr : Irreducible H) [IsSolvable H] :
-    16 * Nat.card H ≤ Nat.card E^5 := by
-  rw [log_five]
+    4 * Nat.card H ≤ Nat.card E^4 := by
+  rw [log_four]
   induction n : Nat.card E using Nat.strong_induction_on generalizing E with
   | h m ih =>
     cases isEmpty_or_nonempty (DirectBlocks H) with
-    | inl prim => exact log_five.mp (primitive_five e irr prim)
+    | inl prim => exact log_four.mp (primitive_four e irr prim)
     | inr block =>
       obtain ⟨D⟩ := block
       haveI := solvable_of_surjective D.perm.rangeRestrict_surjective
-      have charge : weight.plusCyclic.total D.perm.range ≤
-          4 * ((Fintype.card D.I:ℝ)-1) := by
-        have one : (1:ℝ) ≤ Fintype.card D.I :=
-          by exact_mod_cast (show 1 ≤ Fintype.card D.I from Fintype.card_pos)
-        linarith [soluble_permutation D.perm.range]
-      apply block_budget (.inr ⟨rfl,inferInstance,irr⟩) D charge
+      apply block_budget (.inr ⟨rfl,inferInstance,irr⟩) D (soluble_permutation D.perm.range)
       intro i
       haveI := solvable_of_surjective (D.action i).rangeRestrict_surjective
       exact ih _ ((D.smaller i).trans_eq n) (e.image _ (D.onto i))
         (D.local_irreducible irr i) rfl
 
+/-- The estimate used in the permutation traversal, including the
+one-dimensional actions on fewer than four points. -/
+theorem soluble_five [Finite E] [Nontrivial E] (e : Elementary E p)
+    (irr : Irreducible H) [IsSolvable H] :
+    16 * Nat.card H ≤ Nat.card E^5 := by
+  by_cases mid : 4 ≤ Nat.card E
+  · have v := Nat.mul_le_mul mid (soluble_four e irr)
+    rw [←mul_assoc] at v
+    exact v.trans_eq (pow_succ' _ _).symm
+  have cap : 16 ≤ Nat.card E^4 := Nat.pow_le_pow_left
+    (show 2 ≤ Nat.card E from Finite.one_lt_card) 4
+  exact (Nat.mul_le_mul cap (tiny_space H (lt_of_not_ge mid))).trans_eq (pow_succ _ 4).symm
+
 open Soluble in
-theorem affine_six [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
+theorem affine_bounds [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
     [IsSolvable J] [IsPreprimitive J X] :
-    16 * Nat.card J ≤ Nat.card X^6 := by
+    4 * Nat.card J ≤ Nat.card X^5 ∧ 16 * Nat.card J ≤ Nat.card X^6 := by
   rcases subsingleton_or_nontrivial J with s|s
-  · rw [Nat.card_unique,mul_one]
-    exact (by decide : 16 ≤ 2^6).trans (Nat.pow_le_pow_left Finite.one_lt_card 6)
+  · rw [Nat.card_unique,mul_one,mul_one]
+    exact ⟨(by decide : 4 ≤ 2^5).trans (Nat.pow_le_pow_left Finite.one_lt_card 5),
+      (by decide : 16 ≤ 2^6).trans (Nat.pow_le_pow_left Finite.one_lt_card 6)⟩
   obtain ⟨M,p,n,c,e⟩ := minimal_abelian J
   have t := normal_transitive c.nonzero
   haveI : IsSolvable (conjugate M).range :=
     solvable_of_surjective (conjugate M).rangeRestrict_surjective
   haveI : Nontrivial M := (Subgroup.nontrivial_iff_ne_bot M).mpr c.nonzero
-  have a := soluble_five e c.irreducible
-  rw [normal_size e t] at a
-  rw [← (conjugate M).ker.card_mul_index,index_ker,mul_left_comm,pow_succ']
-  exact Nat.mul_le_mul (central_size t) a
+  have lift {a r : ℕ} (h : a * Nat.card (conjugate M).range ≤ Nat.card M^r) :
+      a * Nat.card J ≤ Nat.card X^(r+1) := by
+    rw [normal_size e t] at h
+    rw [← (conjugate M).ker.card_mul_index,index_ker,mul_left_comm,pow_succ']
+    exact Nat.mul_le_mul (central_size t) h
+  exact ⟨lift (soluble_four e c.irreducible),lift (soluble_five e c.irreducible)⟩
+
+theorem affine_five [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
+    [IsSolvable J] [IsPreprimitive J X] :
+    4 * Nat.card J ≤ Nat.card X^5 := (affine_bounds J).1
+
+theorem affine_six [Finite X] [Nontrivial X] (J : Subgroup (Perm X))
+    [IsSolvable J] [IsPreprimitive J X] :
+    16 * Nat.card J ≤ Nat.card X^6 := (affine_bounds J).2
 
 end QIso.Supplement.TableWeight

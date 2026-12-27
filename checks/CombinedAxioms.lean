@@ -613,7 +613,7 @@ example {K V : Type u} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Finit
     SectionAt P (Nat.card V) := A.fourth i j h
 example {V : Type u} [AddCommGroup V] [Finite V] [Nontrivial V]
     {P : Subgroup (AddAut V)} (i : (Clifford.motion P.subtype ⊤).Irreducible)
-    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 4 < Nat.card P)
+    (j : (Clifford.motion P.subtype ⊤).Primitive) (h : Nat.card V ^ 4 < 4 * Nat.card P)
     (o : OuterOrder.{u}) :
     ∃ (R : Subgroup P) (_ : R.Normal) (_ : Moving.Quasi R) (_ : Nontrivial (R ⧸ Subgroup.center R)),
       R.index * leastIndex (R ⧸ Subgroup.center R) ≤ Nat.card V^2 :=
@@ -644,6 +644,66 @@ example (b : MinimalBase.{u}) (o : OutsideOuter.{u}) (P : Table α) (ρ : G →*
     (f : Function.Injective ρ) (e : ∀ g, P.Iso P (ρ g)) {r : ℝ} (h : Cap G r) :
     xi G ≤ 60 * Real.sqrt r * Real.logb 2 (Fintype.card α) :=
   TableWeight.capped o.remaining.mass (b.orders o).residual.local_bound.simple P ρ f e h
+end
+section
+open Factors
+example {E : Type u} [Group E] [Finite E] [Nontrivial E]
+    {p : ℕ} (e : Elementary E p) {H : Subgroup (MulAut E)}
+    (irr : Irreducible H) [IsSolvable H] : 4 * Nat.card H ≤ Nat.card E^4 :=
+  TableWeight.soluble_four e irr
+example {X : Type u} [Finite X] [Nontrivial X] (J : Subgroup (Equiv.Perm X))
+    [IsSolvable J] [MulAction.IsPreprimitive J X] : 4 * Nat.card J ≤ Nat.card X^5 :=
+  TableWeight.affine_five J
+example {l r m q d f u w : ℕ} (p : l.Prime) (h : 0 < r) (e : l^r = m^2)
+    (a : 3 ≤ q) (b : f ≤ q-1) (n : 4*m+u ≤ 4*d)
+    (cost : w ≤ f*(q-1)*l^(r*(r+1))*q^u) : 4*w ≤ (q^d)^4 :=
+  QIso.Supplement.Index.abelian_tensor p h e a b n cost
+end
+section
+example {G : Type u} [Group G] {M : Type v} [AddCommGroup M] {ρ : Cross.Rep G M}
+    (h : Soluble.Linear.Powers ρ 0) : Subsingleton M := by
+  have e : (1 : AddMonoid.End M) = 0 := h 1
+  have zero (x : M) : x = 0 := congrArg (fun f : AddMonoid.End M => f x) e
+  exact ⟨fun x y => (zero x).trans (zero y).symm⟩
+
+open Gluing
+universe u₁
+variable {G : Type u} [Group G] [Finite G] {M : Type v} [AddCommGroup M] [Finite M]
+    [DistribMulAction G M] {C : Type w} [Group C] {D : Type u₁} [Group D] [Finite D]
+    [IsSolvable D] [DistribMulAction C M] [DistribMulAction D M]
+    {p b N : ℕ} [Fact p.Prime] (h : Mixed.Actions C D M p N)
+    (s : Mixed.MatrixSolver.{u,v,w} C M) (x : Mixed.Input G) (q : Mixed.Maps G C D M)
+    (P : Patch G M) (w : M)
+example [Module (ZMod p) M] :
+    let z := MixedDimension.mixed h s G x q P w
+    z.calls ≤ (1+N)*Module.finrank (ZMod p) M^10 ∧ ∀ g, P.error g = w ↔ z.reply.val.denotes g :=
+  MixedDimension.complete h s x q P w
+example (g : G) :
+    (MixedDimension.mixed h s G x q P w).reply.val.denotes g ↔
+    (Mixed.mixed h s G x q P w).reply.val.denotes g :=
+  MixedDimension.agrees h s x q P w g
+example :
+    let z := MixedDimension.original_limit h s G x q P w
+    z.calls = (MixedDimension.mixed h s G x q P w).calls ∧
+      z.calls ≤ MixedDimension.bill N (MixedDimension.dim p M) ∧
+      z.calls ≤ Mixed.budget N (Mixed.width M) :=
+  MixedDimension.original_bound h s x q P w
+example [Module (ZMod p) M] (fee : MatrixCost.Charge s b) :
+    let z := MatrixCost.replay h fee G x q P w
+    let a := Module.finrank (ZMod p) M
+    z.requests ≤ N*a^10 ∧ z.work ≤ b*z.requests ∧ z.work ≤ b*(N*a^10) :=
+  Requests.measured h fee x q P w
+end
+section
+open DigitTrace
+example {k j i a : ℕ} {x : Log k ⟨a,2^(22*j)⟩} (h : DigitRequests.Bound x (2^i*2^(39*j))) :
+    x.detail.requests ≤ k*2^(i+39*j) ∧ x.detail.work ≤ k*2^(i+61*j) :=
+  DigitRequests.Bound.totals h
+example {L d z a b t h : ℕ} (r : FlagRun.Room (L*d) (FlagRun.size (L*d)))
+    (visited : a ≤ ShearBill.available (L*d)*t) (old : t+b ≤ 2^h)
+    (p : Log (a+b) (ShearBill.prices d z L)) (w : DigitRequests.Bound p (ShearRequests.rate d z L)) :
+    ShearBill.total t p ≤ 2^(h+2*L*d^2/z+1+FlagRun.size (L*d)+112*PositionScan.units (L*d)) :=
+  ShearRequests.precise r visited old p w
 end
 section
 open Short NormalGate
@@ -1044,7 +1104,7 @@ private def tableWeightChecks
     `QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.TableWeight.bare_costs, `QIso.Supplement.TableWeight.bare_price,
     `QIso.Supplement.TableWeight.small_space, `QIso.Supplement.TableWeight.elementary_price, `QIso.Supplement.TableWeight.fourth, `QIso.Supplement.TableWeight.large_section_cost,
     `QIso.Supplement.TableWeight.onSimple, `QIso.Supplement.TableWeight.quotient_kernel, `QIso.Supplement.TableWeight.contains_inner,
-    `QIso.Supplement.Threshold.faithful, `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.Matrix.Frame.Projection.large_simple_at,
+    `QIso.Supplement.Threshold.faithful, `QIso.Supplement.Matrix.Frame.quarter, `QIso.Supplement.Matrix.Frame.Projection.large_simple_at,
     `QIso.Supplement.Index.many_small, `QIso.Supplement.Index.many_large, `QIso.Supplement.Index.log_small, `QIso.Supplement.Index.log_large,
     `QIso.Supplement.Index.chain, `QIso.Supplement.Matrix.Frame.Projection.action_bound, `QIso.Supplement.Matrix.Frame.Projection.piece_labels]
   let excluded := three ++ outer ++ old ++ [`QIso.Tensor.Problem.ClassicalFacts,
@@ -1054,7 +1114,8 @@ private def tableWeightChecks
     `QIso.Supplement.StandardSocles.MinimalBase, `QIso.Supplement.StandardSocles.UniformOuter]
   inspect `QIso.Supplement.TableWeight.primitive_index true (quartic ++ [
     `QIso.Supplement.TableWeight.index_square, `QIso.Factors.central_degree,
-    `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.JointWeight.OuterOrder,
+    `QIso.Supplement.Matrix.Frame.quarter, `QIso.Supplement.Matrix.Frame.twist_budget,
+    `QIso.Supplement.JointWeight.OuterOrder,
     `QIso.Supplement.Threshold.ambient, `QIso.Supplement.Threshold.faithful])
     (three ++ old ++ [`QIso.Supplement.SimpleOrders.Residual,
       `QIso.Supplement.Matrix.Frame.force_section, `QIso.Supplement.primitive_of_test])
@@ -1100,8 +1161,9 @@ private def tableWeightChecks
      `QIso.Supplement.JointWeight.by_order, `QIso.NormalGate.result, `QIso.NormalGate.uniform,
      `QIso.Sims.decides, `QIso.Sims.Base.room, `QIso.Schreier.actual_queries]) banned
   let structural := [`QIso.Supplement.TableWeight.elementary_section,
-    `QIso.Supplement.Matrix.Frame.fourth, `QIso.Supplement.TableWeight.insoluble,
-    `QIso.Supplement.TableWeight.primitive_five, `QIso.Supplement.TableWeight.block_budget,
+    `QIso.Supplement.Matrix.Frame.quarter, `QIso.Supplement.Matrix.Frame.twist_budget,
+    `QIso.Supplement.TableWeight.insoluble,
+    `QIso.Supplement.TableWeight.primitive_four, `QIso.Supplement.TableWeight.block_budget,
     `QIso.Supplement.TableWeight.close_if, `QIso.Supplement.TableWeight.order_or_nonregular,
     `QIso.Supplement.TableWeight.soluble_permutation, `QIso.Supplement.TableWeight.regular_cost,
     `QIso.Soluble.aut_rough]
@@ -1113,6 +1175,70 @@ private def tableWeightChecks
   inspect `QIso.Supplement.TableWeight.affine_six true (structural ++
     [`QIso.Supplement.TableWeight.soluble_five, `QIso.Soluble.minimal_abelian,
      `QIso.Soluble.central_size, `QIso.Soluble.normal_size]) noOrders
+private def dimensionChecks
+    (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
+    CommandElabM Unit := do
+  let quartic := [`QIso.Supplement.MixedDimension.Quartic.add,
+    `QIso.Supplement.MixedDimension.chief_price, `QIso.Supplement.TableWeight.soluble_four,
+    `QIso.Supplement.TableWeight.primitive_four, `QIso.Supplement.TableWeight.soluble_permutation]
+  inspect `QIso.Supplement.Index.abelian_tensor true
+    [`QIso.Supplement.Index.abelian_component]
+    [`QIso.Supplement.Index.generator_log, `QIso.Supplement.SimpleOrders.Residual]
+  inspect `QIso.Supplement.TableWeight.soluble_four true
+    [`QIso.Supplement.TableWeight.block_budget, `QIso.Supplement.TableWeight.elementary_section]
+    [`QIso.Factors.PrimitiveOrder, `QIso.Factors.PrimitiveSize, `QIso.Factors.Schreier,
+     `QIso.Supplement.JointWeight.OuterMass, `QIso.Supplement.SimpleOrders.Residual]
+  let power := quartic ++ [`QIso.Supplement.MixedDimension.schedule, `QIso.Supplement.MixedDimension.restarts,
+    `QIso.Supplement.MixedDimension.pass, `QIso.Supplement.MixedDimension.stopped,
+    `QIso.Supplement.MixedDimension.end_size, `QIso.Supplement.MixedDimension.separated,
+     `QIso.Supplement.TableWeight.affine_five, `QIso.Supplement.Matrix.Frame.twist_budget,
+    `QIso.Supplement.MixedDimension.execute, `QIso.Soluble.Search.search]
+  let newPlan := [`QIso.Supplement.MixedDimension.mixed, `QIso.Supplement.MixedDimension.step,
+    `QIso.Supplement.MixedDimension.suite, `QIso.Supplement.MixedDimension.divide,
+    `QIso.Supplement.MixedDimension.finish, `QIso.Supplement.MixedDimension.permute]
+  let existing := [`QIso.Mixed.mixed, `QIso.MatrixCost.replay,
+    `QIso.Supplement.Requests.replay, `QIso.Supplement.Requests.tour_bound,
+    `QIso.Supplement.Requests.terminal, `QIso.Supplement.Requests.cut,
+    `QIso.Supplement.Requests.permuted, `QIso.Supplement.Requests.descend]
+  inspect `QIso.Supplement.MixedDimension.complete true (power ++ newPlan)
+    [`QIso.Mixed.mixed, `QIso.Supplement.MixedDimension.agrees]
+  inspect `QIso.Supplement.MixedDimension.agrees true (newPlan ++ [`QIso.Mixed.mixed]) []
+  inspect `QIso.Supplement.MixedDimension.original_bound true
+    (newPlan ++ [`QIso.Supplement.MixedDimension.reserve]) []
+  inspect `QIso.Supplement.Requests.measured true
+    (power ++ existing ++ [`QIso.Supplement.MixedDimension.dim_eq]) newPlan
+  let layers := [`QIso.Supplement.LayerRequests.digit, `QIso.Supplement.LayerRequests.menu,
+    `QIso.Supplement.LayerRequests.missing, `QIso.Supplement.LayerRequests.active,
+    `QIso.Supplement.LayerRequests.remaining, `QIso.Supplement.LayerRequests.soluble,
+    `QIso.Supplement.LayerRequests.reps, `QIso.Supplement.LayerRequests.first,
+    `QIso.Supplement.DigitRequests.zeros, `QIso.Supplement.DigitRequests.schedule,
+    `QIso.Supplement.DigitRequests.branch_bound, `QIso.Supplement.DigitRequests.prefix_bound,
+    `QIso.LayerBill.perDigit, `QIso.MatrixCost.matched, `QIso.LayerBill.inside]
+  let outer := [`QIso.DigitTrace.actual, `QIso.Supplement.DigitRequests.original,
+    `QIso.Supplement.DigitRequests.batch_bound]
+  let scaled := [`QIso.Supplement.DigitRequests.Bound.totals,
+    `QIso.Supplement.DigitRequests.accumulated, `QIso.Supplement.DigitRequests.slack,
+    `QIso.Supplement.DigitRequests.translate, `QIso.AxisPlan.at_order]
+  let coarse := [`QIso.DigitTrace.nested_at_order, `QIso.ShearBill.at_order,
+    `QIso.DigitTrace.Log.factor, `QIso.ShearBill.numeric]
+  inspect `QIso.Supplement.DigitRequests.requests true (layers ++ outer ++ existing)
+    (coarse ++ newPlan)
+  inspect `QIso.Supplement.DigitRequests.at_order true (layers ++ outer ++ scaled)
+    (coarse ++ newPlan)
+  let joint := [`QIso.Supplement.ShearRequests.projection,
+    `QIso.Supplement.ShearRequests.partition, `QIso.Supplement.ShearRequests.Split.total,
+    `QIso.Supplement.ShearRequests.internal, `QIso.Supplement.DigitRequests.at_order,
+    `QIso.Supplement.DigitRequests.Outer, `QIso.Supplement.ShearRequests.Comparison]
+  inspect `QIso.Supplement.ShearRequests.projection true
+    [`QIso.Supplement.ShearRequests.partition, `QIso.ShearBill.joined, `QIso.DigitTrace.inspect]
+    (coarse ++ newPlan ++ [`QIso.Factors.PrimitiveSize, `QIso.Supplement.SimpleOrders.Residual])
+  inspect `QIso.Supplement.ShearRequests.at_order true (joint ++ outer ++ layers ++ power ++ existing ++ scaled ++
+    [`QIso.ShearBill.replay, `QIso.Supplement.ShearRequests.replay_bound,
+     `QIso.Supplement.ShearRequests.priced_bound, `QIso.Supplement.ShearRequests.series_bound,
+     `QIso.Supplement.ShearRequests.tree_bound, `QIso.Supplement.ShearRequests.walk_bound,
+     `QIso.Supplement.ShearRequests.slots, `QIso.Supplement.ShearRequests.precise])
+    (coarse ++ newPlan)
+
 private def simpleOrderChecks
     (inspect : Name → Bool → List Name → List Name → CommandElabM Unit) :
     CommandElabM Unit := do
@@ -1386,6 +1512,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
       if deps.contains ref then throwError "{name} refers to {ref}"
     IO.println s!"PATH {name} {deps.toList.length}"
   tableWeightChecks inspect
+  dimensionChecks inspect
   simpleOrderChecks inspect
   jointChecks inspect
   let deleted := [`QIso.Supplement.Alternating.quotient_cover,
@@ -3267,7 +3394,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS fourth power, weighted index, factor 12, joint index and constituent, cyclic quotient, soluble powers, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
+  IO.println "PATHS PASS quartic indices, dimension 10, actual requests, internal and outer digits, fourth power, weighted index, factor 12, joint index and constituent, cyclic quotient, soluble powers, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -3442,6 +3569,7 @@ run_cmd do
 #print axioms QIso.Supplement.TableWeight.of_three
 #print axioms QIso.Supplement.TableWeight.bare_costs
 #print axioms QIso.Supplement.Index.generator_log
+#print axioms QIso.Supplement.Index.abelian_tensor
 #print axioms QIso.Supplement.Index.log_large
 #print axioms QIso.Supplement.Index.log_small
 #print axioms QIso.Supplement.Index.total
@@ -3462,6 +3590,8 @@ run_cmd do
 #print axioms QIso.Supplement.TableWeight.full_cut
 #print axioms QIso.Supplement.TableWeight.missing_cost
 #print axioms QIso.Supplement.Matrix.Frame.fourth
+#print axioms QIso.Supplement.Matrix.Frame.quarter
+#print axioms QIso.Supplement.Matrix.Frame.twist_budget
 #print axioms QIso.Supplement.TableWeight.elementary_price
 #print axioms QIso.Supplement.TableWeight.large_section_cost
 #print axioms QIso.Supplement.TableWeight.bound
@@ -3481,7 +3611,24 @@ run_cmd do
 #print axioms QIso.Supplement.StandardSocles.MinimalBase.orders
 #print axioms QIso.Supplement.TableWeight.elementary_section
 #print axioms QIso.Supplement.TableWeight.soluble_permutation
+#print axioms QIso.Supplement.TableWeight.soluble_four
+#print axioms QIso.Supplement.MixedDimension.chief_price
+#print axioms QIso.Supplement.MixedDimension.schedule
+#print axioms QIso.Supplement.MixedDimension.execute
+#print axioms QIso.Supplement.MixedDimension.complete
+#print axioms QIso.Supplement.MixedDimension.agrees
+#print axioms QIso.Supplement.MixedDimension.original_bound
+#print axioms QIso.Supplement.Requests.measured
+#print axioms QIso.Supplement.LayerRequests.digit
+#print axioms QIso.Supplement.DigitRequests.requests
+#print axioms QIso.Supplement.DigitRequests.at_order
+#print axioms QIso.Supplement.ShearRequests.projection
+#print axioms QIso.Supplement.ShearRequests.Split.total
+#print axioms QIso.Supplement.ShearRequests.replay_bound
+#print axioms QIso.Supplement.ShearRequests.precise
+#print axioms QIso.Supplement.ShearRequests.at_order
 #print axioms QIso.Supplement.TableWeight.soluble_five
+#print axioms QIso.Supplement.TableWeight.affine_five
 #print axioms QIso.Supplement.TableWeight.affine_six
 #print axioms QIso.Supplement.TableWeight.primitive_index
 #print axioms QIso.Supplement.Deletion.cyclic_quotient

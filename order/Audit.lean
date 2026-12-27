@@ -99,6 +99,20 @@ private def checkPaths (items : Std.HashMap Name ConstantInfo) : CommandElabM Un
     `QIso.FibreGate.answer, `QIso.Supplement.OrbitLabels.route,
     `QIso.Supplement.OrbitLabels.action, `QIso.Supplement.OrbitLabels.number,
     `QIso.FibreAction.fill, `QIso.FibrePin.off, `QIso.FibrePin.mark]
+  let comparison := [`QIso.Supplement.ShearRequests.Comparison,
+    `QIso.Supplement.DigitRequests.Outer, `QIso.Supplement.ShearRequests.at_order,
+    `QIso.Supplement.DigitRequests.at_order, `QIso.Supplement.ShearRequests.projection,
+    `QIso.Supplement.ShearRequests.Split.total, `QIso.Supplement.ShearRequests.replay_bound,
+    `QIso.Supplement.DigitRequests.slack, `QIso.Supplement.DigitRequests.translate,
+    `QIso.Supplement.LayerRequests.digit, `QIso.Supplement.Requests.replay,
+    `QIso.Supplement.MixedDimension.stopped, `QIso.Supplement.MixedDimension.Quartic.add,
+    `QIso.Supplement.TableWeight.soluble_four, `QIso.MatrixCost.replay,
+    `QIso.DigitTrace.actual, `QIso.ShearBill.replay, `QIso.AxisPlan.at_order,
+    `QIso.Supplement.SimpleOrders.Local.price, `QIso.Supplement.SimpleOrders.Residual.representations,
+    `QIso.Supplement.SimpleOrders.Residual, `QIso.Factors.PrimitivePrice]
+  check `QIso.Supplement.OrderBounds.position true comparison
+    ([`QIso.Supplement.MixedDimension.complete, `QIso.Supplement.MixedDimension.mixed,
+      `QIso.DigitTrace.nested_at_order, `QIso.ShearBill.at_order, `QIso.ShearBill.numeric] ++ old)
   check `QIso.Supplement.Inputs.laws true assumptions old
   check `QIso.Rebuilt.answer false driver old
   check `QIso.Supplement.OrderBounds.search true
@@ -169,3 +183,4 @@ run_cmd do
 
 #print axioms QIso.Supplement.OrderBounds.from_nonclassical
 #print axioms QIso.Supplement.OrderBounds.from_actions
+#print axioms QIso.Supplement.OrderBounds.position

@@ -118,8 +118,8 @@ def main():
     inputs = "INPUTS PASS permutation pair schreier nonalternating"
     check(inputs in axioms, "Missing finite-group input audit")
     print(inputs, flush=True)
-    check("PATHS PASS fourth power, weighted index, factor 12, joint index and constituent, cyclic quotient, soluble powers, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
-          in axioms, "Missing group, representation, search or reader dependency check")
+    check("PATHS PASS quartic indices, dimension 10, actual requests, internal and outer digits, fourth power, weighted index, factor 12, joint index and constituent, cyclic quotient, soluble powers, quotient restriction, concrete classical socles, simple orders, representation reductions, search and verification"
+          in axioms, "Missing group, representation, digit, search or reader dependency check")
     seen = {line[7:] for line in axioms if line.startswith("SOURCE ")}
     check(seen == modules, "Compiled module inventory mismatch")
     count = 4754 + len(modules)

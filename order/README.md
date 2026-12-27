@@ -49,6 +49,12 @@ The [action version](Conclusion.lean) of the search uses two explicit hypotheses
 
 These arguments verify that each listed presentation gives the matrix exclusion used by the search. The published base and outer order results, including the scope of their classifications, remain external. The search assumes no catalogue of parameter coincidences or extension of an action to all automorphisms.
 
+## The two digit counts on one comparison
+
+[OrderBounds.position](Conclusion.lean) uses the same residual order bound at $c=40$. It supplies the representation laws and the primitive permutation price. The remaining hypotheses concern the comparison data, scale, bases, volumes and admissible size range. The theorem takes no primitive permutation trichotomy as an extra input.
+
+The [statement](../Supplement/ShearRequests/Order.lean) chooses one instance. It bounds the outer record for every terminal input and the combined record for the prescribed internal recovery. In that second case, the [projection](../Supplement/ShearRequests/Projection.lean) takes the outer rows from the combined run in order. It identifies each numerical total with the sum of its two parts and assigns the terminal charge to the outer part. These are [local counts](../README.md#matrix-requests-in-a-position-comparison) on the existing program. They do not replace the global operation bound.
+
 ## Reproduction
 
 Follow the [root instructions](../README.md#checking-the-development-branch) first. From the repository root run
@@ -57,7 +63,7 @@ Follow the [root instructions](../README.md#checking-the-development-branch) fir
 python3 order/check.py
 ```
 
-[The checker](check.py) builds a separate Lake package in `.lake/order/`. The command `python3 order/check.py --prepare` writes the sources, `changes.diff` and `modules.txt` without claiming a proof check. The diff lists the substantive substitutions in the frozen modules before import redirection. Of the 32 modules edited in the generated copy, 23 pass the primitive price to the terminal count. The others change the law fields, the weight and restriction bounds, and the simple-layer labels. [Search.lean](Search.lean) and [Conclusion.lean](Conclusion.lean) supply the entry points. Shared modules keep their original imports. No generated file replaces a tracked proof.
+[The checker](check.py) builds a separate Lake package in `.lake/order/`. The command `python3 order/check.py --prepare` writes the sources, `changes.diff` and `modules.txt` without claiming a proof check. The diff lists all 34 edited modules before import redirection. In the generated copy of the frozen library, 23 modules pass the primitive price to the terminal count and nine change the law fields, weight and restriction bounds, or simple-layer labels. Two supplemental modules pass the same price to the digit estimates. [Search.lean](Search.lean) and [Conclusion.lean](Conclusion.lean) supply the entry points. Shared modules keep their original imports. No generated file replaces a tracked proof.
 
 [Audit.lean](Audit.lean) checks the exact input fields, follows the actual driver and reader definitions, checks proof dependencies and collects the transitive axioms of every imported project declaration. The path checks distinguish references in proofs from references in definitions. [Kernel.lean](Kernel.lean) replays the search closure with the frozen kernel checker, starting from the external imports. The two checks must see the same project modules. Only compiler declarations named with the suffix `._unsafe_rec` may be skipped. This inventory overlaps the root build and must not be added to it.
 
@@ -81,6 +87,9 @@ import OrderRoute
 #print QIso.Supplement.SimpleOrders.Residual
 #print QIso.Supplement.SimpleOrders.Nonclassical
 #check QIso.Supplement.OrderBounds.search
+#check QIso.Supplement.OrderBounds.position
+#print QIso.Supplement.ShearRequests.Comparison
+#print QIso.Supplement.DigitRequests.Outer
 #check QIso.Supplement.OrderBounds.finiteColors
 #check QIso.Supplement.OrderBounds.from_nonclassical
 #print QIso.Supplement.StandardSocles.MinimalBase

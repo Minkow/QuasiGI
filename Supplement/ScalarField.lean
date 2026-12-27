@@ -48,10 +48,11 @@ variable (A : Frame P K)
 
 abbrev H : Subgroup P := A.twist.ker
 
-theorem index [Finite K] : A.H.index ≤ Nat.card K := by
+/-- Evaluate each twist on a generator of the units. -/
+theorem twist_index [Finite K] : A.H.index ≤ Nat.card Kˣ := by
   rw [H,index_ker]
   obtain ⟨z,gen⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)
-  let f : A.twist.range → K := fun a => a.val z
+  let f : A.twist.range → Kˣ := fun a => Units.map a.val.toMonoidHom z
   apply Nat.card_le_card_of_injective f
   intro a b e
   apply Subtype.ext
@@ -62,7 +63,17 @@ theorem index [Finite K] : A.H.index ≤ Nat.card K := by
   obtain ⟨n,w⟩ := gen (Units.mk0 c t)
   have u : z.val^n = c := by
     simpa using congrArg Units.val w
-  rw [←u,map_pow,map_pow,show a.val z = b.val z from e]
+  rw [←u,map_pow,map_pow,show a.val z = b.val z from congrArg Units.val e]
+
+theorem index [Finite K] : A.H.index ≤ Nat.card K :=
+  A.twist_index.trans (by rw [Nat.card_units]; omega)
+
+/-- The field automorphisms leave a factor four in the square price. -/
+theorem twist_budget [Finite K] : 4 * A.H.index ≤ Nat.card K^2 := by
+  have h := A.twist_index
+  rw [Nat.card_units] at h
+  have n : 1 ≤ Nat.card K := Nat.card_pos
+  nlinarith [Nat.sub_add_cancel n,sq_nonneg ((Nat.card K:ℤ)-2)]
 
 theorem linear {g : P} (h : g ∈ A.H) (c : K) (x : V) :
     g.val (c • x) = c • g.val x := by

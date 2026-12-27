@@ -82,10 +82,12 @@ theorem centralizer_room (large : finrank K V < A.width (S.comap f)) :
   rw [←pow_succ']
   exact Nat.pow_le_pow_right Nat.card_pos t
 
-theorem large_lift (hd : 4 ≤ finrank K V) (big : Nat.card V ^ 4 < Nat.card P)
+theorem large_lift (hd : 4 ≤ finrank K V) (big : Nat.card V ^ 4 < 4 * Nat.card P)
     (large : finrank K V < A.width (S.comap f)) : SectionAt P (Nat.card V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have eq : Nat.card V = Nat.card K ^ finrank K V := Module.natCard_eq_pow_finrank
+  have cap := (A.consume irr prim (a.normal.comap f) sub
+    (D := cut A.H (S.comap f)) inf_le_left inf_le_right).trans (A.width_le _)
   have room := centralizer_room irr prim a sub large
   rw [eq] at big ⊢
   by_cases na : Nonabelian S
@@ -93,16 +95,17 @@ theorem large_lift (hd : 4 ≤ finrank K V) (big : Nat.card V ^ 4 < Nat.card P)
     · rw [←eq]
       exact B.large_simple_at a.normal sub na
         ((Nat.mul_le_mul_right _ A.index).trans (room.trans_eq eq.symm))
-    exact (discard A.index big room ((B.action_bound irr prim a na sub le_rfl).2 si)).elim
+    exact (discard Finite.one_lt_card hd large cap A.twist_budget big
+      (A.group_order (N := cut A.H (S.comap f)) inf_le_left)
+      ((B.action_bound irr prim a na sub le_rfl).2 si)
+      (B.small_cost irr prim a sub le_rfl)).elim
   have bound := B.abelian_width a.normal sub na
   have cost := B.log_cut a.normal sub (le_refl A.H)
-  have cap := (A.consume irr prim (a.normal.comap f) sub
-    (D := cut A.H (S.comap f)) inf_le_left inf_le_right).trans (A.width_le _)
   have final := log_large Nat.card_pos bound (B.abelian_field a sub na) hd large cap
     (A.width_pos _)
-  have price := Nat.mul_le_mul A.index (cost.trans
+  have price := Nat.mul_le_mul A.twist_budget (cost.trans
     (Nat.mul_le_mul_left _ (A.group_order (N := cut A.H (S.comap f)) inf_le_left)))
-  rw [index_mul_card] at price
+  rw [Nat.mul_assoc,index_mul_card] at price
   exact (big.not_ge (price.trans (final.trans_eq (by rw [←pow_mul,mul_comm 4])))).elim
 
 end Projection
@@ -128,7 +131,7 @@ variable [Finite V] [Nontrivial V] [Finite K]
 
 theorem step (irr : (motion P.subtype ⊤).Irreducible)
     (prim : (motion P.subtype ⊤).Primitive)
-    (dim : 4 ≤ finrank K V) (big : Nat.card V ^ 4 < Nat.card P) (bad : ¬SectionAt P (Nat.card V)) :
+    (dim : 4 ≤ finrank K V) (big : Nat.card V ^ 4 < 4 * Nat.card P) (bad : ¬SectionAt P (Nat.card V)) :
     Progress A.H (Nat.card K) (finrank K V) A.measure := by
   let f := QuotientGroup.mk' A.Z
   have B : A.Projection f := ⟨QuotientGroup.mk'_surjective A.Z,QuotientGroup.ker_mk' A.Z⟩
@@ -148,17 +151,17 @@ theorem step (irr : (motion P.subtype ⊤).Irreducible)
   exact le_of_not_gt (fun t => bad (B.large_lift irr prim a sub dim big t))
 
 include A in
-/-- A primitive group above the fourth power has a normal
+/-- A primitive group of order greater than |V|⁴/4 has a normal
 quasisimple subgroup with centralizer of order at most |V|. -/
-theorem fourth (irr : (motion P.subtype ⊤).Irreducible)
+theorem quarter (irr : (motion P.subtype ⊤).Irreducible)
     (prim : (motion P.subtype ⊤).Primitive)
-    (big : Nat.card V ^ 4 < Nat.card P) : SectionAt P (Nat.card V) := by
+    (big : Nat.card V ^ 4 < 4 * Nat.card P) : SectionAt P (Nat.card V) := by
   letI : FiniteDimensional K V := Module.Finite.of_finite
   have dim : 4 ≤ finrank K V := by
     by_contra! small
     have hd : 0 < finrank K V := finrank_pos
-    have h := Nat.mul_le_mul A.index (A.group_order (N := A.H) le_rfl)
-    rw [index_mul_card,←pow_succ'] at h
+    have h := Nat.mul_le_mul A.twist_budget (A.group_order (N := A.H) le_rfl)
+    rw [Nat.mul_assoc,index_mul_card,←pow_add] at h
     rw [Module.natCard_eq_pow_finrank (K := K),←pow_mul] at big
     apply big.not_ge (h.trans (Nat.pow_le_pow_right Nat.card_pos ?_))
     have w := A.width_le A.H
@@ -166,7 +169,13 @@ theorem fourth (irr : (motion P.subtype ⊤).Irreducible)
   by_contra bad
   have step := A.step irr prim dim big bad
   rw [Module.natCard_eq_pow_finrank (K := K)] at big
-  exact large_step_required Finite.one_lt_card dim inferInstance A.index
+  exact large_step_required Finite.one_lt_card dim inferInstance A.twist_budget
     (A.width_le _) (fun _ _ => A.width_pos _) step big
+
+include A in
+theorem fourth (irr : (motion P.subtype ⊤).Irreducible)
+    (prim : (motion P.subtype ⊤).Primitive)
+    (big : Nat.card V ^ 4 < Nat.card P) : SectionAt P (Nat.card V) :=
+  A.quarter irr prim (by omega)
 
 end QIso.Supplement.Matrix.Frame

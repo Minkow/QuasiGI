@@ -24,3 +24,6 @@ import Supplement.TableWeight.Kernel
 import Supplement.StandardSocles.Inputs
 import Supplement.QuotientGate.Price
 import Supplement.TableWeight.Soluble
+import Supplement.MixedDimension.Conclusion
+import Supplement.MixedDimension.Order
+import Supplement.ShearRequests.Order

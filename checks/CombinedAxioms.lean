@@ -217,6 +217,33 @@ example (r : Hexagon.RootModel G)
 end
 example (T : Type v) [Group T] : ExplicitModel T ↔
     ClassicalFrom 0 T ∨ Suzuki.Image T ∨ Ree.Image T ∨ Hexagon.RootModel T := Iff.rfl
+section
+open Subgroup
+variable {T : Type v} [Group T] [Finite T] {X : Type w} [Finite X]
+example {C R : Subgroup T} (p : Unital.Pairing C R) {s k m : ℕ}
+    (b : Nat.card R*s^2 ≤ Nat.card T) [MulAction T X]
+    (q : Fusion.Counts C X k m) {x : X} (n : MulAction.stabilizer C x ≠ ⊤) :
+    Nat.card C*s ≤ m := p.moved b q n
+example {d : ℕ} (l : Fusion.Line T d)
+    (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) : d ≤ Nat.card X := l.degree ρ i
+example [IsSimpleGroup T] (p : Fusion.Power T (Nat.card (MulAut T))) :
+    Threshold.Test T := p.test
+variable {I : Type u} {F : Type v} [Field F] [Finite F] [Finite I]
+  {s : ℕ} (D : Fusion.Directions I F T) (h : D.Independent) (n : 2*s ≤ Nat.card I)
+example : D.record.ker.index = Nat.card F ^ Nat.card I := D.index h
+example (G : Type v) [Group G] (ρ : T →* G) (b : ρ (D.z 1) ≠ 1)
+    (c : ∀ a : F, a ≠ 0 → ∃ g : G, g * ρ (D.z 1) = ρ (D.z a) * g) :
+    Fusion.Line G (Nat.card F ^ (s+1)) := D.image h n ρ b c
+example (c : D.Fused) {a : ℕ} (v : Nat.card T ≤ Nat.card F^a) (u : 4 ≤ s)
+    (t : a*2 ≤ (s+1) * min 40 (s+2))
+    (p : ∃ x y : T, closure {x,y} = ⊤) : Fusion.Power T (Nat.card (MulAut T)) :=
+  D.price h n c v u t p
+end
+example (a : BaseInput.{v}) : RemainingBases.{v} := a.remaining
+example (a : RemainingBases.{v}) : OrderInput.{v} := a.order
+example (a : RemainingBases.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := a.test p
+example (a : RemainingBases.{v}) (p : PairInput.{v}) (s : SchreierInput.{v}) :
+    Inputs.{v} := Inputs.of_fusion a p s
 example (a : BaseInput.{v}) (T : Type v) [Group T] [Finite T] [IsSimpleGroup T]
     (na : Diagonal.Nonabelian T) (alt : ∀ n, ¬ Factors.Alternating T n)
     (cl : ¬ ExplicitModel T) (J : Subgroup (MulAut T)) (h : Primitive.ContainsInner J)
@@ -519,7 +546,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.RepresentationInput, `QIso.Supplement.LinearOrderInput,
     `QIso.Supplement.PairInput, `QIso.Supplement.SchreierInput,
     `QIso.Factors.PairGeneration, `QIso.Factors.Schreier]
-  let external := other ++ [`QIso.Supplement.BaseInput, `QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
+  let external := other ++ [`QIso.Supplement.RemainingBases, `QIso.Supplement.BaseInput, `QIso.Supplement.ComponentInput, `QIso.Factors.PrimitiveSize,
     `QIso.Supplement.OrderInput]
   let primitive := [`QIso.Supplement.ComponentInput, `QIso.Supplement.Primitive.regular,
     `QIso.Supplement.Primitive.faithful_conjugation, `QIso.Supplement.Primitive.simple_factor,
@@ -1275,17 +1302,17 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.RankTwo.endpoints, `QIso.Supplement.RankTwo.square_le,
     `QIso.Supplement.Index.fixed_multipliers, `QIso.Supplement.FiveDegree.fixed_units,
     `QIso.Supplement.FiveDegree.field_bound, `QIso.Supplement.Unital.RootGroup.moving,
-    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.distinct,
+    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.parameter,
     `QIso.Supplement.Unital.RootGroup.comm_onto, `QIso.Supplement.Unital.RootGroup.translations_order,
-    `QIso.Supplement.Unital.Pairing.total, `QIso.Supplement.Unital.Pairing.index_bound]
+    `QIso.Supplement.Unital.Pairing.moved, `QIso.Supplement.Unital.Pairing.index_bound]
   inspect `QIso.Supplement.RankTwo.Image.component true fourOrder (retired ++ external)
   let unitaryOrder := [
     `QIso.Supplement.Unital.Image.component, `QIso.Supplement.Unital.cost,
     `QIso.Supplement.Unital.Frame.count, `QIso.Supplement.Unital.Frame.few,
     `QIso.Supplement.Unital.pair_bound, `QIso.Supplement.Unital.count_fix,
     `QIso.Supplement.Unital.Frame.degree, `QIso.Supplement.Unital.RootGroup.moving,
-    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.distinct,
-    `QIso.Supplement.Unital.Pairing.total, `QIso.Supplement.Unital.Pairing.orbit_bound,
+    `QIso.Supplement.Unital.RootGroup.dilations, `QIso.Supplement.Unital.RootGroup.parameter,
+    `QIso.Supplement.Unital.Pairing.moved, `QIso.Supplement.Unital.Pairing.orbit_bound,
     `QIso.Supplement.Unital.Pairing.index_bound, `QIso.Supplement.Unital.Pairing.radical,
     `QIso.Supplement.Unital.Pairing.isotropic
   ]
@@ -1333,6 +1360,51 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
   inspect `QIso.Supplement.AutCover.residual true (sectionData ++ [
     `QIso.Supplement.Sections.Profile.test, `QIso.Supplement.AutCover, `QIso.Supplement.SimpleOrderInput])
     (retired ++ external.erase `QIso.Supplement.SimpleOrderInput)
+  let supportSize := [
+    `QIso.Supplement.Fusion.Counts.sum, `QIso.Supplement.Fusion.Counts.subgroup,
+    `QIso.Supplement.Fusion.Counts.mass, `QIso.Supplement.Fusion.comparison,
+    `QIso.Supplement.Fusion.cancel, `QIso.Supplement.Fusion.counts,
+    `QIso.Supplement.Unital.Pairing.two, `QIso.Supplement.Unital.Pairing.transport,
+    `QIso.Supplement.Unital.Pairing.moved, `QIso.Supplement.Unital.Pairing.orbit_bound,
+    `QIso.Supplement.Unital.Pairing.index_bound, `QIso.Supplement.Unital.Pairing.isotropic,
+    `QIso.Supplement.Unital.Pairing.radical, `QIso.Supplement.Unital.Pairing.degree,
+    `QIso.Supplement.Index.find, `QIso.Supplement.Index.character_count]
+  inspect `QIso.Supplement.Unital.RootGroup.moving true supportSize (retired ++ external)
+  let fusedLine := supportSize ++ [
+    `QIso.Supplement.Fusion.Line, `QIso.Supplement.Fusion.Line.degree]
+  inspect `QIso.Supplement.Fusion.Line.degree true fusedLine
+    (retired ++ external ++ [`QIso.Supplement.Unital.RootGroup.dilations])
+  let directions := [
+    `QIso.Supplement.Fusion.Directions.Fused, `QIso.Supplement.Fusion.Directions.pairing,
+    `QIso.Supplement.Fusion.Directions.axis_card, `QIso.Supplement.Fusion.Directions.inside,
+    `QIso.Supplement.Fusion.Directions.reads, `QIso.Supplement.Fusion.Directions.Reads.unique,
+    `QIso.Supplement.Fusion.Directions.mul_right, `QIso.Supplement.Fusion.Directions.inv_right,
+    `QIso.Supplement.Fusion.Directions.record, `QIso.Supplement.Fusion.Directions.index,
+    `QIso.Supplement.Fusion.Directions.surjective, `QIso.Supplement.Fusion.Directions.complete,
+    `QIso.Supplement.Fusion.Directions.Independent, `QIso.Supplement.Fusion.Directions.image,
+    `QIso.Supplement.Fusion.Directions.bound, `QIso.Supplement.Fusion.power_of_field,
+    `QIso.Supplement.Fusion.Directions.square, `QIso.Supplement.Fusion.Power.pair,
+    `QIso.Supplement.Index.aut_pair]
+  inspect `QIso.Supplement.Fusion.Directions.price true directions
+    (retired ++ external ++ [`QIso.Supplement.Fusion.Line.degree, `QIso.Supplement.RemainingBases])
+  let coupled := fusedLine ++ [
+    `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.Fusion.Power.test,
+    `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least,
+    `QIso.Supplement.FiveDegree.from_power, `QIso.Supplement.RemainingBases,
+    `QIso.Supplement.RemainingBases.order, `QIso.Supplement.RemainingBases.test,
+    `QIso.Supplement.Bases.OnCosets, `QIso.Supplement.Bases.OnCosets.minimum,
+    `QIso.Supplement.Bases.inner_action, `QIso.Supplement.Bases.HasBase.cost,
+    `QIso.Supplement.PairInput.residual, `QIso.Supplement.Inputs.of_simple_order]
+  inspect `QIso.Supplement.Inputs.of_fusion true coupled
+    (retired ++ [`QIso.Supplement.BaseInput, `QIso.Supplement.Inputs.of_bases,
+      `QIso.Supplement.Inputs.of_full, `QIso.Factors.PairGeneration, `QIso.Factors.PrimitiveSize,
+      `QIso.Factors.Schreier, `QIso.Supplement.PairInput.full])
+  inspect `QIso.Supplement.RemainingBases.order true (fusedLine ++ [
+    `QIso.Supplement.Fusion.Power.component, `QIso.Supplement.Bases.HasBase.cost])
+    (retired ++ other ++ [`QIso.Supplement.BaseInput, `QIso.Supplement.Fusion.Power.test])
+  inspect `QIso.Supplement.Fusion.Power.test true (fusedLine ++ [
+    `QIso.Supplement.Fusion.Line.minimum, `QIso.Supplement.Index.least])
+    (retired ++ external ++ [`QIso.Supplement.Fusion.Power.component])
   let baseCosets := [
     `QIso.Supplement.BaseInput, `QIso.Supplement.BaseInput.cosets,
     `QIso.Supplement.Bases.HasBase, `QIso.Supplement.Bases.length,
@@ -1484,7 +1556,8 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.SchreierInput.full, `QIso.Supplement.ClassicalFrom.solvable, `QIso.Supplement.Outer.transport,
     `QIso.Supplement.pair_transport, `QIso.Supplement.AltAction.pair,
     `QIso.Supplement.AltAction.solvable, `QIso.Supplement.Outer.classical_solvable]
-  let oldInputs := previous ++ [`QIso.Supplement.Inputs.of_bases, `QIso.Supplement.BaseInput, `QIso.Supplement.Inputs.of_sections, `QIso.Supplement.Inputs.of_linear_order,
+  let oldInputs := previous ++ [`QIso.Supplement.Inputs.of_fusion, `QIso.Supplement.RemainingBases,
+    `QIso.Supplement.Inputs.of_bases, `QIso.Supplement.BaseInput, `QIso.Supplement.Inputs.of_sections, `QIso.Supplement.Inputs.of_linear_order,
     `QIso.Supplement.Inputs.of_simple_order, `QIso.Supplement.Inputs.of_representation,
     `QIso.Supplement.RepresentationInput.bound, `QIso.Supplement.Inputs.of_full, `QIso.Supplement.ComponentInput.of_full,
     `QIso.Supplement.OrderInput.of_full, `QIso.Supplement.ComponentInput.restrict,
@@ -1584,7 +1657,7 @@ private def paths (items : Std.HashMap Name ConstantInfo) : CommandElabM Unit :=
     `QIso.Supplement.Ranking.store, `QIso.Supplement.Ranking.serve,
     `QIso.Supplement.Ranking.join_bound, `QIso.Supplement.Ranking.polynomial,
     `QIso.Supplement.Ranking.Comparison.same_first]) (retired ++ oldInputs)
-  IO.println "PATHS PASS positive order, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
+  IO.println "PATHS PASS fused supports, coupled order bounds, split and cubic simplicity, Suzuki and Ree groups, classical actions, residual hypotheses, search and verification"
 
 set_option maxHeartbeats 0 in
 run_cmd do
@@ -1653,6 +1726,9 @@ run_cmd do
 #print axioms QIso.Supplement.primitive_of_automorphisms
 #print axioms QIso.Supplement.Threshold.height_bound
 #print axioms QIso.Supplement.Inputs.of_linear_order
+#print axioms QIso.Supplement.Unital.Pairing.moved
+#print axioms QIso.Supplement.Fusion.Directions.price
+#print axioms QIso.Supplement.Inputs.of_fusion
 #print axioms QIso.Supplement.Inputs.of_bases
 #print axioms QIso.Supplement.BaseInput.order
 #print axioms QIso.Supplement.BaseInput.test

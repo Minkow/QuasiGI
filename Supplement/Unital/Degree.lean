@@ -4,9 +4,9 @@ import Supplement.Unital.Sylow
 /-!
 # The degree of a faithful action of a projective unitary three-space
 
-The r minus one conjugate central characters require at least r points
-each, counting entire translation orbits. This gives a bound for every
-faithful action of the projective image.
+The conjugate central characters and the trivial one require at
+least r points each. Counting entire translation orbits gives a
+quadratic bound for every faithful action of the projective image.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -39,7 +39,7 @@ variable (e : T ≃* Projectivization (fullGroup O))
 
 include A e in
 theorem degree (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) :
-    (width O - 1)*width O ≤ Nat.card X := by
+    width O ^ 2 ≤ Nat.card X := by
   letI := Implementer.finiteLinear K V
   letI := MulAction.compHom X (ρ.comp (π e))
   have l : 1 < Nat.card Z₀ := by
@@ -58,6 +58,7 @@ theorem degree (ρ : T →* Equiv.Perm X) (i : Function.Injective ρ) :
     exact Equiv.ext m
   obtain ⟨x,b⟩ := w
   have s : Nat.card K ^ finrank K R = width O ^ 2 := by rw [A.rest,pow_one,A.square]
+  rw [sq]
   exact A.rootData.moving s x (fun h => b (show z ∈ stabilizer Z₀ x from h.ge (Subgroup.mem_top z)))
 
 end Frame

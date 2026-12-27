@@ -41,6 +41,21 @@ theorem inner_action (na : Nonabelian T) :
   exact ⟨J,h,B,m,fun t => m.1 (top_unique ((MonoidHom.range_eq_top.mpr o) ▸ t)),
     Nat.card_congr e.symm.toEquiv,b.trans (leastIndex_iso e).symm⟩
 
+/-- The base assumption on the relevant coset actions of one socle. -/
+def OnCosets (T : Type v) [Group T] : Prop :=
+  ∀ (J : Subgroup (MulAut T)) (h : ContainsInner J) (B : Subgroup J),
+    IsCoatom B → ¬ (inside h).range ≤ B → 2^26 < Nat.card J →
+      Bases.HasBase J (J ⧸ B) (Bases.length (Nat.card (J ⧸ B)))
+
+theorem OnCosets.minimum (a : OnCosets T) (na : Nonabelian T) (b : 2^26 < Nat.card T) :
+    Nat.card T ≤ leastIndex T ^ 7 := by
+  obtain ⟨J,h,B,m,k,n,d⟩ := Bases.inner_action na
+  have y := (a J h B m k (by rwa [n])).order
+  rw [←B.index_eq_card] at y
+  have v : 0 < B.index := lt_of_lt_of_le (by decide) (coset_degree h na k)
+  rw [←n,←d]
+  exact y.trans (Nat.pow_le_pow_right v (Bases.length_le _))
+
 theorem square (y : 2^26 < Nat.card T → Nat.card T ≤ leastIndex T ^ 7) :
     Threshold.Square T := by
   refine ⟨1,?_⟩

@@ -3,7 +3,7 @@ import Supplement.Unital.Pairing
 /-!
 # A lower bound for a permutation orbit
 
-Let C be central of index r squared.
+Let the exceptional subgroup R have index at least r squared.
 A nontrivial character supported at a point gives at least r distinct
 C-orbits inside its orbit under the whole group.
 -/
@@ -16,31 +16,30 @@ universe u v w
 variable {G : Type v} [Group G] {C : Subgroup G} {Z : Type u} [CommGroup Z]
 
 namespace Pairing
-variable (a : Pairing C) [Finite G] [Finite Z]
+variable {R : Subgroup G} (a : Pairing C R) [Finite G] [Finite Z]
 attribute [local instance] Index.finiteHom
 include a
 
 theorem index_bound (H : Subgroup G) (c : PrimeLine Z)
     {χ : C →* Z} (n : χ ≠ 1) (m : H.subgroupOf C ≤ χ.ker) :
-    Nat.card G ≤ Nat.card C * (H ⊔ C).index ^ 2 := by
+    Nat.card G ≤ Nat.card R * (H ⊔ C).index ^ 2 := by
   let D := H ⊔ C
   let f (g : D) : Characters Z D := ⟨_,a.isotropic H m g.property⟩
-  have k : Nat.card D ≤ Nat.card (Characters Z D) * Nat.card C := by
-    apply label_count C Subtype.val Subtype.val_injective f
+  have k : Nat.card D ≤ Nat.card (Characters Z D) * Nat.card R := by
+    apply label_count R Subtype.val Subtype.val_injective f
     intro x y h
     have e : a.form χ x.val = a.form χ y.val := congrArg Subtype.val h
     apply a.radical n
     rw [MonoidHom.mem_ker,map_mul,map_inv,e,inv_mul_cancel]
   have t := k.trans (Nat.mul_le_mul_right _ (character_count c D))
-  rw [←D.card_mul_index,sq,←mul_assoc,mul_comm (Nat.card C)]
+  rw [←D.card_mul_index,sq,←mul_assoc,mul_comm (Nat.card R)]
   exact Nat.mul_le_mul_right _ t
 
-theorem orbit_bound {r : ℕ} (e : Nat.card G = Nat.card C * r^2)
+theorem orbit_bound {r : ℕ} (e : Nat.card R * r^2 ≤ Nat.card G)
     (H : Subgroup G) (c : PrimeLine Z) {χ : C →* Z} (n : χ ≠ 1)
     (m : H.subgroupOf C ≤ χ.ker) : r * (H.subgroupOf C).index ≤ H.index := by
-  have b := a.index_bound H c n m
-  rw [e] at b
-  have h := Nat.le_of_mul_le_mul_left b (Nat.card_pos (α := C))
+  have b := e.trans (a.index_bound H c n m)
+  have h := Nat.le_of_mul_le_mul_left b (Nat.card_pos (α := R))
   have l : r ≤ (H ⊔ C).index := by
     by_contra! k
     exact (not_lt_of_ge h) (Nat.pow_lt_pow_left k (by decide))

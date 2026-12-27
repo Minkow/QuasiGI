@@ -55,7 +55,7 @@ include P in
 theorem unitary_degree (d : finrank K V = 4) (q : 2 < Nat.card K) (t : Twisted O.s)
     {X : Type w} [Finite X] (ρ : Projectivization (fullGroup O) →* Equiv.Perm X)
     (i : Function.Injective ρ) :
-    (width O-1) * Nat.card K ≤ Nat.card X := by
+    width O * Nat.card K ≤ Nat.card X := by
   have hi : PolarRange O := .inr ⟨d,.inl t,q⟩
   let A := root P hi q t
   letI := Implementer.finiteLinear K V

@@ -7,7 +7,7 @@ import Supplement.FiveDegree.Cost
 # The unitary three-space in the residual hypotheses
 
 For a large acting group the fixed field has at least seven elements.
-The same logarithmic comparison as in dimension five then applies.
+The quadratic degree bound then absorbs the automorphism order.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -28,7 +28,7 @@ def Image (T : Type v) [Group T] : Prop :=
     finrank K V = 3 ∧ Twisted O.s ∧ Nonempty (T ≃* Projectivization (fullGroup O))
 
 theorem cost {r d a : ℕ} (b : a ≤ (1+r^3)^2 * (r^2*r^2))
-    (j : 2^26 < a) (l : (r-1)*r ≤ d) : ComponentCost d (lg a) := by
+    (j : 2^26 < a) (l : r^2 ≤ d) : ComponentCost d (lg a) := by
   have k : 7 ≤ r := by
     by_contra! h
     have v : r ≤ 6 := by omega
@@ -37,14 +37,19 @@ theorem cost {r d a : ℕ} (b : a ≤ (1+r^3)^2 * (r^2*r^2))
       (Nat.pow_le_pow_left (Nat.add_le_add_left (Nat.pow_le_pow_left v 3) 1) 2)
       (Nat.mul_le_mul t t)).trans (by decide)))
   have v : 1 ≤ r^3 := Nat.one_le_pow 3 r (by omega)
-  have m : a ≤ 3*(2*r^10) := by
+  have m : a ≤ 4*r^10 := by
     apply b.trans
     apply le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left
       (by omega : 1+r^3 ≤ 2*r^3) 2))
-    rw [show (2*r^3)^2 * (r^2 * r^2) = 4*r^10 by ring]
-    omega
-  obtain ⟨u,t⟩ := FiveDegree.prime_log k l m (by omega)
-  exact ⟨fun _ => t,fun _ => False.elim (by omega)⟩
+    exact le_of_eq (by ring)
+  have z : 7^2 ≤ d := (Nat.pow_le_pow_left k 2).trans l
+  have u : a ≤ d^6 := by
+    apply m.trans
+    apply le_trans _ (Nat.pow_le_pow_left l 6)
+    rw [←pow_mul,show 2*6 = 2+10 from rfl,pow_add]
+    exact Nat.mul_le_mul_right _ ((by decide : 4 ≤ 7^2).trans (Nat.pow_le_pow_left k 2))
+  exact ⟨fun _ => FiveDegree.from_power (e := 5) (by omega) u (by omega),
+    fun _ => False.elim (by omega)⟩
 
 variable [Finite T] [IsSimpleGroup T]
 

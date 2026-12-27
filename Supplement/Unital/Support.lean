@@ -1,11 +1,12 @@
 import Supplement.Unital.Index
+import Supplement.Fusion.Mass
 
 /-!
-# Summing central characters over whole orbits
+# The support of a fused central subgroup
 
-A central character trivial on a point stabilizer has the same property
-at every translate. Each nontrivial character is charged to just one
-orbit. No transitivity assumption on the permutation action is needed.
+A nontrivial character detects an orbit with many central suborbits.
+Uniform fixed point counts on the nonidentity central elements then
+bound the support of each of them, without a normalizer assumption.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -16,7 +17,7 @@ universe u v w
 variable {G : Type v} [Group G] {C : Subgroup G} {Z : Type u} [CommGroup Z]
 
 namespace Pairing
-variable (a : Pairing C) {X : Type w} [MulAction G X]
+variable {R : Subgroup G} (a : Pairing C R) {X : Type w} [MulAction G X]
 include a
 
 theorem transport {x y : X} (h : y ∈ orbit G x) :
@@ -28,41 +29,41 @@ theorem transport {x y : X} (h : y ∈ orbit G x) :
   rw [←mul_smul,←u,mul_smul] at b
   exact smul_left_cancel g b
 
-variable [Finite G] [Finite X] [Finite Z]
-attribute [local instance] Index.finiteHom
+theorem two : Two C := by
+  intro g h
+  apply Subgroup.mem_center_iff.mpr
+  intro k
+  exact Subtype.ext (Subgroup.mem_center_iff.mp (a.central ⁅g,h⁆.property) _)
 
-theorem total {I : Type u} {r : ℕ} (e : Nat.card G = Nat.card C * r^2)
-    (c : PrimeLine Z) (f : I → (C →* Z)) (i : Function.Injective f) (n : ∀ j, f j ≠ 1)
-    (m : ∀ j, ∃ x : X, (stabilizer G x).subgroupOf C ≤ (f j).ker) :
-    r * Nat.card I ≤ Nat.card X := by
-  let L := orbitRel.Quotient G X
-  let H (w : L) := (stabilizer G w.out).subgroupOf C
-  let b (w : L) : Characters Z (H w) := ⟨1,fun _ _ => rfl⟩
-  let F (w : L) := {χ : Characters Z (H w) // χ ≠ b w}
-  choose x k using m
-  let j (z : I) : L := Quotient.mk _ (x z)
-  have t (z : I) : (j z).out ∈ orbit G (x z) :=
-    orbitRel_apply.mp (Quotient.exact (Quotient.out_eq (j z)))
-  let g (z : I) : Σ w, F w := ⟨j z,⟨f z,(a.transport (t z)).trans (k z)⟩,
-    fun h => n z (congrArg (fun u : Characters Z (H (j z)) => u.val) h)⟩
-  have l : Function.Injective g := fun _ _ h =>
-    i (congrArg (fun z : Σ w, F w => z.2.val.val) h)
-  letI := Fintype.ofFinite L
-  apply (Nat.mul_le_mul_left _ (Nat.card_le_card_of_injective g l)).trans
-  rw [Nat.card_congr (selfEquivSigmaOrbits G X),Nat.card_sigma,Nat.card_sigma,Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro w _
-  rw [Nat.card_congr (orbitEquivQuotientStabilizer G w.out),←Subgroup.index_eq_card]
-  cases isEmpty_or_nonempty (F w) with
-  | inl z => simp
-  | inr z =>
-    obtain ⟨⟨⟨χ,h⟩,v⟩⟩ := z
-    have y : χ ≠ 1 := fun e => v (Subtype.ext e)
-    have u := a.orbit_bound e (stabilizer G w.out) c y h
-    apply le_trans _ u
-    apply Nat.mul_le_mul_left
-    exact (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans
-      (character_count c (H w))
+variable [Finite G] [Finite X]
+
+theorem moved {r k m : ℕ} (e : Nat.card R * r^2 ≤ Nat.card G)
+    (q : Fusion.Counts C X k m) {x : X} (u : stabilizer C x ≠ ⊤) :
+    Nat.card C * r ≤ m := by
+  obtain ⟨Z,_,_,c,⟨χ,y,l⟩,n⟩ := Index.find a.two x u
+  have nz : χ ≠ 1 := n
+  let H := stabilizer C y
+  have v : H ≠ ⊤ := by
+    intro t
+    apply nz
+    exact MonoidHom.ext fun z => l (show z ∈ H from t.ge (mem_top z))
+  have same (z : X) (h : z ∈ orbit G y) : stabilizer C z = H :=
+    le_antisymm (a.transport h) (a.transport (mem_orbit_symm.mp h))
+  have b := q.mass v (orbit G y) same
+  have j : r * H.index ≤ (stabilizer G y).index :=
+    a.orbit_bound e (stabilizer G y) c nz l
+  apply le_trans _ b
+  rw [Nat.card_congr (orbitEquivQuotientStabilizer G y),←Subgroup.index_eq_card]
+  apply le_trans _ (Nat.mul_le_mul_right _ j)
+  rw [mul_assoc,H.index_mul_card,mul_comm]
+
+theorem degree {r : ℕ} (e : Nat.card R * r^2 ≤ Nat.card G)
+    {x : X} {u : C} (n : u • x ≠ x)
+    (f : ∀ z : C, z ≠ 1 → ∃ b : X ≃ X, ∀ y : X, b (u • y) = z • b y) :
+    Nat.card C * r ≤ Nat.card X := by
+  obtain ⟨k,m,t,q⟩ := Fusion.counts u f
+  have l : stabilizer C x ≠ ⊤ := fun h => n (show u ∈ stabilizer C x from h.ge (mem_top u))
+  exact (a.moved e q l).trans ((Nat.le_add_left m k).trans_eq t)
 
 end Pairing
 

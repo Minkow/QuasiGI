@@ -41,12 +41,8 @@ theorem BaseInput.minimum (a : BaseInput.{v}) {T : Type v} [Group T] [Finite T]
     [IsSimpleGroup T] (na : Nonabelian T) (other : ∀ l, ¬ Factors.Alternating T l)
     (cl : ¬ ExplicitModel T) (b : 2^26 < Nat.card T) :
     Nat.card T ≤ leastIndex T ^ 7 := by
-  obtain ⟨J,h,B,m,k,n,d⟩ := Bases.inner_action na
-  have y := (a.cosets na other cl h m k (by rwa [n])).order
-  rw [←B.index_eq_card] at y
-  have v : 0 < B.index := lt_of_lt_of_le (by decide) (coset_degree h na k)
-  rw [←n,←d]
-  exact y.trans (Nat.pow_le_pow_right v (Bases.length_le _))
+  apply Bases.OnCosets.minimum _ na b
+  exact fun _ h _ m k y => a.cosets na other cl h m k y
 
 theorem BaseInput.test (a : BaseInput.{v}) (p : PairInput.{v}) : SimpleOrderInput.{v} := by
   intro T _ _ _ na other cl _

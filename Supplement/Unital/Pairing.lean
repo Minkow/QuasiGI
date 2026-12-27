@@ -4,9 +4,9 @@ import Supplement.Index.Find
 /-!
 # Characters of the commutator pairing
 
-Every noncentral translation pairs onto the full central subgroup.
-After applying any nontrivial character of that subgroup the radical
-is still precisely the central subgroup.
+Every translation outside R pairs onto the full central subgroup C.
+After applying a nontrivial character of C the radical lies in R.
+One may take R = C for the unitary translation groups.
 -/
 noncomputable section
 set_option autoImplicit false
@@ -16,13 +16,13 @@ open Subgroup MulAction Index
 universe u v w
 variable {G : Type v} [Group G] {C : Subgroup G} {Z : Type u} [CommGroup Z]
 
-structure Pairing (C : Subgroup G) : Prop where
+structure Pairing (C : Subgroup G) (R : Subgroup G := C) : Prop where
   central : C ≤ center G
   inside : ∀ x y : G, ⁅x,y⁆ ∈ C
-  onto : ∀ {g : G}, g ∉ C → ∀ z ∈ C, ∃ h : G, ⁅h,g⁆ = z
+  onto : ∀ {g : G}, g ∉ R → ∀ z ∈ C, ∃ h : G, ⁅h,g⁆ = z
 
 namespace Pairing
-variable (a : Pairing C)
+variable {R : Subgroup G} (a : Pairing C R)
 
 def bracket (x y : G) : C := ⟨⁅x,y⁆,a.inside x y⟩
 
@@ -67,7 +67,7 @@ def form (χ : C →* Z) : G →* (G →* Z) where
     change χ (a.bracket z (x*y)) = χ (a.bracket z x) * χ (a.bracket z y)
     rw [a.second,map_mul]
 
-theorem radical {χ : C →* Z} (n : χ ≠ 1) : (a.form χ).ker ≤ C := by
+theorem radical {χ : C →* Z} (n : χ ≠ 1) : (a.form χ).ker ≤ R := by
   intro g h
   by_contra m
   apply n

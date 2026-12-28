@@ -1,4 +1,6 @@
-# A search under one order bound
+# Lean verification of the search from one order bound
+
+The paper proves Theorem 1.1 unconditionally. This directory checks the search specification and the operation counts using a [consequence of two published group-theoretic results](#the-link-to-published-group-theory). The [paper and Lean overview](../README.md#what-lean-verifies) distinguishes these counts from the bit-time analysis.
 
 Let $T$ be a finite nonabelian simple group and $\mu(T)$ the least index of a proper subgroup. In [`OrderBounds.from_nonclassical`](Conclusion.lean) the only external group-theoretic assumption is
 
@@ -7,7 +9,7 @@ $$
 \quad\text{if }T\text{ is neither alternating nor a classical projective model.}
 $$
 
-[`OrderBounds.finiteColors`](Conclusion.lean) uses the same inequality on a smaller class. Both statements apply to every positive table order, with the [same structural bounds](../README.md#operation-counts) as the original development entry point. The proof does not yield an executable cutoff or a bit-time bound. Neither the inequality nor a classification of all finite simple groups is proved here.
+[`OrderBounds.finiteColors`](Conclusion.lean) uses the same inequality on a smaller class. Both statements apply to every positive table order, with the [same structural bounds](../README.md#operation-counts) as the four-input proof. Lean proves the existence of a cutoff. Its computation and the cost of implementing the operations in bits lie outside the formal statement.
 
 ## Why the numerical input suffices
 
@@ -34,13 +36,13 @@ This second clause is part of an exclusion. For a group with neither certificate
 
 ## The link to published group theory
 
-The following is a sufficient argument on paper. The file [Previous.lean](../Supplement/SimpleOrders/Previous.lean) verifies the implications from explicitly stated hypotheses.
+The two external inputs are the base bound for the actions below and the order bound for the outer automorphism group. Lean takes the required special cases as [`MinimalBase` and `OutsideOuter`](../Supplement/StandardSocles/Inputs.lean). Their proofs in the literature are outside this repository.
 
 1. Take $B<T$ of least index. One can take $B$ maximal. Its core is trivial by simplicity. Thus the action of $T$ itself on $T/B$ is faithful and primitive, and $T$ is almost simple with socle $T$. If the socle is neither alternating nor classical, the action is non-standard. [Burness, Liebeck and Shalev, Corollary 1](https://www.ma.imperial.ac.uk/~mwl/basefinal.pdf#page=2) gives a base of size at most seven. See [Proc. London Math. Soc. 98 (2009), 116–162](https://doi.org/10.1112/plms/pdn024). The equality case is included. For the standard-action convention, including the orthogonal stabilizer in even-characteristic symplectic type, see also [Burness, §1](https://seis.bristol.ac.uk/~tb13602/docs/basesix_3.pdf#page=1). The socle restriction excludes that case as well.
 2. A group element is determined by the images of a base. Hence $|T|\le\mu(T)^7$. By [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6), $|\operatorname{Out}(T)|\le l(T)$ for every finite nonabelian simple $T$. Their $l(T)$ is the least degree of a faithful transitive action, equal here to $\mu(T)$ by the core argument.
 3. Since $T$ is centerless, $|\operatorname{Aut}(T)|=|T||\operatorname{Out}(T)|\le\mu(T)^8$. [`Seven.power`](../Supplement/SimpleOrders/Previous.lean) needs no extension of the action from $T$ to $\operatorname{Aut}(T)$. It does not assume that automorphisms preserve the class of $B$.
 
-The [action version](Conclusion.lean) of the search uses two explicit hypotheses, [MinimalBase and OutsideOuter](../Supplement/StandardSocles/Inputs.lean). Both are restricted to nonalternating groups outside the classical rows. We verify the following changes of convention.
+In Lean, [`MinimalBase.power`](../Supplement/StandardSocles/Inputs.lean) gives exponent eight from those two inputs. `MinimalBase.orders` weakens it to sixteen and `Orders.residual` restricts the groups to those needed by the search. [`OrderBounds.from_actions`](Conclusion.lean) composes these implications with `OrderBounds.finiteColors`. The following checks connect the action conventions to the definitions in the code.
 
 * [Minimum degree](../Supplement/StandardSocles/Minimum.lean) is defined by finite nonempty faithful transitive actions. Lean proves that its least value is $\mu(T)$ and that any such action at minimum degree is primitive. The proof of the order inequality first gives exponent eight.
 * The [classical rows](../Supplement/StandardSocles/Families.lean) use the families displayed in [Burness, §2.4, Table 2.1](https://seis.bristol.ac.uk/~tb13602/docs/burness_proceedings_4.pdf#page=13), in [*Simple groups, fixed point ratios and applications*](https://doi.org/10.4171/185-1/6). We allow additional presentations and impose simplicity and noncommutativity on the target. We do not infer simplicity from a dimension or a field size.
@@ -57,7 +59,7 @@ The [statement](../Supplement/ShearRequests/Order.lean) chooses one instance. It
 
 ## Reproduction
 
-Follow the [root instructions](../README.md#checking-the-development-branch) first. From the repository root run
+Follow the [root instructions](../README.md#checking-the-lean-proofs) first. From the repository root run
 
 ```sh
 python3 order/check.py
@@ -94,9 +96,12 @@ import OrderRoute
 #check QIso.Supplement.OrderBounds.from_nonclassical
 #print QIso.Supplement.StandardSocles.MinimalBase
 #print QIso.Supplement.StandardSocles.OutsideOuter
+#check QIso.Supplement.StandardSocles.MinimalBase.power
+#check QIso.Supplement.StandardSocles.MinimalBase.orders
+#check QIso.Supplement.StandardSocles.Orders.residual
 #check QIso.Supplement.OrderBounds.from_actions
 #print axioms QIso.Supplement.OrderBounds.finiteColors
 LEAN
 ```
 
-`#print axioms` lists logical axioms. The open finite-group hypothesis appears in the theorem type.
+`#check` displays the mathematical inputs, including `SimpleOrders.Residual` for `OrderBounds.finiteColors`. `#print axioms` lists logical axioms. The group-theoretic inputs are parameters of the theorems.

@@ -1,24 +1,41 @@
 # Finite quasigroup isomorphism
 
-Lean 4 proofs accompanying *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\varepsilon})}$ time*, by Minyu Chen and Guoqiang Li.
+Lean 4 companion to *Finite quasigroup isomorphism in $n^{O((\log n)^{1-\varepsilon})}$ time*, by Minyu Chen and Guoqiang Li.
 
-## Two ways to check the search
+**The paper proves Theorem 1.1 unconditionally.** For two quasigroup tables of order $n$, the algorithm computes the full isomorphism coset in deterministic time $2^{O((\log n)^{2-\varepsilon})}$ for an absolute $\varepsilon>0$. If the coset is empty, the paper gives a certificate with length and verification time within the same bound.
 
-[OrderBounds.finiteColors](order/Conclusion.lean) assumes one [residual inequality](Supplement/SimpleOrders/Bound.lean) for finite nonabelian simple groups. A uniform sufficient condition is
+## What Lean verifies
+
+The [current Lean proof](order/Conclusion.lean) takes a single order bound as an explicit input. The [two published theorems below](#external-group-theory) supply it. The [archived proof of Theorem A.1](#reading-the-frozen-proof) uses the five inputs listed in the paper.
+
+| Part of the argument | Scope of the proof |
+| --- | --- |
+| [Search correctness](Supplement/AllOrders/Output.lean) | Lean checks exact rejection, the returned isomorphism, generators of the full source automorphism group and the coset membership test. The [specifications](Supplement/AllOrders/Conclusion.lean) also cover Latin square isotopy, main-class equivalence and groups given by Cayley tables. |
+| [Group theory used by the search](Supplement/SimpleOrders/Bound.lean) | Lean derives the primitive linear law needed at coefficient 40 from the order bound below. The [projective law](Supplement/Realization/Conclusion.lean) is proved independently of that bound. |
+| [Operation counts](#operation-counts) | Lean bounds the specified calls, scans, comparisons and sifts, including work on failed candidates. The concrete saving $10^{-12}$ applies to this count. |
+| [Colors](#additional-colors) and [rejection records](#structural-rejection-records) | For every positive order and fixed arity bound, Lean checks array validation, joint color ranks for finite families, the length of structural rejection records and the [operation count for their readers](#verification-counts). |
+| Bit complexity of Theorem 1.1 | The paper accounts for implementing the operations in bits and for verifying full computation transcripts. The Lean operation counts alone do not establish these time bounds. |
+
+## External group theory
+
+For a finite nonabelian simple group $T$, let $\mu(T)$ be the least index of a proper subgroup. The premise [`SimpleOrders.Residual`](Supplement/SimpleOrders/Bound.lean) of [`OrderBounds.finiteColors`](order/Conclusion.lean) requires
 
 $$
-|\operatorname{Aut}(T)| \le \mu(T)^{16}
+|\operatorname{Aut}(T)|\le\mu(T)^{16}
 $$
 
-whenever $T$ is neither alternating nor one of the [classical projective models](Supplement/Residual.lean). Here $\mu(T)$ is the least index of a proper subgroup. [The proof and checks](order/README.md) explain why only one action of $T$ needs a small base, where the published group theory enters, and how to replay this version in isolation with `python3 order/check.py`.
+only for groups left after excluding alternating groups, the [explicit models](Supplement/Residual.lean) and the groups satisfying [`Supported`](Supplement/SimpleOrders/Bound.lean). Two published results imply a stronger bound for every nonalternating $T$ outside the classical families.
 
-[OrderBounds.from_actions](order/Conclusion.lean) instead takes the two [action hypotheses](Supplement/StandardSocles/Inputs.lean) restricted to the same nonalternating groups outside the explicit classical rows. The independent [table bound](#a-table-coefficient-of-12) needs only a bound on the nonabelian part of each outer group.
+1. Choose a subgroup $B$ of index $\mu(T)$. Minimality makes $B$ maximal, and simplicity makes its core trivial. The action of $T$ on $T/B$ is therefore primitive and faithful. Since $T$ is neither alternating nor classical, the action is non-standard. [Burness, Liebeck and Shalev, Corollary 1](https://www.ma.imperial.ac.uk/~mwl/basefinal.pdf#page=2) gives a base of at most seven points. Their images determine an element of $T$, so $|T|\le\mu(T)^7$.
+2. [Jaikin-Zapirain and Pyber, Lemma 2.6](https://annals.math.princeton.edu/wp-content/uploads/annals-v173-n2-p04-p.pdf#page=6) gives $|\operatorname{Out}(T)|\le\mu(T)$.
 
-[Inputs.finiteColors](Supplement/Ranking/Conclusion.lean) is the original development entry point. It assumes [four finite-group hypotheses](Supplement/Search.lean), or [three via a common base bound](#a-common-hypothesis-for-both-order-estimates). The two builds use different label sets at a nonabelian layer and prove the same specifications for the resulting searches. They do not assert equality of chosen representatives or rejection streams.
+Since $T$ is centerless, $|\operatorname{Aut}(T)|=|T|\,|\operatorname{Out}(T)|\le\mu(T)^8$. The two published results are external to this formalization. Lean checks [the deduction of the order bound](Supplement/StandardSocles/Inputs.lean) from their restricted statements and [the search theorem from those statements](order/Conclusion.lean). See [the precise hypotheses and their use](order/README.md#the-link-to-published-group-theory).
 
-For every positive order the results cover quasigroup isomorphism, Latin square isotopy and main-class equivalence, and group isomorphism in Cayley table form. They include a representative, source generators, a membership test and a structural record of rejection. The group results use given numberings of the Cayley tables. Both builds include array validation and the construction of joint ranks for finite color families.
+## Which version to check
 
-**Scope.** Each search theorem remains conditional. The conclusions count specified operations. The paper's bit-time argument is separate. The [frozen snapshot](lean/README.md) accompanying Theorem A.1 is unchanged. Run `python3 verify.py --sources-only` to check the source manifests offline. See the [replay instructions](#checking-the-development-branch) for both builds.
+* **Current proof.** Start with [`OrderBounds.search` and `OrderBounds.finiteColors`](order/Conclusion.lean). The [replay instructions](#checking-the-lean-proofs) include the separate build for the single order bound.
+* **Theorem A.1 in the paper.** The paper links to the [archived snapshot](https://github.com/Minkow/QuasiGI/tree/a1-ecd901d72fde1fd1). The [sources of its five inputs](#reading-the-frozen-proof) include three published results and two propositions proved in Appendix B.
+* **Alternative proof.** [`Inputs.finiteColors`](Supplement/Ranking/Conclusion.lean) uses [four inputs](#representation-laws-in-the-four-field-build), or [three via a common base bound](#a-common-hypothesis-for-both-order-estimates). The independent [table bound](#a-table-coefficient-of-12) needs only a bound on the nonabelian part of each outer group.
 
 ## Operation counts
 
@@ -90,7 +107,7 @@ For the permutation estimate the acting group must also have order above $2^{26}
 
 **Primitive linear groups alone.** In `primitive_of_automorphisms` the order hypothesis excludes every explicit model. A sufficient [abstract group bound](Supplement/Threshold/Input.lean), `SimpleOrderInput`, gives `primitive_of_test` for every prime. It excludes `Hexagon.Covered` in addition to the explicit models. The proofs construct the generating pairs they use after identifying the relevant family. The second hypothesis is still used by the permutation group arguments in the frozen search.
 
-The first three statements concern finite nonabelian simple groups. In the last, $D$ and $V$ are finite, and density means that the ring generated by the group contains all $D$-linear endomorphisms. This is still a conditional theorem. `Inputs.of_simple_order` accepts the purely group-theoretic alternative that every remaining simple group passes the test. `Inputs.of_linear_order` accepts the previous bound $|G|\le |V|^{19}$ and `Inputs.of_full` accepts the original four broad hypotheses on this branch.
+The first three statements concern finite nonabelian simple groups. In the last, $D$ and $V$ are finite, and density means that the ring generated by the group contains all $D$-linear endomorphisms. These four inputs are parameters of the alternative Lean proof. `Inputs.of_simple_order` accepts the purely group-theoretic alternative that every remaining simple group passes the test. `Inputs.of_linear_order` accepts the previous bound $|G|\le |V|^{19}$ and `Inputs.of_full` accepts the original four broad hypotheses.
 
 * **Primitive law.** [SectionCost.lean](Supplement/SectionCost.lean) uses successive centralizers in a maximal normalized scalar field to isolate a normal quasisimple group $G$. [Threshold/Primitive.lean](Supplement/Threshold/Primitive.lean) works on a single simple submodule. The same comparison proves the index bound and gives the additive embedding. For alternating central quotients the proof constructs the permutation subquotient and recovers the [fully deleted module](Supplement/PermutationModel.lean). For a [classical group](Supplement/ClassicalPresentation.lean) it proves [perfection](Supplement/NaturalPerfect.lean) of the derived image and [descends the natural representation](Supplement/ScalarDescent.lean) from a common extension field.
 * **Projective law.** [Recognition](Supplement/Recognition/Conclusion.lean) proves the numerical identification needed by the [common-coordinate construction](Supplement/RowIdentification.lean). [Realization](Supplement/Realization/Conclusion.lean) proves the automorphism statement for the specified rows. [ScalarCenter.lean](Supplement/ScalarCenter.lean) identifies its projective matrices. [ProjectiveGenerators.lean](Supplement/ProjectiveGenerators.lean) lifts the actions of individual generators, [AutomorphismClosure.lean](Supplement/AutomorphismClosure.lean) composes them, and [FormDual.lean](Supplement/FormDual.lean) removes the dual alternative for the form groups. The remaining dual action is transported to the [prime field](Supplement/PrimeDual.lean).
@@ -805,7 +822,7 @@ For $n,h>0$, [IntegerCut](Supplement/Verification/IntegerCut.lean) also proves t
 
 [Inputs.groups](Supplement/Cayley/Conclusion.lean) permits arbitrary and independent numberings of the two Cayley tables. [Readback](Supplement/Cayley/Readback.lean) returns a multiplicative equivalence and automorphisms of the original source group. Encoding them again recovers the returned permutation and generator list in the original order. With extra colors the list generates precisely the color-preserving subgroup. The bound counts the underlying table search.
 
-## Checking the development branch
+## Checking the Lean proofs
 
 From the root of a clean checkout with Git, elan and Python 3.9 or later run
 
@@ -852,7 +869,7 @@ The checker reads compiled imports as data, follows types and proof terms, inclu
 
 ### Inspecting statements
 
-After building, inspect the assumptions and results of the original development build with
+After building, inspect the assumptions and results of the four-input proof with
 
 ```sh
 lake env lean --stdin <<'LEAN'
@@ -1110,7 +1127,7 @@ The combined verifier checks the library revisions, the original search path and
 * It checks the classification calls, the low-dimensional generating lists and the stabilizer estimates. It traces the six search results, colored searches, metered readers, array entry points and rank construction. For the stored labels it excludes calls to the abstract comparison and reconstruction of the vector.
 * The readers must reach the instrumented program without using the final answer and record generators. Metered readers must also avoid computing the full traversal to obtain a charge. These checks inspect static references and stop at theorems when checking the definitions.
 
-The verifier reuses the original kernel checker to replay both libraries over the external imports. A kernel pass verifies conditional proofs. It cannot discharge hypotheses in their types.
+The verifier reuses the original kernel checker to replay both libraries over the external imports. To see the mathematical premises of each Lean theorem, inspect its type with `#check`. The `#print axioms` command lists foundational axioms separately.
 
 ## Frozen snapshot
 
@@ -1120,9 +1137,17 @@ The verifier reuses the original kernel checker to replay both libraries over th
 
 Start with [RebuiltConclusion.lean](lean/Quasigroup/RebuiltConclusion.lean). The definition `Specification` states what is returned and what is counted. The theorem `eventually_checked` chooses a threshold independent of the input tables. Its specialization `concrete` uses $\varepsilon=10^{-12}$ for the [operation count](lean/Quasigroup/RebuiltPrice.lean).
 
-The argument takes [KnownBoard.Laws](lean/Quasigroup/KnownBoardWindow.lean) as an explicit parameter. Section 8 of the paper uses a [primitive permutation bound](lean/Quasigroup/SimpleSize.lean), [two-generation](lean/Quasigroup/SocleAut.lean) and [solvability of outer automorphism groups](lean/Quasigroup/OuterAction.lean). Section 9 proves the [primitive linear](lean/Quasigroup/JointPrimitiveLaw.lean) and [projective](lean/Quasigroup/JointNaturalActions.lean) statements. All five remain hypotheses of the Lean theorem in this snapshot.
+The frozen proof takes the five statements in [`KnownBoard.Laws`](lean/Quasigroup/KnownBoardWindow.lean) as parameters. Appendix A.1 explains how the paper obtains them at $c_*=40$.
 
-The deterministic bit-time bound in Theorem 1.1 uses a separately chosen exponent. Additional colors and rejection transcripts lie outside the frozen statement. The development branch covers colors and structural records as described above. The paper gives the bit analysis for full computation transcripts.
+| Input to the frozen Lean proof | Source in the paper |
+| --- | --- |
+| [Primitive permutation bound](lean/Quasigroup/SimpleSize.lean) | Section 8.1 applies [Maróti, Theorem 1.1](https://doi.org/10.1016/S0021-8693%2802%2900646-4). |
+| [Two-generation of finite nonabelian simple groups](lean/Quasigroup/SocleAut.lean) | [Burness, Guralnick and Harper, Theorem 1](https://annals.math.princeton.edu/2021/193-2/p05) applies because every proper quotient is cyclic. |
+| [Solvability of outer automorphism groups](lean/Quasigroup/OuterAction.lean) | [Hua and Feng, Proposition 2.3](https://doi.org/10.1017/S0013091509000625). |
+| [Primitive linear law](lean/Quasigroup/JointPrimitiveLaw.lean) | Proposition 9.3, proved in Appendix B.2. The search uses the weaker index bound specified in Appendix A.1. |
+| [Projective law](lean/Quasigroup/JointNaturalActions.lean) | Proposition 9.4, proved in Appendix B.3. |
+
+The [current proof](order/README.md) changes the labels used at a nonabelian layer. It recovers the search guarantees from the single order bound and extends them to [colors](#additional-colors) and [structural rejection records](#structural-rejection-records). The proofs allow the searches to choose different representatives. The paper supplies the bit-time analysis of the algorithm and its full computation transcripts.
 
 ### Reproducing the frozen snapshot
 
